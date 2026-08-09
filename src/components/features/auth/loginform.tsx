@@ -1,7 +1,8 @@
 "use client";
-import { LoginFormInputs, loginSchema } from "@/lib";
+import { login, LoginFormInputs, loginSchema } from "@/lib";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useMutation } from "@tanstack/react-query";
 
 function LoginForm() {
   const {
@@ -11,8 +12,19 @@ function LoginForm() {
   } = useForm<LoginFormInputs>({
     resolver: zodResolver(loginSchema),
   });
+  const { mutate } = useMutation({ mutationFn: login });
 
-  const onSubmit = async (data: LoginFormInputs) => {};
+  const onSubmit = (data: LoginFormInputs) => {
+    console.log("Form submitted with data:", data);
+    mutate(data, {
+      onSuccess: (response) => {
+        console.log("Login successful:", response);
+      },
+      onError: (error) => {
+        console.error("Login failed:", error);
+      },
+    });
+  };
 
   return (
     <div className="w-full max-w-md space-y-6 ">

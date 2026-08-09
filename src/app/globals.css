@@ -23,7 +23,14 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive: var(--destructive);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -52,128 +59,136 @@
    ========================== */
 :root {
   /* Background & Text */
-  --background: 255, 255, 255; /* #FFFFFF (Clean White) */
-  --foreground: 38, 38, 38; /* #262626 (Dark Gray) */
+  --background: rgb(255, 255, 255); /* #FFFFFF (Clean White) */
+  --foreground: rgb(38, 38, 38); /* #262626 (Dark Gray) */
 
-  --card: 255, 255, 255; /* #FFFFFF */
-  --card-foreground: 38, 38, 38; /* #262626 */
-  --popover: 255, 255, 255;
-  --popover-foreground: 38, 38, 38;
+  --card: rgb(255, 255, 255); /* #FFFFFF */
+  --card-foreground: rgb(38, 38, 38); /* #262626 */
+  --popover: rgb(255, 255, 255);
+  --popover-foreground: rgb(38, 38, 38);
 
   /* Primary – Instagram Purple/Pink Gradient */
-  --primary: 225, 48, 108; /* #E1306C (Instagram Pink) */
-  --primary-foreground: 255, 255, 255;
+  --primary: rgb(225, 48, 108); /* #E1306C (Instagram Pink) */
+  --primary-foreground: rgb(255, 255, 255);
 
   /* Secondary – Instagram Blue */
-  --secondary: 0, 149, 246; /* #0095F6 (Instagram Blue) */
-  --secondary-foreground: 255, 255, 255;
+  --secondary: rgb(0, 149, 246); /* #0095F6 (Instagram Blue) */
+  --secondary-foreground: rgb(255, 255, 255);
 
   /* Accent – Instagram Orange/Yellow Gradient */
-  --accent: 252, 175, 69; /* #FCAF45 (Instagram Yellow) */
-  --accent-foreground: 38, 38, 38;
+  --accent: rgb(252, 175, 69); /* #FCAF45 (Instagram Yellow) */
+  --accent-foreground: rgb(38, 38, 38);
 
   /* Muted – Light Gray */
-  --muted: 239, 239, 239; /* #EFEFEF */
-  --muted-foreground: 142, 142, 142; /* #8E8E8E */
+  --muted: rgb(239, 239, 239); /* #EFEFEF */
+  --muted-foreground: rgb(142, 142, 142); /* #8E8E8E */
 
   /* Destructive – Red */
-  --destructive: 237, 73, 86; /* #ED4956 (Instagram Red) */
-  --destructive-foreground: 255, 255, 255;
+  --destructive: rgb(237, 73, 86); /* #ED4956 (Instagram Red) */
+  --destructive-foreground: rgb(255, 255, 255);
 
   /* Success – Green */
-  --success: 52, 199, 89; /* #34C759 (Apple Green) */
-  --success-foreground: 255, 255, 255;
+  --success: rgb(52, 199, 89); /* #34C759 (Apple Green) */
+  --success-foreground: rgb(255, 255, 255);
 
   /* Warning – Yellow/Orange */
-  --warning: 252, 175, 69; /* #FCAF45 */
-  --warning-foreground: 38, 38, 38;
+  --warning: rgb(252, 175, 69); /* #FCAF45 */
+  --warning-foreground: rgb(38, 38, 38);
 
   /* Info – Light Blue */
-  --info: 0, 149, 246; /* #0095F6 */
-  --info-foreground: 255, 255, 255;
+  --info: rgb(0, 149, 246); /* #0095F6 */
+  --info-foreground: rgb(255, 255, 255);
 
   /* Border & Input */
-  --border: 219, 219, 219; /* #DBDBDB */
-  --input: 219, 219, 219;
-  --ring: 225, 48, 108; /* Primary Pink */
+  --border: rgb(219, 219, 219); /* #DBDBDB */
+  --input: rgb(219, 219, 219);
+  --ring: rgb(225, 48, 108); /* Primary Pink */
 
   /* Charts – Instagram Palette */
-  --chart-1: 225, 48, 108; /* Pink */
-  --chart-2: 0, 149, 246; /* Blue */
-  --chart-3: 252, 175, 69; /* Yellow */
-  --chart-4: 237, 73, 86; /* Red */
-  --chart-5: 52, 199, 89; /* Green */
+  --chart-1: rgb(225, 48, 108); /* Pink */
+  --chart-2: rgb(0, 149, 246); /* Blue */
+  --chart-3: rgb(252, 175, 69); /* Yellow */
+  --chart-4: rgb(237, 73, 86); /* Red */
+  --chart-5: rgb(52, 199, 89); /* Green */
 
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar: 255, 255, 255;
-  --sidebar-foreground: 38, 38, 38;
-  --sidebar-primary: 225, 48, 108;
-  --sidebar-primary-foreground: 255, 255, 255;
-  --sidebar-accent: 252, 175, 69;
-  --sidebar-accent-foreground: 38, 38, 38;
-  --sidebar-border: 219, 219, 219;
-  --sidebar-ring: 225, 48, 108;
+  --sidebar: rgb(255, 255, 255);
+  --sidebar-foreground: rgb(38, 38, 38);
+  --sidebar-primary: rgb(225, 48, 108);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(252, 175, 69);
+  --sidebar-accent-foreground: rgb(38, 38, 38);
+  --sidebar-border: rgb(219, 219, 219);
+  --sidebar-ring: rgb(225, 48, 108);
 }
 
 /* ==========================
    DARK MODE – Instagram Dark
    ========================== */
 .dark {
-  --background: 0, 0, 0; /* #000000 (True Black) */
-  --foreground: 245, 245, 245; /* #F5F5F5 (Off White) */
+  --background: rgb(0, 0, 0); /* #000000 (True Black) */
+  --foreground: rgb(245, 245, 245); /* #F5F5F5 (Off White) */
 
-  --card: 18, 18, 18; /* #121212 (Dark Card) */
-  --card-foreground: 245, 245, 245;
-  --popover: 18, 18, 18;
-  --popover-foreground: 245, 245, 245;
+  --card: rgb(18, 18, 18); /* #121212 (Dark Card) */
+  --card-foreground: rgb(245, 245, 245);
+  --popover: rgb(18, 18, 18);
+  --popover-foreground: rgb(245, 245, 245);
 
   /* Primary – Lighter Instagram Pink for dark mode */
-  --primary: 225, 48, 108; /* #E1306C (Keep the same, it pops) */
-  --primary-foreground: 255, 255, 255;
+  --primary: rgb(225, 48, 108); /* #E1306C */
+  --primary-foreground: rgb(255, 255, 255);
 
   /* Secondary – Brighter Instagram Blue */
-  --secondary: 0, 149, 246; /* #0095F6 */
-  --secondary-foreground: 255, 255, 255;
+  --secondary: rgb(0, 149, 246); /* #0095F6 */
+  --secondary-foreground: rgb(255, 255, 255);
 
   /* Accent – Instagram Yellow */
-  --accent: 252, 175, 69; /* #FCAF45 */
-  --accent-foreground: 0, 0, 0;
+  --accent: rgb(252, 175, 69); /* #FCAF45 */
+  --accent-foreground: rgb(0, 0, 0);
 
   /* Muted – Dark Gray */
-  --muted: 38, 38, 38; /* #262626 */
-  --muted-foreground: 142, 142, 142; /* #8E8E8E */
+  --muted: rgb(38, 38, 38); /* #262626 */
+  --muted-foreground: rgb(142, 142, 142); /* #8E8E8E */
 
   /* Destructive – Slightly lighter red */
-  --destructive: 237, 73, 86; /* #ED4956 */
-  --destructive-foreground: 255, 255, 255;
+  --destructive: rgb(237, 73, 86); /* #ED4956 */
+  --destructive-foreground: rgb(255, 255, 255);
 
   /* Success – Green */
-  --success: 52, 199, 89; /* #34C759 */
-  --success-foreground: 255, 255, 255;
+  --success: rgb(52, 199, 89); /* #34C759 */
+  --success-foreground: rgb(255, 255, 255);
+
+  /* Warning – Yellow/Orange */
+  --warning: rgb(252, 175, 69); /* #FCAF45 */
+  --warning-foreground: rgb(0, 0, 0);
+
+  /* Info – Light Blue */
+  --info: rgb(0, 149, 246); /* #0095F6 */
+  --info-foreground: rgb(255, 255, 255);
 
   /* Border */
-  --border: 38, 38, 38; /* #262626 */
-  --input: 38, 38, 38;
-  --ring: 225, 48, 108; /* Primary Pink */
+  --border: rgb(38, 38, 38); /* #262626 */
+  --input: rgb(38, 38, 38);
+  --ring: rgb(225, 48, 108); /* Primary Pink */
 
   /* Charts – Brighter for dark mode */
-  --chart-1: 225, 48, 108;
-  --chart-2: 0, 149, 246;
-  --chart-3: 252, 175, 69;
-  --chart-4: 237, 73, 86;
-  --chart-5: 52, 199, 89;
+  --chart-1: rgb(225, 48, 108);
+  --chart-2: rgb(0, 149, 246);
+  --chart-3: rgb(252, 175, 69);
+  --chart-4: rgb(237, 73, 86);
+  --chart-5: rgb(52, 199, 89);
 
   /* Sidebar – Dark */
-  --sidebar: 0, 0, 0;
-  --sidebar-foreground: 245, 245, 245;
-  --sidebar-primary: 225, 48, 108;
-  --sidebar-primary-foreground: 255, 255, 255;
-  --sidebar-accent: 252, 175, 69;
-  --sidebar-accent-foreground: 0, 0, 0;
-  --sidebar-border: 38, 38, 38;
-  --sidebar-ring: 225, 48, 108;
+  --sidebar: rgb(0, 0, 0);
+  --sidebar-foreground: rgb(245, 245, 245);
+  --sidebar-primary: rgb(225, 48, 108);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(252, 175, 69);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(38, 38, 38);
+  --sidebar-ring: rgb(225, 48, 108);
 }
 
 /* ==========================
@@ -190,3 +205,4 @@
     @apply font-sans;
   }
 }
+
