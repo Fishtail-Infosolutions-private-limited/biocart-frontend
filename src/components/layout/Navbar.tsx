@@ -1,0 +1,184 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { LuMenu, LuX, LuSun, LuMoon, LuArrowRight, LuSparkles } from "react-icons/lu";
+
+function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+
+  const toggleMenu = () => setIsOpen(!isOpen);
+
+  const navLinks = [
+    { name: "Home", href: "/" },
+    { name: "Browse", href: "/search" },
+    { name: "Login", href: "/login" },
+    { name: "Register", href: "/register" },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 h-14 sm:h-16 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
+        
+        {/* Logo (Left) */}
+        <Link href="/" className="group flex items-center gap-2.5">
+          <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] p-0.5 shadow-md transition-transform group-hover:scale-105">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-background">
+              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-lg">
+                B
+              </span>
+            </div>
+            {/* Decorative Social Dot */}
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#0095F6] ring-2 ring-background" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Bio-Cart
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop Navigation Links (Center) */}
+        <nav className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                  isActive
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {link.name}
+                {isActive && (
+                  <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Desktop Actions (Right) */}
+        <div className="hidden items-center gap-3 md:flex">
+          {/* Theme Toggle */}
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Toggle theme"
+          >
+            <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          </button>
+
+          {/* Action Button */}
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
+          >
+            <span>Get Started</span>
+            <LuArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        {/* Mobile Hamburger & Theme Toggle (Right) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Toggle theme"
+          >
+            <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          </button>
+
+          <button
+            onClick={toggleMenu}
+            className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-95"
+            aria-label="Toggle Menu"
+          >
+            {isOpen ? <LuX className="size-5" /> : <LuMenu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity md:hidden"
+          onClick={toggleMenu}
+        />
+      )}
+
+      {/* Mobile Drawer Menu */}
+      <div
+        className={`fixed inset-y-0 right-0 z-50 flex w-72 flex-col justify-between border-l border-border bg-background p-6 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex flex-col gap-6">
+          {/* Drawer Header */}
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-2">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-tr from-[#E1306C] to-[#0095F6] font-bold text-white text-xs">
+                B
+              </div>
+              <span className="font-bold text-foreground">Bio-Cart</span>
+            </div>
+            <button
+              onClick={toggleMenu}
+              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <LuX className="size-5" />
+            </button>
+          </div>
+
+          {/* Drawer Links */}
+          <nav className="flex flex-col gap-2">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={toggleMenu}
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <span>{link.name}</span>
+                  {isActive && <LuSparkles className="size-4 text-primary" />}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Drawer Bottom Action */}
+        <div className="border-t border-border pt-4">
+          <Link
+            href="/register"
+            onClick={toggleMenu}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-md transition-all active:scale-95"
+          >
+            <span>Get Started Free</span>
+            <LuArrowRight className="size-4" />
+          </Link>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            One link for all your products
+          </p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Navbar;
