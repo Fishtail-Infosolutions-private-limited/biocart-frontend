@@ -3,6 +3,9 @@ import { login, LoginFormInputs, loginSchema } from "@/lib";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 function LoginForm() {
   const {
@@ -13,15 +16,27 @@ function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
   const { mutate } = useMutation({ mutationFn: login });
+  const router = useRouter();
 
   const onSubmit = (data: LoginFormInputs) => {
-    console.log("Form submitted with data:", data);
     mutate(data, {
       onSuccess: (response) => {
-        console.log("Login successful:", response);
+        const token = response.data.token;
+        Cookies.set("auth_token", token, {
+          expires: 7,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "Lax",
+        });
+        // redirect to the dashboard or admin page based on the user's role
+        const role = response.data.user.role;
+        const redirectPath = role === "admin" ? "/admin" : "/dashboard";
+        // redirect
+        router.push(redirectPath);
       },
       onError: (error) => {
-        console.error("Login failed:", error);
+        const message =
+          error.message || "Login failed. Please try again.";
+        toast.error(message);
       },
     });
   };
