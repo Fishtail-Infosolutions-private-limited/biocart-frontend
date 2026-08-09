@@ -1,26 +1,192 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ==========================
+   LIGHT MODE – Instagram Inspired
+   ========================== */
+:root {
+  /* Background & Text */
+  --background: 255, 255, 255; /* #FFFFFF (Clean White) */
+  --foreground: 38, 38, 38; /* #262626 (Dark Gray) */
+
+  --card: 255, 255, 255; /* #FFFFFF */
+  --card-foreground: 38, 38, 38; /* #262626 */
+  --popover: 255, 255, 255;
+  --popover-foreground: 38, 38, 38;
+
+  /* Primary – Instagram Purple/Pink Gradient */
+  --primary: 225, 48, 108; /* #E1306C (Instagram Pink) */
+  --primary-foreground: 255, 255, 255;
+
+  /* Secondary – Instagram Blue */
+  --secondary: 0, 149, 246; /* #0095F6 (Instagram Blue) */
+  --secondary-foreground: 255, 255, 255;
+
+  /* Accent – Instagram Orange/Yellow Gradient */
+  --accent: 252, 175, 69; /* #FCAF45 (Instagram Yellow) */
+  --accent-foreground: 38, 38, 38;
+
+  /* Muted – Light Gray */
+  --muted: 239, 239, 239; /* #EFEFEF */
+  --muted-foreground: 142, 142, 142; /* #8E8E8E */
+
+  /* Destructive – Red */
+  --destructive: 237, 73, 86; /* #ED4956 (Instagram Red) */
+  --destructive-foreground: 255, 255, 255;
+
+  /* Success – Green */
+  --success: 52, 199, 89; /* #34C759 (Apple Green) */
+  --success-foreground: 255, 255, 255;
+
+  /* Warning – Yellow/Orange */
+  --warning: 252, 175, 69; /* #FCAF45 */
+  --warning-foreground: 38, 38, 38;
+
+  /* Info – Light Blue */
+  --info: 0, 149, 246; /* #0095F6 */
+  --info-foreground: 255, 255, 255;
+
+  /* Border & Input */
+  --border: 219, 219, 219; /* #DBDBDB */
+  --input: 219, 219, 219;
+  --ring: 225, 48, 108; /* Primary Pink */
+
+  /* Charts – Instagram Palette */
+  --chart-1: 225, 48, 108; /* Pink */
+  --chart-2: 0, 149, 246; /* Blue */
+  --chart-3: 252, 175, 69; /* Yellow */
+  --chart-4: 237, 73, 86; /* Red */
+  --chart-5: 52, 199, 89; /* Green */
+
+  --radius: 0.625rem;
+
+  /* Sidebar */
+  --sidebar: 255, 255, 255;
+  --sidebar-foreground: 38, 38, 38;
+  --sidebar-primary: 225, 48, 108;
+  --sidebar-primary-foreground: 255, 255, 255;
+  --sidebar-accent: 252, 175, 69;
+  --sidebar-accent-foreground: 38, 38, 38;
+  --sidebar-border: 219, 219, 219;
+  --sidebar-ring: 225, 48, 108;
+}
+
+/* ==========================
+   DARK MODE – Instagram Dark
+   ========================== */
+.dark {
+  --background: 0, 0, 0; /* #000000 (True Black) */
+  --foreground: 245, 245, 245; /* #F5F5F5 (Off White) */
+
+  --card: 18, 18, 18; /* #121212 (Dark Card) */
+  --card-foreground: 245, 245, 245;
+  --popover: 18, 18, 18;
+  --popover-foreground: 245, 245, 245;
+
+  /* Primary – Lighter Instagram Pink for dark mode */
+  --primary: 225, 48, 108; /* #E1306C (Keep the same, it pops) */
+  --primary-foreground: 255, 255, 255;
+
+  /* Secondary – Brighter Instagram Blue */
+  --secondary: 0, 149, 246; /* #0095F6 */
+  --secondary-foreground: 255, 255, 255;
+
+  /* Accent – Instagram Yellow */
+  --accent: 252, 175, 69; /* #FCAF45 */
+  --accent-foreground: 0, 0, 0;
+
+  /* Muted – Dark Gray */
+  --muted: 38, 38, 38; /* #262626 */
+  --muted-foreground: 142, 142, 142; /* #8E8E8E */
+
+  /* Destructive – Slightly lighter red */
+  --destructive: 237, 73, 86; /* #ED4956 */
+  --destructive-foreground: 255, 255, 255;
+
+  /* Success – Green */
+  --success: 52, 199, 89; /* #34C759 */
+  --success-foreground: 255, 255, 255;
+
+  /* Border */
+  --border: 38, 38, 38; /* #262626 */
+  --input: 38, 38, 38;
+  --ring: 225, 48, 108; /* Primary Pink */
+
+  /* Charts – Brighter for dark mode */
+  --chart-1: 225, 48, 108;
+  --chart-2: 0, 149, 246;
+  --chart-3: 252, 175, 69;
+  --chart-4: 237, 73, 86;
+  --chart-5: 52, 199, 89;
+
+  /* Sidebar – Dark */
+  --sidebar: 0, 0, 0;
+  --sidebar-foreground: 245, 245, 245;
+  --sidebar-primary: 225, 48, 108;
+  --sidebar-primary-foreground: 255, 255, 255;
+  --sidebar-accent: 252, 175, 69;
+  --sidebar-accent-foreground: 0, 0, 0;
+  --sidebar-border: 38, 38, 38;
+  --sidebar-ring: 225, 48, 108;
+}
+
+/* ==========================
+   BASE LAYER
+   ========================== */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
