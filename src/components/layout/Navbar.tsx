@@ -1,24 +1,69 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { LuMenu, LuX, LuSun, LuMoon, LuArrowRight, LuSparkles } from "react-icons/lu";
+import { useAuthStore } from "@/lib/store";
+import { logout as logoutApi } from "@/lib/api/auth";
+import ConfirmModal from "@/components/common/ConfirmModal";
+import { toast } from "sonner";
+import {
+  LuMenu,
+  LuX,
+  LuSun,
+  LuMoon,
+  LuArrowRight,
+  LuSparkles,
+  LuLogOut,
+  LuLayoutDashboard,
+  LuUser,
+} from "react-icons/lu";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, setTheme } = useTheme();
+
+  const { user, isAuthenticated, logout: clearAuth } = useAuthStore();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
-  const navLinks = [
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logoutApi();
+    } catch {
+      /* logout may fail if token already invalid */
+    } finally {
+      clearAuth();
+      setLoggingOut(false);
+      setShowLogoutConfirm(false);
+      toast.success("Logged out successfully");
+      router.replace("/");
+    }
+  };
+
+  // Public nav links (non-authenticated)
+  const publicLinks = [
     { name: "Home", href: "/" },
     { name: "Browse", href: "/search" },
-    { name: "Login", href: "/login" },
-    { name: "Register", href: "/register" },
   ];
+
+  // Authenticated nav links
+  const dashboardHref = user?.role === "admin" ? "/admin" : "/dashboard";
+
+  // Prevent hydration mismatch between server and client
+  const isUserAuthenticated = mounted && isAuthenticated;
 
   return (
     <header className="sticky top-0 z-50 h-14 sm:h-16 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
@@ -32,7 +77,6 @@ function Navbar() {
                 B
               </span>
             </div>
-            {/* Decorative Social Dot */}
             <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#0095F6] ring-2 ring-background" />
           </div>
           <div className="flex flex-col">
@@ -44,7 +88,7 @@ function Navbar() {
 
         {/* Desktop Navigation Links (Center) */}
         <nav className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => {
+          {publicLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
@@ -63,6 +107,19 @@ function Navbar() {
               </Link>
             );
           })}
+
+          {isUserAuthenticated && (
+            <Link
+              href={dashboardHref}
+              className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
+                  ? "text-primary font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Dashboard
+            </Link>
+          )}
         </nav>
 
         {/* Desktop Actions (Right) */}
@@ -77,14 +134,50 @@ function Navbar() {
             <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
           </button>
 
-          {/* Action Button */}
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
-          >
-            <span>Get Started</span>
-            <LuArrowRight className="size-4" />
-          </Link>
+          {!mounted ? (
+            <div className="h-9 w-24 rounded-xl bg-muted/40 animate-pulse" />
+          ) : isUserAuthenticated ? (
+            <>
+              {/* User Avatar / Name */}
+              <Link
+                href={dashboardHref}
+                className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-[10px] font-bold text-white">
+                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                </div>
+                <span className="max-w-[100px] truncate text-xs">
+                  {user?.name || "Account"}
+                </span>
+              </Link>
+
+              {/* Logout Button with Confirmation Popup */}
+              <button
+                onClick={() => setShowLogoutConfirm(true)}
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                aria-label="Logout"
+                title="Log Out"
+              >
+                <LuLogOut className="size-4" />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
+              >
+                <span>Get Started</span>
+                <LuArrowRight className="size-4" />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Hamburger & Theme Toggle (Right) */}
@@ -139,9 +232,22 @@ function Navbar() {
             </button>
           </div>
 
+          {/* Drawer user info (if authenticated) */}
+          {isUserAuthenticated && user && (
+            <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-xs font-bold text-white">
+                {user.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">{user.name}</p>
+                <p className="truncate text-xs text-muted-foreground">@{user.username}</p>
+              </div>
+            </div>
+          )}
+
           {/* Drawer Links */}
           <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => {
+            {publicLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
@@ -159,24 +265,104 @@ function Navbar() {
                 </Link>
               );
             })}
+
+            {isUserAuthenticated && (
+              <Link
+                href={dashboardHref}
+                onClick={toggleMenu}
+                className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                  pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <LuLayoutDashboard className="size-4" />
+                <span>Dashboard</span>
+              </Link>
+            )}
+
+            {isUserAuthenticated && (
+              <Link
+                href={`${dashboardHref}/profile`}
+                onClick={toggleMenu}
+                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              >
+                <LuUser className="size-4" />
+                <span>Profile</span>
+              </Link>
+            )}
+
+            {!isUserAuthenticated && (
+              <>
+                <Link
+                  href="/login"
+                  onClick={toggleMenu}
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                    pathname === "/login"
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <span>Login</span>
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={toggleMenu}
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                    pathname === "/register"
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <span>Register</span>
+                </Link>
+              </>
+            )}
           </nav>
         </div>
 
         {/* Drawer Bottom Action */}
         <div className="border-t border-border pt-4">
-          <Link
-            href="/register"
-            onClick={toggleMenu}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-md transition-all active:scale-95"
-          >
-            <span>Get Started Free</span>
-            <LuArrowRight className="size-4" />
-          </Link>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            One link for all your products
-          </p>
+          {isUserAuthenticated ? (
+            <button
+              onClick={() => {
+                toggleMenu();
+                setShowLogoutConfirm(true);
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 py-3 text-sm font-semibold text-destructive transition-all active:scale-95"
+            >
+              <LuLogOut className="size-4" />
+              <span>Logout</span>
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/register"
+                onClick={toggleMenu}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-md transition-all active:scale-95"
+              >
+                <span>Get Started Free</span>
+                <LuArrowRight className="size-4" />
+              </Link>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                One link for all your products
+              </p>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={handleConfirmLogout}
+        title="Log Out of Bio-Cart?"
+        description="Are you sure you want to log out of your account? You will need to log back in to access your dashboard."
+        confirmText="Log Out"
+        variant="destructive"
+        isLoading={loggingOut}
+      />
     </header>
   );
 }

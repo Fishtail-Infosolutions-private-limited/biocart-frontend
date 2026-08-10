@@ -2,11 +2,13 @@
 
 import React from "react";
 import { FaGoogle } from "react-icons/fa";
+import { toast } from "sonner";
 
 const LoginSignInOptions: React.FC = () => {
   const handleGoogleSignIn = () => {
-    console.log("Sign in with Google clicked");
-    alert("Google sign-in flow would start here.");
+    toast.info("Redirecting to Google Sign-in...");
+    const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+    window.location.href = `${API_BASE}/auth/google/redirect`;
   };
 
   return (
@@ -20,16 +22,14 @@ const LoginSignInOptions: React.FC = () => {
         <div className="flex-1 border-t border-border"></div>
       </div>
 
-
       <button
+        type="button"
         onClick={handleGoogleSignIn}
-        className="w-full flex items-center justify-center gap-3 py-2 rounded-lg border border-border bg-background   text-foreground hover:bg-muted/50 transition-colors duration-200 p-4"
+        className="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-border bg-background text-foreground hover:bg-muted/50 transition-colors duration-200"
       >
-        <FaGoogle className="w-5 h-5 text-[#DB4437]" /> {/* Google's red */}
-        <span className="font-medium">Sign in with Google</span>
+        <FaGoogle className="w-4 h-4 text-[#DB4437]" />
+        <span className="font-medium text-xs">Sign in with Google</span>
       </button>
-
-     
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { AppToaster, TanstackProvider, ThemeProvider } from "@/lib";
+import AuthGuard from "@/components/shared/AuthGuard";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -14,7 +15,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://biocart.com",
+    process.env.NEXT_PUBLIC_APP_URL || "https://biocart.com"
   ),
 
   title: {
@@ -108,7 +109,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         "antialiased",
         inter.variable,
         "font-sans",
-        geist.variable,
+        geist.variable
       )}
       suppressHydrationWarning
     >
@@ -119,7 +120,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
           enableSystem
           disableTransitionOnChange
         >
-          <TanstackProvider>{children}</TanstackProvider>
+          <TanstackProvider>
+            <AuthGuard>{children}</AuthGuard>
+          </TanstackProvider>
           <AppToaster />
         </ThemeProvider>
       </body>

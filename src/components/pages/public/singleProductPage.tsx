@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getProductDetails } from "@/lib/api/public";
+import { getProductDetails, getClickTrackingUrl } from "@/lib/api/public";
 import { SingleProductResponse } from "@/lib/types";
 import { useState } from "react";
 import Link from "next/link";
@@ -156,7 +156,7 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           
-          {/* Left Column: Image Gallery (5 cols) */}
+          {/* Left Column: Image Gallery (6 cols) */}
           <div className="lg:col-span-6 flex flex-col gap-4">
             {/* Main Preview */}
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:aspect-[1/1]">
@@ -301,7 +301,7 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
               {primaryAffiliate && (
                 <a
-                  href={primaryAffiliate.affiliate_url}
+                  href={getClickTrackingUrl(primaryAffiliate.id)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex w-full items-center justify-between rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.99]"
@@ -314,7 +314,7 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                         className="size-6 rounded-md object-contain"
                       />
                     )}
-                    <span>Buy on {primaryAffiliate.store_name}</span>
+                    <span>Buy Now on {primaryAffiliate.store_name}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -332,13 +332,13 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               {secondaryAffiliates.length > 0 && (
                 <div className="mt-2 flex flex-col gap-2">
                   <span className="text-xs font-medium text-muted-foreground">
-                    Also available at:
+                    Or buy on:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {secondaryAffiliates.map((link) => (
                       <a
                         key={link.id}
-                        href={link.affiliate_url}
+                        href={getClickTrackingUrl(link.id)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary hover:text-primary"

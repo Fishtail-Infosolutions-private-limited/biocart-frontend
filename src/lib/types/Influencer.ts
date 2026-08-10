@@ -31,3 +31,57 @@ export interface InfluencerProfile {
   social_links: Record<string, string> | null;
   cover_image: string | null;
 }
+
+export interface Collection {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  display_order: number;
+  is_active: boolean;
+  products?: Product[];
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface AnalyticsSummary {
+  total_clicks: number;
+  unique_visitors: number;
+  click_through_rate: string;
+  average_clicks_per_day: number;
+  store_performance: { store_name: string; total_clicks: number }[];
+  date_range: { start: string; end: string; days: number };
+}
+
+export interface DailyAnalytics {
+  date: string;
+  total_clicks: number;
+}
+
+export interface ProductAnalytics {
+  id: number;
+  title: string;
+  slug: string;
+  price: string;
+  images: (string | null)[];
+  total_clicks: number;
+}
+
+export interface StoreAnalytics {
+  store_name: string;
+  total_clicks: number;
+  unique_visitors: number;
+}
+
+export interface CountryAnalytics {
+  country: string;
+  total_clicks: number;
+}
+
+export interface DeviceAnalytics {
+  device: string;
+  browser: string;
+  os: string;
+  platform: string;
+  total_clicks: number;
+}

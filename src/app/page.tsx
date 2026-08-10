@@ -1,8 +1,10 @@
+import { PublicLayout } from "@/components/layout";
+import { HomePage } from "@/components/pages/public";
 
 export default function Home() {
   return (
-    <div className="">
-
-    </div>
+    <PublicLayout>
+      <HomePage />
+    </PublicLayout>
   );
 }

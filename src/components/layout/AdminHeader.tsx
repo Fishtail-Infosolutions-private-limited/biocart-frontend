@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { useAuthStore } from "@/lib/store";
 import { LuMenu, LuSun, LuMoon, LuBell, LuSearch, LuShieldCheck } from "react-icons/lu";
 
 interface AdminHeaderProps {
@@ -10,6 +11,7 @@ interface AdminHeaderProps {
 
 function AdminHeader({ onToggleSidebar, pageTitle = "Admin Overview" }: AdminHeaderProps) {
   const { theme, setTheme } = useTheme();
+  const user = useAuthStore((state) => state.user);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 sm:h-16 w-full items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-md transition-colors sm:px-6">
@@ -67,8 +69,15 @@ function AdminHeader({ onToggleSidebar, pageTitle = "Admin Overview" }: AdminHea
         </button>
 
         {/* Admin Avatar */}
-        <div className="flex size-9 items-center justify-center rounded-full border border-secondary/30 bg-secondary/10 text-secondary">
-          <LuShieldCheck className="size-5" />
+        <div
+          className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-secondary/30 bg-secondary/10 text-secondary"
+          title={user?.name || "Admin"}
+        >
+          {user?.avatar ? (
+            <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+          ) : (
+            <LuShieldCheck className="size-5" />
+          )}
         </div>
 
       </div>

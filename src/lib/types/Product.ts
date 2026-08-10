@@ -9,12 +9,30 @@ export interface Product {
   price: string;
   discount_price: string | null;
   coupon_code: string | null;
+  category_id?: number | null;
+  category?: ProductCategory | null;
   display_order: number;
   is_featured: boolean;
   is_trending: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  affiliate_links?: AffiliateLink[];
+  influencer?: {
+    id: number;
+    name: string;
+    username: string;
+    avatar: string | null;
+  } | null;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  icon?: string | null;
+  is_active?: boolean;
 }
 
 export interface AffiliateLink {

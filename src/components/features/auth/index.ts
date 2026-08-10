@@ -1,3 +1,9 @@
 export { default as LoginForm } from "./loginform";
 export { default as LoginSignInOptions } from "./loginSignInOptions";
 export { default as LoginHeader } from "./loginHeader";
+export { default as RegisterForm } from "./registerForm";
+export { default as ForgotPasswordForm } from "./forgotPasswordForm";
+export { default as ResetPasswordForm } from "./resetPasswordForm";
+export { default as GoogleAuthButton } from "./googleAuthButton";
+export { default as GoogleCallbackPage } from "./googleCallbackPage";
+export { default as EmailVerificationBanner } from "./emailVerificationBanner";

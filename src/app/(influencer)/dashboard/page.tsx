@@ -1,8 +1,5 @@
-export default function DashboardPage() {
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome to your dashboard!</p>
-    </div>
-  );
+import { DashboardOverviewPage } from "@/components/pages/influencer";
+
+export default function Page() {
+  return <DashboardOverviewPage />;
 }

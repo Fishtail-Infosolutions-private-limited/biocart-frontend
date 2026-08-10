@@ -3,6 +3,7 @@
 import { useState } from "react";
 import InfluencerSidebar from "./InfluencerSidebar";
 import InfluencerHeader from "./InfluencerHeader";
+import EmailVerificationBanner from "@/components/features/auth/emailVerificationBanner";
 
 interface InfluencerLayoutProps {
   children: React.ReactNode;
@@ -26,6 +27,7 @@ function InfluencerLayout({ children, pageTitle }: InfluencerLayoutProps) {
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           pageTitle={pageTitle}
         />
+        <EmailVerificationBanner />
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>

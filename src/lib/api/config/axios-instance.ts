@@ -22,17 +22,24 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401 && typeof window !== "undefined") {
+      // Clear all auth cookies & localStorage
       Cookies.remove("auth_token");
+      Cookies.remove("user_role");
+      localStorage.removeItem("user_profile");
 
-      if (!window.location.pathname.includes("/login")) {
+      // Redirect to login (unless already on an auth page)
+      const path = window.location.pathname;
+      const isAuthPage =
+        path.startsWith("/login") ||
+        path.startsWith("/register") ||
+        path.startsWith("/forgot-password") ||
+        path.startsWith("/reset-password") ||
+        path.startsWith("/auth/google");
+
+      if (!isAuthPage) {
         window.location.href = "/login";
       }
     }
-    // remove the auth token from cookies and redirect to login page
-    Cookies.remove("auth_token");
-    if (typeof window !== "undefined") {
-      window.location.href = "/login";
-    }
     return Promise.reject(error);
-  },
+  }
 );

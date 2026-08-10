@@ -1,6 +1,8 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { useAuthStore } from "@/lib/store";
+import Link from "next/link";
 import { LuMenu, LuSun, LuMoon, LuBell, LuSearch, LuUser } from "react-icons/lu";
 
 interface InfluencerHeaderProps {
@@ -10,6 +12,7 @@ interface InfluencerHeaderProps {
 
 function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: InfluencerHeaderProps) {
   const { theme, setTheme } = useTheme();
+  const user = useAuthStore((state) => state.user);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 sm:h-16 w-full items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-md transition-colors sm:px-6">
@@ -61,10 +64,18 @@ function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: Influenc
           <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </button>
 
-        {/* User Avatar */}
-        <div className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-card">
-          <LuUser className="size-4.5 text-muted-foreground" />
-        </div>
+        {/* User Avatar Link */}
+        <Link
+          href="/dashboard/profile"
+          className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-card transition-all hover:border-primary"
+          title={user?.name || "Profile Settings"}
+        >
+          {user?.avatar ? (
+            <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+          ) : (
+            <LuUser className="size-4.5 text-muted-foreground" />
+          )}
+        </Link>
 
       </div>
     </header>

@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { LuArrowRight, LuSparkles } from "react-icons/lu";
+
+export function CTASection() {
+  return (
+    <section className="relative overflow-hidden py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] p-8 sm:p-12 text-center text-white shadow-2xl">
+          
+          {/* Subtle Overlay Pattern */}
+          <div className="absolute inset-0 bg-black/20 backdrop-blur-xs" />
+
+          <div className="relative z-10 mx-auto max-w-2xl flex flex-col items-center">
+            
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
+              <LuSparkles className="size-3.5" />
+              <span>Start Earning Today</span>
+            </div>
+
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+              Ready to start your storefront?
+            </h2>
+
+            <p className="mt-3 text-sm sm:text-base text-white/90 leading-relaxed">
+              Join thousands of creators who share their favorite products and monetize their bio link effortlessly.
+            </p>
+
+            <div className="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <Link
+                href="/register"
+                className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-black shadow-lg transition-all hover:bg-white/90 active:scale-[0.98]"
+              >
+                <span>Create Your Storefront</span>
+                <LuArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/login"
+                className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 active:scale-[0.98]"
+              >
+                <span>Log In to Dashboard</span>
+              </Link>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default CTASection;

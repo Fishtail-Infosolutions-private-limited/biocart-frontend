@@ -1,0 +1,490 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  Category,
+} from "@/lib/api/admin";
+import ImageUpload from "@/components/common/ImageUpload";
+import ConfirmModal from "@/components/common/ConfirmModal";
+import { toast } from "sonner";
+import {
+  LuLayers,
+  LuPlus,
+  LuSearch,
+  LuLoader,
+  LuPencil,
+  LuTrash2,
+  LuCircleCheck,
+  LuCircleX,
+  LuX,
+  LuCheck,
+  LuFolderKanban,
+} from "react-icons/lu";
+
+export default function AdminCategoriesPage() {
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+
+  // Form State
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [icon, setIcon] = useState("");
+  const [isActive, setIsActive] = useState(true);
+
+  // Fetch Categories Query
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: getCategories,
+  });
+
+  const categories: Category[] = data?.data || [];
+
+  // Filtered categories
+  const filteredCategories = categories.filter(
+    (cat) =>
+      cat.name.toLowerCase().includes(search.toLowerCase()) ||
+      cat.slug.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // Create Mutation
+  const createMutation = useMutation({
+    mutationFn: createCategory,
+    onSuccess: (res) => {
+      toast.success(res.message || "Category created successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      closeModal();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      const msg = err.response?.data?.message || "Failed to create category.";
+      toast.error("Error", { description: msg });
+    },
+  });
+
+  // Update Mutation
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateCategory>[1] }) =>
+      updateCategory(id, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Category updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      closeModal();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      const msg = err.response?.data?.message || "Failed to update category.";
+      toast.error("Error", { description: msg });
+    },
+  });
+
+  // Delete Mutation
+  const deleteMutation = useMutation({
+    mutationFn: deleteCategory,
+    onSuccess: (res) => {
+      toast.success(res.message || "Category deleted successfully.");
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      setDeletingCategory(null);
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      const msg =
+        err.response?.data?.message ||
+        "Cannot delete category because it has associated products.";
+      toast.error("Cannot Delete Category", { description: msg });
+      setDeletingCategory(null);
+    },
+  });
+
+  const openCreateModal = () => {
+    setEditingCategory(null);
+    setName("");
+    setDescription("");
+    setIcon("");
+    setIsActive(true);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (cat: Category) => {
+    setEditingCategory(cat);
+    setName(cat.name);
+    setDescription(cat.description || "");
+    setIcon(cat.icon || "");
+    setIsActive(cat.is_active ?? true);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingCategory(null);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      toast.error("Category name is required.");
+      return;
+    }
+
+    if (editingCategory) {
+      updateMutation.mutate({
+        id: editingCategory.id,
+        data: {
+          name: name.trim(),
+          description: description.trim() || null,
+          icon: icon.trim() || null,
+          is_active: isActive,
+        },
+      });
+    } else {
+      createMutation.mutate({
+        name: name.trim(),
+        description: description.trim() || null,
+        icon: icon.trim() || null,
+        is_active: isActive,
+      });
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6 pb-8">
+      {/* Page Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+            Category Management
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Create, update, and manage product categories across the platform
+          </p>
+        </div>
+        <button
+          onClick={openCreateModal}
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
+        >
+          <LuPlus className="size-4" />
+          <span>Add New Category</span>
+        </button>
+      </div>
+
+      {/* Search Bar */}
+      <div className="relative max-w-md">
+        <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder="Search categories by name or slug..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        />
+      </div>
+
+      {/* Categories Table / List */}
+      {isLoading ? (
+        <div className="flex min-h-[40vh] items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <LuLoader className="size-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">Loading categories...</p>
+          </div>
+        </div>
+      ) : filteredCategories.length === 0 ? (
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
+          <LuLayers className="size-10 text-muted-foreground/50" />
+          <p className="text-sm font-semibold text-muted-foreground">
+            No categories found
+          </p>
+          <button
+            onClick={openCreateModal}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            + Create a category
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Desktop Table View */}
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                    Icon & Name
+                  </th>
+                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                    Slug
+                  </th>
+                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                    Description
+                  </th>
+                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-right font-bold text-muted-foreground">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCategories.map((cat) => (
+                  <tr
+                    key={cat.id}
+                    className="border-b border-border last:border-0 transition-colors hover:bg-muted/30"
+                  >
+                    {/* Icon & Name */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
+                          {cat.icon ? (
+                            <img
+                              src={cat.icon}
+                              alt={cat.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <LuFolderKanban className="size-4 text-primary" />
+                          )}
+                        </div>
+                        <span className="font-bold text-foreground">
+                          {cat.name}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Slug */}
+                    <td className="px-4 py-3">
+                      <code className="rounded bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground">
+                        {cat.slug}
+                      </code>
+                    </td>
+
+                    {/* Description */}
+                    <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">
+                      {cat.description || "—"}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          cat.is_active !== false
+                            ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                            : "bg-red-500/10 text-red-600 dark:text-red-400"
+                        }`}
+                      >
+                        {cat.is_active !== false ? (
+                          <>
+                            <LuCircleCheck className="size-3" /> Active
+                          </>
+                        ) : (
+                          <>
+                            <LuCircleX className="size-3" /> Inactive
+                          </>
+                        )}
+                      </span>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => openEditModal(cat)}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          title="Edit Category"
+                        >
+                          <LuPencil className="size-3.5" />
+                        </button>
+                        <button
+                          onClick={() => setDeletingCategory(cat)}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                          title="Delete Category"
+                        >
+                          <LuTrash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Grid Cards */}
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {filteredCategories.map((cat) => (
+              <div
+                key={cat.id}
+                className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-sm"
+              >
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
+                    {cat.icon ? (
+                      <img
+                        src={cat.icon}
+                        alt={cat.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <LuFolderKanban className="size-5 text-primary" />
+                    )}
+                  </div>
+                  <div className="flex flex-col overflow-hidden">
+                    <span className="truncate text-xs font-bold text-foreground">
+                      {cat.name}
+                    </span>
+                    <span className="truncate text-[10px] text-muted-foreground">
+                      slug: {cat.slug}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => openEditModal(cat)}
+                    className="flex size-8 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:text-foreground"
+                  >
+                    <LuPencil className="size-4" />
+                  </button>
+                  <button
+                    onClick={() => setDeletingCategory(cat)}
+                    className="flex size-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20"
+                  >
+                    <LuTrash2 className="size-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* CREATE / EDIT CATEGORY MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-base font-bold text-foreground">
+                {editingCategory ? "Edit Category" : "Create New Category"}
+              </h2>
+              <button
+                onClick={closeModal}
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+              >
+                <LuX className="size-4" />
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {/* Category Name */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Category Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Gaming Gear"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              {/* Description */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Best gaming accessories and controllers..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              {/* Cloudinary Icon Image Upload */}
+              <ImageUpload
+                value={icon}
+                onChange={(url) => setIcon(url)}
+                label="Category Icon / Cover Image"
+                placeholder="https://res.cloudinary.com/..."
+              />
+
+              {/* Is Active Toggle */}
+              <div className="flex items-center gap-3 pt-1">
+                <input
+                  id="category_is_active"
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                  className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                />
+                <label
+                  htmlFor="category_is_active"
+                  className="text-xs font-semibold text-foreground cursor-pointer"
+                >
+                  Active (Visible across platform & filters)
+                </label>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <>
+                      <LuLoader className="size-4 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <LuCheck className="size-4" />
+                      <span>
+                        {editingCategory ? "Save Changes" : "Create Category"}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Category Modal */}
+      <ConfirmModal
+        isOpen={Boolean(deletingCategory)}
+        onClose={() => setDeletingCategory(null)}
+        onConfirm={() => {
+          if (deletingCategory) deleteMutation.mutate(deletingCategory.id);
+        }}
+        title={`Delete Category "${deletingCategory?.name}"?`}
+        description="Are you sure you want to delete this category? Note: Categories with associated products cannot be deleted."
+        confirmText="Delete Category"
+        isLoading={deleteMutation.isPending}
+      />
+    </div>
+  );
+}
