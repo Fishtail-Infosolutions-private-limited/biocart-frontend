@@ -56,11 +56,11 @@ export function ImageUpload({
 
       onChange(uploadedUrl);
       setUrlInput(uploadedUrl);
-      toast.success("Image uploaded to Cloudinary successfully!");
+      toast.success("Image uploaded successfully!");
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error ? err.message : "Image upload failed.";
-      toast.error("Cloudinary upload failed", { description: errorMsg });
+      toast.error("Image upload failed", { description: errorMsg });
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -122,7 +122,7 @@ export function ImageUpload({
           </button>
         </div>
       ) : (
-        /* Mode 2: Cloudinary Drag & Drop / File Selector */
+        /* Mode 2: Drag & Drop / File Selector */
         <div>
           {value ? (
             /* Preview of Uploaded Image */
@@ -140,10 +140,7 @@ export function ImageUpload({
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">
                 <span className="truncate text-xs font-bold text-foreground">
-                  {value.split("/").pop() || "Uploaded Image"}
-                </span>
-                <span className="truncate text-[10px] text-muted-foreground">
-                  {value}
+                  Uploaded Image
                 </span>
                 <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-green-600">
                   <LuCheck className="size-3" /> Ready
@@ -172,7 +169,7 @@ export function ImageUpload({
                 <div className="flex flex-col items-center gap-2 py-2">
                   <LuLoader className="size-7 animate-spin text-primary" />
                   <span className="text-xs font-bold text-foreground">
-                    Uploading to Cloudinary... {uploadProgress}%
+                    Uploading image... {uploadProgress}%
                   </span>
                   <div className="h-1.5 w-36 overflow-hidden rounded-full bg-muted">
                     <div
@@ -188,7 +185,7 @@ export function ImageUpload({
                   </div>
                   <div>
                     <p className="text-xs font-bold text-foreground">
-                      Click to upload image to Cloudinary
+                      Click to upload image
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       Supports PNG, JPG, WEBP, SVG (Max 10MB)

@@ -335,14 +335,13 @@ function AffiliateLinksManagementPage() {
                 />
               </div>
 
-              {/* Store Logo Cloudinary Uploader */}
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-foreground">Store Logo (Cloudinary Upload)</label>
+              {/* Store Logo Uploader */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">Store Logo</label>
                 <ImageUpload
                   value={formData.store_logo}
                   onChange={(url) => setFormData({ ...formData, store_logo: url })}
-                  label="Upload Store Logo Image"
-                  placeholder="https://res.cloudinary.com/..."
+                  placeholder="https://example.com/logo.png"
                 />
               </div>
 

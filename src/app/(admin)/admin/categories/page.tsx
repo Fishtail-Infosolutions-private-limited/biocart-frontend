@@ -482,12 +482,12 @@ export default function AdminCategoriesPage() {
                   />
                 </div>
 
-                {/* Cloudinary Icon Image Upload */}
+                {/* Icon Image Upload */}
                 <ImageUpload
                   value={icon}
                   onChange={(url) => setIcon(url)}
                   label="Category Icon / Cover Image"
-                  placeholder="https://res.cloudinary.com/..."
+                  placeholder="https://example.com/icon.png"
                 />
 
                 {/* Is Active Toggle */}

@@ -342,12 +342,12 @@ export default function AdminBannersPage() {
                 />
               </div>
 
-              {/* Cloudinary Image Upload */}
+              {/* Image Upload */}
               <ImageUpload
                 value={imageUrl}
                 onChange={(url) => setImageUrl(url)}
-                label="Banner Image (Upload to Cloudinary) *"
-                placeholder="https://res.cloudinary.com/..."
+                label="Banner Image *"
+                placeholder="https://example.com/banner.jpg"
               />
 
               {/* Link URL */}

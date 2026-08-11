@@ -9,7 +9,6 @@ import {
   LuX,
   LuLoader,
   LuLink,
-  LuCheck,
   LuPlus,
   LuStar,
 } from "react-icons/lu";
@@ -62,7 +61,7 @@ export function MultiImageUpload({
         toast.success("Image uploaded successfully!");
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : "Upload failed.";
-        toast.error("Cloudinary upload failed", { description: errorMsg });
+        toast.error("Image upload failed", { description: errorMsg });
       } finally {
         setIsUploading(false);
         setUploadProgress(0);
@@ -153,14 +152,14 @@ export function MultiImageUpload({
           {isUploading ? (
             <div className="flex items-center gap-2 text-xs font-bold text-primary">
               <LuLoader className="size-4 animate-spin" />
-              <span>Uploading image to Cloudinary... {uploadProgress}%</span>
+              <span>Uploading image... {uploadProgress}%</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <LuUpload className="size-4" />
               </div>
-              <span>Click to select or drop images to upload to Cloudinary</span>
+              <span>Click to select or drop images to upload</span>
             </div>
           )}
         </label>

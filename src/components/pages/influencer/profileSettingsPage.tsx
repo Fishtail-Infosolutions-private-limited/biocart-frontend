@@ -258,20 +258,20 @@ function ProfileSettingsPage() {
         <form onSubmit={handleSaveGeneral} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl">
           <h2 className="text-base font-bold text-foreground">General Profile Information</h2>
 
-          {/* Cloudinary Avatar Upload */}
+          {/* Avatar Upload */}
           <ImageUpload
             value={avatar}
             onChange={(url) => setAvatar(url)}
-            label="Avatar Image (Upload to Cloudinary)"
-            placeholder="https://res.cloudinary.com/..."
+            label="Avatar Image"
+            placeholder="https://example.com/avatar.jpg"
           />
 
-          {/* Cloudinary Cover Image Upload */}
+          {/* Cover Image Upload */}
           <ImageUpload
             value={coverImage}
             onChange={(url) => setCoverImage(url)}
-            label="Cover / Header Image (Upload to Cloudinary)"
-            placeholder="https://res.cloudinary.com/..."
+            label="Cover / Header Image"
+            placeholder="https://example.com/cover.jpg"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
