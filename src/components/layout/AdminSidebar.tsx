@@ -14,7 +14,7 @@ import {
   LuLayers,
   LuImage,
   LuTrendingUp,
-  LuSettings,
+  LuUser,
   LuLogOut,
   LuShieldCheck,
   LuX,
@@ -41,7 +41,7 @@ function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: "Categories", href: "/admin/categories", icon: LuLayers },
     { name: "Banners", href: "/admin/banners", icon: LuImage },
     { name: "Analytics", href: "/admin/analytics", icon: LuTrendingUp },
-    { name: "Settings", href: "/admin/settings", icon: LuSettings },
+    { name: "Profile", href: "/admin/profile", icon: LuUser },
   ];
 
   const handleConfirmLogout = async () => {
@@ -98,7 +98,7 @@ function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
         {/* User Info Card */}
         <div className="p-4">
-          <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
+          <Link href="/admin/profile" className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 hover:bg-muted transition-colors">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-white text-xs shadow-sm">
               {user?.name?.charAt(0)?.toUpperCase() || "A"}
             </div>
@@ -108,7 +108,7 @@ function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                 <LuShieldCheck className="size-3" /> Administrator
               </span>
             </div>
-          </div>
+          </Link>
         </div>
 
         {/* Navigation Menu */}

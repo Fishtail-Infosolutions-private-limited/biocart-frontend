@@ -22,6 +22,12 @@ export interface ApiMessageResponse {
   errors?: Record<string, string[]> | null;
 }
 
+export interface ChangePasswordInputs {
+  current_password: string;
+  new_password: string;
+  new_password_confirmation: string;
+}
+
 // ─── Login / Register / Logout ────────────────────────────────────
 
 export const login = async (data: LoginFormInputs): Promise<AuthResponse> => {
@@ -43,6 +49,11 @@ export const logout = async (): Promise<ApiMessageResponse> => {
 
 export const getProfile = async (): Promise<ProfileResponse> => {
   const response = await axiosInstance.get<ProfileResponse>("/profile");
+  return response.data;
+};
+
+export const changePassword = async (data: ChangePasswordInputs): Promise<ApiMessageResponse> => {
+  const response = await axiosInstance.post<ApiMessageResponse>("/change-password", data);
   return response.data;
 };
 

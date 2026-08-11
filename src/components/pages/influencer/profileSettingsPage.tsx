@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile } from "@/lib/api/influencer";
+import { changePassword } from "@/lib/api/auth";
 import { useAuthStore } from "@/lib/store";
 import { useTheme } from "next-themes";
 import ImageUpload from "@/components/common/ImageUpload";
@@ -21,6 +22,8 @@ import {
   LuGlobe,
   LuLoader,
   LuCircleCheck,
+  LuLock,
+  LuKey,
 } from "react-icons/lu";
 
 function ProfileSettingsPage() {
@@ -58,6 +61,7 @@ function ProfileSettingsPage() {
   // Password fields
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   // Sync state when profile query completes
   useEffect(() => {
@@ -100,6 +104,22 @@ function ProfileSettingsPage() {
     },
   });
 
+  const changePasswordMutation = useMutation({
+    mutationFn: changePassword,
+    onSuccess: (res) => {
+      toast.success(res.message || "Password changed successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || "Failed to change password. Please check your current password."
+      );
+    },
+  });
+
   const handleSaveGeneral = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !username.trim()) {
@@ -132,13 +152,27 @@ function ProfileSettingsPage() {
 
   const handleSaveSecurity = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!currentPassword) {
+      toast.error("Please enter your current password.");
+      return;
+    }
+
     if (!newPassword || newPassword.length < 6) {
       toast.error("New password must be at least 6 characters.");
       return;
     }
-    toast.success("Password updated successfully!");
-    setCurrentPassword("");
-    setNewPassword("");
+
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords do not match.");
+      return;
+    }
+
+    changePasswordMutation.mutate({
+      current_password: currentPassword,
+      new_password: newPassword,
+      new_password_confirmation: confirmPassword,
+    });
   };
 
   if (isLoading) {
@@ -157,7 +191,7 @@ function ProfileSettingsPage() {
           Profile & Account Settings
         </h1>
         <p className="text-xs text-muted-foreground">
-          Customize your bio link storefront profile, social icons, and preferences
+          Customize your bio link storefront profile, social icons, and password security
         </p>
       </div>
 
@@ -466,12 +500,17 @@ function ProfileSettingsPage() {
           </div>
 
           <div className="flex flex-col gap-4 border-t border-border pt-4">
-            <h3 className="text-xs font-bold text-foreground">Change Password</h3>
+            <h3 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+              <LuLock className="size-4 text-primary" /> Change Password
+            </h3>
 
             <div>
-              <label className="text-xs font-semibold text-foreground">Current Password</label>
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <LuKey className="size-3.5 text-muted-foreground" /> Current Password *
+              </label>
               <input
                 type="password"
+                required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
@@ -480,12 +519,31 @@ function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-foreground">New Password</label>
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <LuLock className="size-3.5 text-muted-foreground" /> New Password *
+              </label>
               <input
                 type="password"
+                required
+                minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="•••••••• (min 6 characters)"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <LuLock className="size-3.5 text-muted-foreground" /> Confirm New Password *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="•••••••• (re-enter new password)"
                 className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
@@ -494,10 +552,20 @@ function ProfileSettingsPage() {
           <div className="mt-2 flex justify-end border-t border-border pt-4">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90"
+              disabled={changePasswordMutation.isPending}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
             >
-              <LuCheck className="size-4" />
-              <span>Update Password</span>
+              {changePasswordMutation.isPending ? (
+                <>
+                  <LuLoader className="size-4 animate-spin" />
+                  <span>Updating Password...</span>
+                </>
+              ) : (
+                <>
+                  <LuCheck className="size-4" />
+                  <span>Update Password</span>
+                </>
+              )}
             </button>
           </div>
         </form>

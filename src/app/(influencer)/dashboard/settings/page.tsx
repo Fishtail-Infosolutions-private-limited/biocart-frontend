@@ -1,5 +1,5 @@
-import { ProfileSettingsPage } from "@/components/pages/influencer";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <ProfileSettingsPage />;
+export default function SettingsRedirectPage() {
+  redirect("/dashboard/profile");
 }

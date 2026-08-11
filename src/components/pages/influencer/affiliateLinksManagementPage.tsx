@@ -10,6 +10,7 @@ import {
   deleteAffiliateLink,
 } from "@/lib/api/influencer";
 import { AffiliateLink, Product } from "@/lib/types";
+import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toast } from "sonner";
 import {
@@ -34,9 +35,10 @@ function AffiliateLinksManagementPage() {
   const [editingLink, setEditingLink] = useState<AffiliateLink | null>(null);
   const [deletingLink, setDeletingLink] = useState<AffiliateLink | null>(null);
 
-  // Form
+  // Form State
   const [formData, setFormData] = useState({
-    store_name: "Amazon",
+    product_id: 0,
+    store_name: "",
     store_logo: "",
     affiliate_url: "",
     is_primary: false,
@@ -54,7 +56,8 @@ function AffiliateLinksManagementPage() {
     : Array.isArray((rawProductsData as { data?: Product[] })?.data)
     ? ((rawProductsData as { data: Product[] }).data || [])
     : [];
-  const currentProductId = selectedProductId || products[0]?.id || 1;
+
+  const currentProductId = selectedProductId || products[0]?.id || 0;
 
   // Fetch Affiliate Links for Selected Product
   const { data: linksData, isLoading } = useQuery({
@@ -65,28 +68,22 @@ function AffiliateLinksManagementPage() {
 
   const linksList: AffiliateLink[] = linksData?.data || [];
 
-  const storeColors: Record<string, string> = {
-    Amazon: "bg-[#FF9900]/10 text-[#FF9900] border-[#FF9900]/30",
-    Walmart: "bg-[#0071DC]/10 text-[#0071DC] border-[#0071DC]/30",
-    Daraz: "bg-[#F7941E]/10 text-[#F7941E] border-[#F7941E]/30",
-    "Best Buy": "bg-[#0046BE]/10 text-[#0046BE] border-[#0046BE]/30",
-    Target: "bg-[#CC0000]/10 text-[#CC0000] border-[#CC0000]/30",
-    Etsy: "bg-[#F1641E]/10 text-[#F1641E] border-[#F1641E]/30",
-    Custom: "bg-primary/10 text-primary border-primary/30",
-  };
-
   const saveMutation = useMutation({
-    mutationFn: (payload: Record<string, unknown>) => {
+    mutationFn: (payload: {
+      productId: number;
+      body: Record<string, unknown>;
+    }) => {
       if (editingLink) {
-        return updateAffiliateLink(editingLink.id, payload);
+        return updateAffiliateLink(editingLink.id, payload.body);
       }
-      return createAffiliateLink(currentProductId, payload);
+      return createAffiliateLink(payload.productId, payload.body);
     },
     onSuccess: (res) => {
       toast.success(res.message || "Affiliate link saved successfully!");
       setIsModalOpen(false);
       setEditingLink(null);
       queryClient.invalidateQueries({ queryKey: ["affiliate-links", currentProductId] });
+      queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
@@ -111,7 +108,8 @@ function AffiliateLinksManagementPage() {
   const handleOpenAddModal = () => {
     setEditingLink(null);
     setFormData({
-      store_name: "Amazon",
+      product_id: currentProductId || products[0]?.id || 0,
+      store_name: "",
       store_logo: "",
       affiliate_url: "",
       is_primary: false,
@@ -122,6 +120,7 @@ function AffiliateLinksManagementPage() {
   const handleOpenEditModal = (link: AffiliateLink) => {
     setEditingLink(link);
     setFormData({
+      product_id: currentProductId,
       store_name: link.store_name,
       store_logo: link.store_logo || "",
       affiliate_url: link.affiliate_url,
@@ -132,11 +131,30 @@ function AffiliateLinksManagementPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.store_name.trim()) {
+      toast.error("Store Name is required.");
+      return;
+    }
     if (!formData.affiliate_url.trim()) {
       toast.error("Affiliate URL is required.");
       return;
     }
-    saveMutation.mutate(formData);
+
+    const targetProductId = formData.product_id || currentProductId;
+    if (!targetProductId) {
+      toast.error("Please select a product.");
+      return;
+    }
+
+    saveMutation.mutate({
+      productId: targetProductId,
+      body: {
+        store_name: formData.store_name.trim(),
+        store_logo: formData.store_logo.trim() || null,
+        affiliate_url: formData.affiliate_url.trim(),
+        is_primary: formData.is_primary,
+      },
+    });
   };
 
   return (
@@ -205,76 +223,74 @@ function AffiliateLinksManagementPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {linksList.map((link) => {
-            const badgeClass =
-              storeColors[link.store_name] ||
-              "bg-primary/10 text-primary border-primary/30";
-
-            return (
-              <div
-                key={link.id}
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`flex size-10 items-center justify-center rounded-xl border font-bold text-xs ${badgeClass}`}>
-                    <LuShoppingBag className="size-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-foreground">
-                        {link.store_name}
-                      </span>
-                      {link.is_primary && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          Primary Store Button
-                        </span>
-                      )}
-                    </div>
-                    <a
-                      href={link.affiliate_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-                    >
-                      <span className="line-clamp-1 max-w-xs">{link.affiliate_url}</span>
-                      <LuExternalLink className="size-3 shrink-0" />
-                    </a>
-                  </div>
+          {linksList.map((link) => (
+            <div
+              key={link.id}
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
+                  {link.store_logo ? (
+                    <img src={link.store_logo} alt={link.store_name} className="h-full w-full object-contain p-1" />
+                  ) : (
+                    <LuShoppingBag className="size-6 text-primary" />
+                  )}
                 </div>
-
-                <div className="flex items-center justify-between gap-4 border-t border-border pt-2 sm:border-0 sm:pt-0">
-                  <span className="flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                    <LuMousePointerClick className="size-3.5 text-primary" />
-                    {link.clicks_count || 0} clicks
-                  </span>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleOpenEditModal(link)}
-                      className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                      title="Edit Link"
-                    >
-                      <LuPencil className="size-4" />
-                    </button>
-                    <button
-                      onClick={() => setDeletingLink(link)}
-                      className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
-                      title="Delete Link"
-                    >
-                      <LuTrash2 className="size-4" />
-                    </button>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">
+                      {link.store_name}
+                    </span>
+                    {link.is_primary && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        Primary Store Button
+                      </span>
+                    )}
                   </div>
+                  <a
+                    href={link.affiliate_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+                  >
+                    <span className="line-clamp-1 max-w-xs">{link.affiliate_url}</span>
+                    <LuExternalLink className="size-3 shrink-0" />
+                  </a>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="flex items-center justify-between gap-4 border-t border-border pt-2 sm:border-0 sm:pt-0">
+                <span className="flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                  <LuMousePointerClick className="size-3.5 text-primary" />
+                  {link.clicks_count || 0} clicks
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleOpenEditModal(link)}
+                    className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    title="Edit Link"
+                  >
+                    <LuPencil className="size-4" />
+                  </button>
+                  <button
+                    onClick={() => setDeletingLink(link)}
+                    className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
+                    title="Delete Link"
+                  >
+                    <LuTrash2 className="size-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="flex w-full max-w-md flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl">
+          <div className="flex w-full max-w-md flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground">
                 {editingLink ? "Edit Store Link" : "Add Store Link"}
@@ -288,23 +304,49 @@ function AffiliateLinksManagementPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-              <div>
+              {/* Product Selector */}
+              {!editingLink && (
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-semibold text-foreground">Target Product *</label>
+                  <select
+                    value={formData.product_id}
+                    onChange={(e) => setFormData({ ...formData, product_id: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
+                  >
+                    {products.map((prod: Product) => (
+                      <option key={prod.id} value={prod.id}>
+                        {prod.title} (Rs. {parseFloat(String(prod.price)).toFixed(2)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Store Name Input */}
+              <div className="flex flex-col gap-1">
                 <label className="text-xs font-semibold text-foreground">Store Name *</label>
-                <select
+                <input
+                  type="text"
+                  required
                   value={formData.store_name}
                   onChange={(e) => setFormData({ ...formData, store_name: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
-                >
-                  <option value="Amazon">Amazon (#FF9900)</option>
-                  <option value="Walmart">Walmart (#0071DC)</option>
-                  <option value="Daraz">Daraz (#F7941E)</option>
-                  <option value="Best Buy">Best Buy (#0046BE)</option>
-                  <option value="Target">Target (#CC0000)</option>
-                  <option value="Etsy">Etsy (#F1641E)</option>
-                  <option value="Custom">Custom Store</option>
-                </select>
+                  placeholder="e.g. Amazon, Walmart, Daraz, Best Buy"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
               </div>
 
+              {/* Store Logo Cloudinary Uploader */}
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-foreground">Store Logo (Cloudinary Upload)</label>
+                <ImageUpload
+                  value={formData.store_logo}
+                  onChange={(url) => setFormData({ ...formData, store_logo: url })}
+                  label="Upload Store Logo Image"
+                  placeholder="https://res.cloudinary.com/..."
+                />
+              </div>
+
+              {/* Affiliate URL Input */}
               <div>
                 <label className="text-xs font-semibold text-foreground">Affiliate URL *</label>
                 <input
@@ -317,6 +359,7 @@ function AffiliateLinksManagementPage() {
                 />
               </div>
 
+              {/* Primary Toggle */}
               <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
                 <input
                   type="checkbox"

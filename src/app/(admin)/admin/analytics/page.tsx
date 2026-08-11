@@ -237,6 +237,7 @@ export default function AdminAnalyticsPage() {
             />
           </div>
         </div>
+        
 
         {/* Geographic Traffic Chart */}
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">

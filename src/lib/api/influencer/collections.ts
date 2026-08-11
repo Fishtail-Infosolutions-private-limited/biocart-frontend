@@ -88,8 +88,8 @@ export const removeProductFromCollection = async (
 export const reorderCollectionProducts = async (
   id: number,
   orders: { product_id: number; display_order: number }[]
-): Promise<{ success: boolean; message: string }> => {
-  const response = await axiosInstance.post(`/collections/${id}/reorder`, {
+): Promise<SingleCollectionResponse> => {
+  const response = await axiosInstance.post<SingleCollectionResponse>(`/collections/${id}/reorder`, {
     orders,
   });
   return response.data;

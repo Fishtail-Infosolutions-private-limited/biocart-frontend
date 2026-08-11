@@ -16,6 +16,7 @@ import {
   LuTag,
   LuQuote,
   LuChevronRight,
+  LuChevronLeft,
   LuTriangleAlert,
   LuArrowLeft,
   LuMousePointerClick,
@@ -158,8 +159,8 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
           
           {/* Left Column: Image Gallery (6 cols) */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            {/* Main Preview */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:aspect-[1/1]">
+            {/* Main Preview with Navigation Arrows */}
+            <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:aspect-[1/1]">
               {/* Badges Overlay */}
               <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
                 {hasDiscount && (
@@ -181,35 +182,75 @@ function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                 )}
               </div>
 
+              {/* Image Counter Pill */}
+              {validImages.length > 1 && (
+                <div className="absolute top-4 right-4 z-10 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white backdrop-blur-md shadow-sm">
+                  {selectedImageIndex + 1} / {validImages.length}
+                </div>
+              )}
+
+              {/* Main Image */}
               {currentImage ? (
                 <img
                   src={currentImage}
-                  alt={product.title}
-                  className="h-full w-full object-cover transition-all duration-300"
+                  alt={`${product.title} - Image ${selectedImageIndex + 1}`}
+                  className="h-full w-full object-cover transition-all duration-500"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
                   <LuShoppingCart className="size-16 text-muted-foreground/30" />
                 </div>
               )}
+
+              {/* Left / Right Slider Navigation Buttons */}
+              {validImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedImageIndex((prev) =>
+                        prev === 0 ? validImages.length - 1 : prev - 1
+                      )
+                    }
+                    className="absolute left-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-all hover:bg-black/80 hover:scale-110 active:scale-95 shadow-lg cursor-pointer"
+                    aria-label="Previous Image"
+                  >
+                    <LuChevronLeft className="size-5 font-bold" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedImageIndex((prev) =>
+                        prev === validImages.length - 1 ? 0 : prev + 1
+                      )
+                    }
+                    className="absolute right-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-all hover:bg-black/80 hover:scale-110 active:scale-95 shadow-lg cursor-pointer"
+                    aria-label="Next Image"
+                  >
+                    <LuChevronRight className="size-5 font-bold" />
+                  </button>
+                </>
+              )}
             </div>
 
-            {/* Thumbnails */}
+            {/* Thumbnail Navigation Strip */}
             {validImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2">
+              <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
                 {validImages.map((imgUrl, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`relative size-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                    className={`relative size-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all cursor-pointer ${
                       selectedImageIndex === idx
-                        ? "border-primary ring-2 ring-primary/30"
-                        : "border-border hover:border-muted-foreground/50 opacity-70 hover:opacity-100"
+                        ? "border-primary ring-2 ring-primary/40 scale-105 shadow-md"
+                        : "border-border opacity-70 hover:border-muted-foreground hover:opacity-100"
                     }`}
                   >
                     <img
                       src={imgUrl}
-                      alt={`${product.title} ${idx + 1}`}
+                      alt={`${product.title} thumbnail ${idx + 1}`}
                       className="h-full w-full object-cover"
                     />
                   </button>

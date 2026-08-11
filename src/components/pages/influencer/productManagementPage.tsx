@@ -16,6 +16,7 @@ import { getPublicCategories } from "@/lib/api/public";
 import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
+import MultiImageUpload from "@/components/common/MultiImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toast } from "sonner";
 import {
@@ -61,7 +62,7 @@ function ProductManagementPage() {
     price: "",
     discount_price: "",
     coupon_code: "",
-    imageUrl: "",
+    images: [] as string[],
     is_featured: false,
     is_trending: false,
     is_active: true,
@@ -180,7 +181,7 @@ function ProductManagementPage() {
       price: "",
       discount_price: "",
       coupon_code: "",
-      imageUrl: "",
+      images: [],
       is_featured: false,
       is_trending: false,
       is_active: true,
@@ -199,7 +200,9 @@ function ProductManagementPage() {
       price: product.price ? String(product.price) : "",
       discount_price: product.discount_price ? String(product.discount_price) : "",
       coupon_code: product.coupon_code || "",
-      imageUrl: product.images?.[0] || "",
+      images: Array.isArray(product.images)
+        ? product.images.filter((img): img is string => Boolean(img))
+        : [],
       is_featured: Boolean(product.is_featured),
       is_trending: Boolean(product.is_trending),
       is_active: Boolean(product.is_active),
@@ -223,7 +226,7 @@ function ProductManagementPage() {
       price: Number(formData.price),
       discount_price: formData.discount_price ? Number(formData.discount_price) : null,
       coupon_code: formData.coupon_code.trim() || null,
-      images: formData.imageUrl ? [formData.imageUrl] : [],
+      images: formData.images.filter((img) => Boolean(img && img.trim())),
       is_featured: formData.is_featured,
       is_trending: formData.is_trending,
       is_active: formData.is_active,
@@ -472,66 +475,87 @@ function ProductManagementPage() {
                 </div>
 
                 {/* Bottom Actions Bar */}
-                <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                  {/* Toggles */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => toggleFeaturedMutation.mutate(product.id)}
-                      className={`flex size-7 items-center justify-center rounded-lg transition-colors ${
-                        product.is_featured
-                          ? "bg-amber-500/10 text-amber-500"
-                          : "text-muted-foreground hover:bg-muted"
-                      }`}
-                      title="Toggle Featured"
-                    >
-                      <LuStar className="size-3.5" />
-                    </button>
+                <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    {/* Status Toggle Buttons */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {/* Featured Toggle Button */}
+                      <button
+                        type="button"
+                        onClick={() => toggleFeaturedMutation.mutate(product.id)}
+                        disabled={toggleFeaturedMutation.isPending && toggleFeaturedMutation.variables === product.id}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
+                          product.is_featured
+                            ? "bg-amber-500 text-white hover:bg-amber-600"
+                            : "border border-border bg-background text-muted-foreground hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/30"
+                        }`}
+                        title={product.is_featured ? "Featured on storefront (click to toggle)" : "Not featured (click to feature)"}
+                      >
+                        <LuStar className={`size-3.5 ${product.is_featured ? "fill-white" : ""}`} />
+                        <span>{product.is_featured ? "Featured" : "Feature"}</span>
+                      </button>
 
-                    <button
-                      onClick={() => toggleTrendingMutation.mutate(product.id)}
-                      className={`flex size-7 items-center justify-center rounded-lg transition-colors ${
-                        product.is_trending
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-muted"
-                      }`}
-                      title="Toggle Trending"
-                    >
-                      <LuFlame className="size-3.5" />
-                    </button>
+                      {/* Trending Toggle Button */}
+                      <button
+                        type="button"
+                        onClick={() => toggleTrendingMutation.mutate(product.id)}
+                        disabled={toggleTrendingMutation.isPending && toggleTrendingMutation.variables === product.id}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
+                          product.is_trending
+                            ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                            : "border border-border bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                        }`}
+                        title={product.is_trending ? "Trending product (click to toggle)" : "Not trending (click to mark trending)"}
+                      >
+                        <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary-foreground" : ""}`} />
+                        <span>{product.is_trending ? "Trending" : "Trend"}</span>
+                      </button>
 
-                    <button
-                      onClick={() => toggleActiveMutation.mutate(product.id)}
-                      className={`flex size-7 items-center justify-center rounded-lg transition-colors ${
-                        product.is_active !== false
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-red-500/10 text-red-600"
-                      }`}
-                      title={product.is_active !== false ? "Hide Product" : "Show Product"}
-                    >
-                      {product.is_active !== false ? (
-                        <LuEye className="size-3.5" />
-                      ) : (
-                        <LuEyeOff className="size-3.5" />
-                      )}
-                    </button>
-                  </div>
+                      {/* Active / Hidden Toggle Button */}
+                      <button
+                        type="button"
+                        onClick={() => toggleActiveMutation.mutate(product.id)}
+                        disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables === product.id}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
+                          product.is_active !== false
+                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                            : "bg-red-500/10 text-red-600 border border-red-200 dark:border-red-950 hover:bg-red-500/20"
+                        }`}
+                        title={product.is_active !== false ? "Visible on storefront (click to hide)" : "Hidden from storefront (click to show)"}
+                      >
+                        {product.is_active !== false ? (
+                          <>
+                            <LuEye className="size-3.5" />
+                            <span>Active</span>
+                          </>
+                        ) : (
+                          <>
+                            <LuEyeOff className="size-3.5" />
+                            <span>Hidden</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
 
-                  {/* Edit & Delete */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleOpenEditModal(product)}
-                      className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-                      title="Edit Product"
-                    >
-                      <LuPencil className="size-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setDeletingProduct(product)}
-                      className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title="Delete Product"
-                    >
-                      <LuTrash2 className="size-3.5" />
-                    </button>
+                    {/* Edit & Delete Action Buttons */}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditModal(product)}
+                        className="flex size-7.5 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                        title="Edit Product"
+                      >
+                        <LuPencil className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingProduct(product)}
+                        className="flex size-7.5 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
+                        title="Delete Product"
+                      >
+                        <LuTrash2 className="size-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -559,14 +583,11 @@ function ProductManagementPage() {
 
             {/* Modal Form Content */}
             <form onSubmit={handleSubmitForm} className="flex flex-1 flex-col overflow-y-auto p-6 gap-4">
-              {/* Product Image Cloudinary Uploader */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">Product Image</label>
-                <ImageUpload
-                  value={formData.imageUrl}
-                  onChange={(url) => setFormData((prev) => ({ ...prev, imageUrl: url }))}
-                />
-              </div>
+              {/* Product Multi-Image Uploader */}
+              <MultiImageUpload
+                images={formData.images}
+                onChange={(urls) => setFormData((prev) => ({ ...prev, images: urls }))}
+              />
 
               {/* Title & Category */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

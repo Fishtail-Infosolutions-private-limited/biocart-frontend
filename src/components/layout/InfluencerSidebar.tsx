@@ -14,7 +14,6 @@ import {
   LuLink,
   LuTrendingUp,
   LuUser,
-  LuSettings,
   LuLogOut,
   LuSparkles,
   LuX,
@@ -41,7 +40,6 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
     { name: "Affiliate Links", href: "/dashboard/links", icon: LuLink },
     { name: "Analytics", href: "/dashboard/analytics", icon: LuTrendingUp },
     { name: "Profile", href: "/dashboard/profile", icon: LuUser },
-    { name: "Settings", href: "/dashboard/settings", icon: LuSettings },
   ];
 
   const handleConfirmLogout = async () => {
@@ -98,7 +96,7 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
 
         {/* User Info Card */}
         <div className="p-4">
-          <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
+          <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 hover:bg-muted transition-colors">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] font-bold text-white text-xs shadow-sm">
               {user?.name?.charAt(0)?.toUpperCase() || "C"}
             </div>
@@ -108,7 +106,7 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
                 <LuSparkles className="size-3" /> @{user?.username || "influencer"}
               </span>
             </div>
-          </div>
+          </Link>
         </div>
 
         {/* Navigation Menu */}
