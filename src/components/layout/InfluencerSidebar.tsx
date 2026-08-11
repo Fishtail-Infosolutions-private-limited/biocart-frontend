@@ -69,44 +69,33 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
 
       {/* Sidebar Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-300 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card/95 backdrop-blur-md transition-transform duration-300 lg:static lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between border-b border-border px-6">
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-foreground">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-white font-black text-sm shadow">
-              B
-            </div>
+          <Link href="/dashboard" className="flex items-center gap-2.5 group">
+            <img
+              src="/images/logo.png"
+              alt="Bio-Cart Logo"
+              className="h-8 w-auto object-contain transition-transform group-hover:scale-105"
+            />
             <div className="flex flex-col">
-              <span className="text-sm font-bold leading-none">Bio-Cart</span>
-              <span className="text-[10px] text-primary font-bold uppercase tracking-wider mt-0.5">
-                Creator Hub
+              <span className="text-sm font-extrabold tracking-tight text-foreground">
+                Bio-Cart
+              </span>
+              <span className="text-[10px] text-primary font-semibold">
+                Creator Studio
               </span>
             </div>
           </Link>
           <button
             onClick={onClose}
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:hidden"
+            className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted lg:hidden"
           >
             <LuX className="size-5" />
           </button>
-        </div>
-
-        {/* User Info Card */}
-        <div className="p-4">
-          <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 hover:bg-muted transition-colors">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] font-bold text-white text-xs shadow-sm">
-              {user?.name?.charAt(0)?.toUpperCase() || "C"}
-            </div>
-            <div className="flex flex-col overflow-hidden">
-              <span className="truncate text-xs font-bold text-foreground">{user?.name || "Creator"}</span>
-              <span className="flex items-center gap-1 text-[10px] font-semibold text-primary">
-                <LuSparkles className="size-3" /> @{user?.username || "influencer"}
-              </span>
-            </div>
-          </Link>
         </div>
 
         {/* Navigation Menu */}
@@ -123,7 +112,7 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
                 key={item.name}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
                   isActive
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -140,7 +129,7 @@ function InfluencerSidebar({ isOpen, onClose }: InfluencerSidebarProps) {
         <div className="border-t border-border p-4">
           <button
             onClick={() => setShowLogoutConfirm(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 py-2.5 text-xs font-bold text-destructive transition-colors hover:bg-destructive/20 active:scale-95"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 py-2.5 text-xs font-bold text-destructive transition-all hover:bg-destructive/20 active:scale-95"
           >
             <LuLogOut className="size-4" />
             <span>Log Out</span>

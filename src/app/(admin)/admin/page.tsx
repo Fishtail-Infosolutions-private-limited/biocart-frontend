@@ -75,10 +75,10 @@ export default function AdminOverviewPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-            Admin Overview
+            Dashboard Overview
           </h1>
           <p className="text-xs text-muted-foreground">
-            Platform statistics for the last {days} days ({dateRange?.start} – {dateRange?.end})
+            Platform statistics & system metrics over the last {days} days
           </p>
         </div>
 

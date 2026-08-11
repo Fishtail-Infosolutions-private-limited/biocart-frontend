@@ -81,12 +81,7 @@ export default function AdminProfilePage() {
           {user?.name?.charAt(0)?.toUpperCase() || "A"}
         </div>
         <div className="flex flex-col gap-1 overflow-hidden">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-foreground">{user?.name || "Administrator"}</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-bold text-blue-600">
-              <LuShieldCheck className="size-3" /> System Admin
-            </span>
-          </div>
+          <h2 className="text-lg font-bold text-foreground">{user?.name || "Administrator"}</h2>
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
             <LuMail className="size-3.5 text-muted-foreground" /> {user?.email}
           </p>

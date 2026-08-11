@@ -18,6 +18,7 @@ import { Product } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
   LuPlus,
@@ -342,14 +343,9 @@ function ProductManagementPage() {
         </div>
       </div>
 
-      {/* Content Grid / List */}
+      {/* Products Grid */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <LuLoader className="size-8 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Loading your products...</p>
-          </div>
-        </div>
+        <CardGridSkeleton count={8} />
       ) : filteredProducts.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border p-8 text-center bg-card">
           <LuShoppingCart className="size-12 text-muted-foreground/30" />

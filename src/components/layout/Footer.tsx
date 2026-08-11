@@ -14,9 +14,11 @@ function Footer() {
           {/* Section 1: Brand & Tagline */}
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] text-white font-bold text-sm shadow-sm">
-                B
-              </div>
+              <img
+                src="/images/logo.png"
+                alt="Bio-Cart Logo"
+                className="h-8 w-auto object-contain"
+              />
               <span className="text-lg font-bold text-foreground">Bio-Cart</span>
             </Link>
             <p className="text-sm leading-relaxed text-muted-foreground">

@@ -15,6 +15,7 @@ import {
 } from "@/lib/api/influencer";
 import { Collection, Product } from "@/lib/types";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
   LuFolderKanban,
@@ -253,9 +254,7 @@ function CollectionsManagementPage() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <LuLoader className="size-8 animate-spin text-primary" />
-        </div>
+        <CardGridSkeleton count={6} />
       ) : collectionsList.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card p-8 text-center">
           <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 mb-4">

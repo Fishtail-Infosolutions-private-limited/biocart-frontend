@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getUsers, suspendUser, deleteUser } from "@/lib/api/admin";
 import type { AdminUser } from "@/lib/api/admin";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { TableSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -112,9 +113,7 @@ export default function AdminUsersPage() {
 
       {/* Loading State */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <LuLoader className="size-6 animate-spin text-primary" />
-        </div>
+        <TableSkeleton rows={8} cols={6} />
       ) : users.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <LuUsers className="size-10 text-muted-foreground/50" />

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAdminProducts, deleteAdminProduct } from "@/lib/api/admin";
 import type { AdminProduct } from "@/lib/api/admin";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { TableSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -118,9 +119,7 @@ function AdminProductsContent() {
 
       {/* Loading */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <LuLoader className="size-6 animate-spin text-primary" />
-        </div>
+        <TableSkeleton rows={8} cols={5} />
       ) : products.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <LuPackage className="size-10 text-muted-foreground/50" />

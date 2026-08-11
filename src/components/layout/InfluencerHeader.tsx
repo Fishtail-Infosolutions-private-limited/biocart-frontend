@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/lib/store";
 import Link from "next/link";
-import { LuMenu, LuSun, LuMoon, LuBell, LuSearch, LuUser } from "react-icons/lu";
+import { LuMenu, LuSun, LuMoon, LuBell, LuUser } from "react-icons/lu";
 
 interface InfluencerHeaderProps {
   onToggleSidebar: () => void;
@@ -32,18 +32,8 @@ function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: Influenc
         </h1>
       </div>
 
-      {/* Right: Search, Notifications, Theme & Profile */}
+      {/* Right: Notifications, Theme & Profile */}
       <div className="flex items-center gap-2.5">
-        
-        {/* Search Bar (Desktop) */}
-        <div className="relative hidden w-56 md:block">
-          <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search products..."
-            className="w-full rounded-xl border border-border bg-card py-1.5 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
 
         {/* Notifications */}
         <button

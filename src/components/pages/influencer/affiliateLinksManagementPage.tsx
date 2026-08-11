@@ -12,6 +12,7 @@ import {
 import { AffiliateLink, Product } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { ListSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
   LuLink,
@@ -201,9 +202,7 @@ function AffiliateLinksManagementPage() {
 
       {/* Affiliate Links List */}
       {isLoading ? (
-        <div className="flex min-h-[30vh] items-center justify-center">
-          <LuLoader className="size-8 animate-spin text-primary" />
-        </div>
+        <ListSkeleton count={5} />
       ) : linksList.length === 0 ? (
         <div className="flex min-h-[35vh] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card p-8 text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 mb-3">

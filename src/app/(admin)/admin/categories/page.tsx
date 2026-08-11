@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/admin";
 import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { TableSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
   LuLayers,
@@ -229,12 +230,7 @@ export default function AdminCategoriesPage() {
 
       {/* Categories Table / List */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <LuLoader className="size-8 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Loading categories...</p>
-          </div>
-        </div>
+        <TableSkeleton rows={6} cols={4} />
       ) : filteredCategories.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <LuLayers className="size-10 text-muted-foreground/50" />

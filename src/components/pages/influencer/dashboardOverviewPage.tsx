@@ -104,14 +104,9 @@ function DashboardOverviewPage() {
       {/* Top Banner & Days Filter */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-              Welcome back, Creator! 👋
-            </h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-              <LuSparkles className="size-3" /> Pro
-            </span>
-          </div>
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+            Welcome back, Creator! 👋
+          </h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
             <LuCalendar className="size-3.5" /> {currentDate}
           </p>

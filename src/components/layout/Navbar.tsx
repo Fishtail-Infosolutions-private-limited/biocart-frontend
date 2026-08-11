@@ -72,14 +72,11 @@ function Navbar() {
           
           {/* Logo (Left) */}
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] p-0.5 shadow-md transition-transform group-hover:scale-105">
-              <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-background">
-                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-lg">
-                  B
-                </span>
-              </div>
-              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#0095F6] ring-2 ring-background" />
-            </div>
+            <img
+              src="/images/logo.png"
+              alt="Bio-Cart Logo"
+              className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+            />
             <div className="flex flex-col">
               <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Bio-Cart
@@ -220,10 +217,12 @@ function Navbar() {
         <div className="flex flex-col gap-6">
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-tr from-[#E1306C] to-[#0095F6] font-bold text-white text-xs">
-                B
-              </div>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/images/logo.png"
+                alt="Bio-Cart Logo"
+                className="h-7 w-auto object-contain"
+              />
               <span className="font-bold text-foreground">Bio-Cart</span>
             </div>
             <button

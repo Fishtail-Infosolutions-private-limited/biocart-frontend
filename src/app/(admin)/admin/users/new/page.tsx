@@ -89,16 +89,11 @@ export default function NewInfluencerPage() {
 
       {/* Header */}
       <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-            Create Influencer Account
-          </h1>
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2.5 py-0.5 text-xs font-bold text-purple-600">
-            <LuSparkles className="size-3" /> Auto-Verified Email
-          </span>
-        </div>
+        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          Create Influencer Account
+        </h1>
         <p className="text-xs text-muted-foreground mt-1">
-          Add a new creator or influencer directly to the platform. Email verification is automatically bypassed.
+          Add a new creator or influencer directly to the platform.
         </p>
       </div>
 

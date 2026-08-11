@@ -2,14 +2,15 @@
 
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/lib/store";
-import { LuMenu, LuSun, LuMoon, LuBell, LuSearch, LuShieldCheck } from "react-icons/lu";
+import Link from "next/link";
+import { LuMenu, LuSun, LuMoon, LuBell, LuUser } from "react-icons/lu";
 
 interface AdminHeaderProps {
   onToggleSidebar: () => void;
   pageTitle?: string;
 }
 
-function AdminHeader({ onToggleSidebar, pageTitle = "Admin Overview" }: AdminHeaderProps) {
+function AdminHeader({ onToggleSidebar, pageTitle = "Dashboard" }: AdminHeaderProps) {
   const { theme, setTheme } = useTheme();
   const user = useAuthStore((state) => state.user);
 
@@ -26,28 +27,13 @@ function AdminHeader({ onToggleSidebar, pageTitle = "Admin Overview" }: AdminHea
           <LuMenu className="size-5" />
         </button>
 
-        <div className="flex items-center gap-2">
-          <h1 className="text-base font-bold text-foreground sm:text-lg">
-            {pageTitle}
-          </h1>
-          <span className="hidden sm:inline-flex rounded-full bg-secondary/10 px-2.5 py-0.5 text-xs font-semibold text-secondary">
-            Admin
-          </span>
-        </div>
+        <h1 className="text-base font-bold text-foreground sm:text-lg">
+          {pageTitle}
+        </h1>
       </div>
 
-      {/* Right: Search, Notifications, Theme & Admin Avatar */}
+      {/* Right: Notifications, Theme & Profile */}
       <div className="flex items-center gap-2.5">
-        
-        {/* Search Bar (Desktop) */}
-        <div className="relative hidden w-56 md:block">
-          <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search users or products..."
-            className="w-full rounded-xl border border-border bg-card py-1.5 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
 
         {/* Notifications */}
         <button
@@ -68,17 +54,18 @@ function AdminHeader({ onToggleSidebar, pageTitle = "Admin Overview" }: AdminHea
           <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </button>
 
-        {/* Admin Avatar */}
-        <div
-          className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-secondary/30 bg-secondary/10 text-secondary"
-          title={user?.name || "Admin"}
+        {/* Avatar Link */}
+        <Link
+          href="/admin/profile"
+          className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-card transition-all hover:border-primary"
+          title={user?.name || "Profile Settings"}
         >
           {user?.avatar ? (
             <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
           ) : (
-            <LuShieldCheck className="size-5" />
+            <LuUser className="size-4.5 text-muted-foreground" />
           )}
-        </div>
+        </Link>
 
       </div>
     </header>

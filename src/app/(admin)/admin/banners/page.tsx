@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/admin";
 import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
   LuImage,
@@ -181,12 +182,7 @@ export default function AdminBannersPage() {
 
       {/* Loading State */}
       {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <LuLoader className="size-8 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Loading banners...</p>
-          </div>
-        </div>
+        <CardGridSkeleton count={6} />
       ) : banners.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <LuImage className="size-10 text-muted-foreground/50" />
