@@ -13,6 +13,7 @@ import { AffiliateLink, Product } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { ListSkeleton } from "@/components/common/SkeletonLoaders";
+import { Select } from "@/components/ui/select";
 import { toast } from "sonner";
 import {
   LuLink,
@@ -186,17 +187,16 @@ function AffiliateLinksManagementPage() {
         {products.length === 0 ? (
           <p className="text-xs text-muted-foreground">No products available. Please create a product first.</p>
         ) : (
-          <select
+          <Select
             value={currentProductId}
             onChange={(e) => setSelectedProductId(Number(e.target.value))}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
           >
             {products.map((prod: Product) => (
               <option key={prod.id} value={prod.id}>
                 {prod.title} (${parseFloat(String(prod.price)).toFixed(2)})
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </div>
 

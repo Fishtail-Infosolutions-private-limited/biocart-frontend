@@ -105,7 +105,7 @@ function DashboardOverviewPage() {
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-            Welcome back, Creator! 👋
+            Dashboard
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
             <LuCalendar className="size-3.5" /> {currentDate}

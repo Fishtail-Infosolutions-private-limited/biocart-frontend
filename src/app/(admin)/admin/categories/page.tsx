@@ -13,6 +13,7 @@ import {
 import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { TableSkeleton } from "@/components/common/SkeletonLoaders";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import {
   LuLayers,
@@ -218,13 +219,13 @@ export default function AdminCategoriesPage() {
 
       {/* Search Bar */}
       <div className="relative max-w-md">
-        <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
+        <LuSearch className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground z-10" />
+        <Input
           type="text"
-          placeholder="Search categories by name or slug..."
+          placeholder="Search categories..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="pl-9"
         />
       </div>
 

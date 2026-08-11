@@ -19,6 +19,7 @@ import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import {
   LuPlus,
@@ -309,13 +310,13 @@ function ProductManagementPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         {/* Search */}
         <div className="relative w-full max-w-sm">
-          <LuSearch className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <LuSearch className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground z-10" />
+          <Input
             type="text"
             placeholder="Search products..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-border bg-card py-2 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="pl-9"
           />
         </div>
 

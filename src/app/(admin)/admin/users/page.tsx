@@ -6,6 +6,8 @@ import { getUsers, suspendUser, deleteUser } from "@/lib/api/admin";
 import type { AdminUser } from "@/lib/api/admin";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { TableSkeleton } from "@/components/common/SkeletonLoaders";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -91,24 +93,25 @@ export default function AdminUsersPage() {
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <LuSearch className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground z-10" />
+          <Input
             type="text"
             placeholder="Search by name, email, or username..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="pl-9"
           />
         </div>
-        <select
-          value={roleFilter}
-          onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
-          className="rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
-        >
-          <option value="">All Roles</option>
-          <option value="admin">Admin</option>
-          <option value="influencer">Influencer</option>
-        </select>
+        <div className="w-full sm:w-44">
+          <Select
+            value={roleFilter}
+            onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+          >
+            <option value="">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="influencer">Influencer</option>
+          </Select>
+        </div>
       </div>
 
       {/* Loading State */}
