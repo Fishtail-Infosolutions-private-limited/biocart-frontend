@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQueries, keepPreviousData } from "@tanstack/react-query";
-import { getAnalyticsSummary, getDailyAnalytics, getTopProducts } from "@/lib/api/influencer";
+import { getAnalyticsSummary, getDailyAnalytics } from "@/lib/api/influencer";
 import { LineChart } from "@/components/common/AnalyticsCharts";
 import { DashboardSkeleton } from "@/components/loaders";
 import {
@@ -15,15 +15,14 @@ import {
   LuSparkles,
   LuCalendar,
   LuInbox,
-  LuPlus,
 } from "react-icons/lu";
 import Link from "next/link";
 
 function DashboardOverviewPage() {
   const [days, setDays] = useState<number>(30);
 
-  // Execute all 3 dashboard queries concurrently in parallel
-  const [summaryQuery, dailyQuery, topProductsQuery] = useQueries({
+  // Execute summary & daily queries in parallel
+  const [summaryQuery, dailyQuery] = useQueries({
     queries: [
       {
         queryKey: ["influencer-analytics-summary", days],
@@ -37,19 +36,10 @@ function DashboardOverviewPage() {
         staleTime: 1000 * 60 * 5,
         placeholderData: keepPreviousData,
       },
-      {
-        queryKey: ["influencer-top-products", days],
-        queryFn: () => getTopProducts(days, 5),
-        staleTime: 1000 * 60 * 5,
-        placeholderData: keepPreviousData,
-      },
     ],
   });
 
-  const isLoading =
-    summaryQuery.isLoading &&
-    dailyQuery.isLoading &&
-    topProductsQuery.isLoading;
+  const isLoading = summaryQuery.isLoading && dailyQuery.isLoading;
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -57,7 +47,6 @@ function DashboardOverviewPage() {
 
   const summary = summaryQuery.data?.data;
   const dailyList = dailyQuery.data?.data || [];
-  const topProductsList = topProductsQuery.data?.data || [];
   const storePerformance = summary?.store_performance || [];
 
   const totalClicks = summary?.total_clicks ?? 0;
@@ -270,75 +259,6 @@ function DashboardOverviewPage() {
             <LuChevronRight className="size-4" />
           </Link>
         </div>
-      </div>
-
-      {/* Top Performing Products */}
-      <div className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-base font-bold text-foreground">
-              Top Performing Products ({days} Days)
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Products driving the most traffic to stores
-            </p>
-          </div>
-          <Link
-            href="/dashboard/products"
-            className="text-xs font-bold text-primary hover:underline"
-          >
-            View All Products →
-          </Link>
-        </div>
-
-        {topProductsList.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center">
-            <LuPackage className="size-10 text-muted-foreground/50 mb-2" />
-            <p className="text-sm font-semibold text-foreground">No top products yet</p>
-            <p className="text-xs text-muted-foreground mt-1 mb-4">
-              Add products and share your storefront link with your audience
-            </p>
-            <Link
-              href="/dashboard/products"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
-            >
-              <LuPlus className="size-4" />
-              <span>Add Your First Product</span>
-            </Link>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {topProductsList.map((prod, idx) => {
-              const clicks = prod.total_clicks || 0;
-              return (
-                <div
-                  key={prod.id}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3.5 transition-colors hover:border-primary/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
-                      #{idx + 1}
-                    </span>
-                    <div>
-                      <h3 className="text-xs font-bold text-foreground line-clamp-1">
-                        {prod.title}
-                      </h3>
-                      <span className="text-[11px] text-muted-foreground font-mono">
-                        ${prod.price}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary font-mono">
-                      {clicks} clicks
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );

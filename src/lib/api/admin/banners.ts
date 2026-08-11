@@ -43,7 +43,7 @@ export interface UpdateBannerData {
 }
 
 export const getBanners = async (): Promise<BannersResponse> => {
-  const response = await axiosInstance.get<BannersResponse>("/banners");
+  const response = await axiosInstance.get<BannersResponse>("/admin/banners");
   return response.data;
 };
 

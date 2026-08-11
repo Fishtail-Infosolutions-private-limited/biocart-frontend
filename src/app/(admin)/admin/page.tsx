@@ -15,6 +15,7 @@ import {
   LuEye,
 } from "react-icons/lu";
 import Link from "next/link";
+import { DashboardSkeleton } from "@/components/loaders";
 
 export default function AdminOverviewPage() {
   const [days, setDays] = useState(30);
@@ -30,14 +31,7 @@ export default function AdminOverviewPage() {
   const dateRange = data?.data?.date_range;
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <LuLoader className="size-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading dashboard...</p>
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   const stats = [

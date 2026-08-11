@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getCategories,
+  getCategory,
   createCategory,
   updateCategory,
   deleteCategory,
@@ -26,6 +27,18 @@ import {
   LuFolderKanban,
 } from "react-icons/lu";
 
+// Helper function to extract exact validation error message from Laravel response
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function extractErrorMessage(err: any, fallback: string): string {
+  if (err?.response?.data?.errors) {
+    const firstKey = Object.keys(err.response.data.errors)[0];
+    if (firstKey && err.response.data.errors[firstKey]?.[0]) {
+      return err.response.data.errors[firstKey][0];
+    }
+  }
+  return err?.response?.data?.message || fallback;
+}
+
 export default function AdminCategoriesPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -34,6 +47,7 @@ export default function AdminCategoriesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   // Form State
   const [name, setName] = useState("");
@@ -66,8 +80,8 @@ export default function AdminCategoriesPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      const msg = err.response?.data?.message || "Failed to create category.";
-      toast.error("Error", { description: msg });
+      const msg = extractErrorMessage(err, "Failed to create category.");
+      toast.error("Category Error", { description: msg });
     },
   });
 
@@ -82,8 +96,8 @@ export default function AdminCategoriesPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      const msg = err.response?.data?.message || "Failed to update category.";
-      toast.error("Error", { description: msg });
+      const msg = extractErrorMessage(err, "Failed to update category.");
+      toast.error("Category Error", { description: msg });
     },
   });
 
@@ -97,9 +111,10 @@ export default function AdminCategoriesPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      const msg =
-        err.response?.data?.message ||
-        "Cannot delete category because it has associated products.";
+      const msg = extractErrorMessage(
+        err,
+        "Cannot delete category because it has associated products."
+      );
       toast.error("Cannot Delete Category", { description: msg });
       setDeletingCategory(null);
     },
@@ -114,18 +129,35 @@ export default function AdminCategoriesPage() {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (cat: Category) => {
+  const openEditModal = async (cat: Category) => {
     setEditingCategory(cat);
     setName(cat.name);
     setDescription(cat.description || "");
     setIcon(cat.icon || "");
     setIsActive(cat.is_active ?? true);
     setIsModalOpen(true);
+    setIsLoadingDetails(true);
+
+    try {
+      const res = await getCategory(cat.id);
+      if (res?.data) {
+        setEditingCategory(res.data);
+        setName(res.data.name || cat.name);
+        setDescription(res.data.description || "");
+        setIcon(res.data.icon || "");
+        setIsActive(res.data.is_active ?? true);
+      }
+    } catch {
+      // Fallback to cat initial values if request fails
+    } finally {
+      setIsLoadingDetails(false);
+    }
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingCategory(null);
+    setIsLoadingDetails(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -135,23 +167,30 @@ export default function AdminCategoriesPage() {
       return;
     }
 
+    const trimmedIcon = icon.trim();
+    const finalIcon = trimmedIcon ? trimmedIcon : null;
+
+    if (finalIcon && !finalIcon.startsWith("http://") && !finalIcon.startsWith("https://")) {
+      toast.error("Invalid Icon URL", {
+        description: "Category icon must be a valid URL starting with http:// or https://",
+      });
+      return;
+    }
+
+    const payload = {
+      name: name.trim(),
+      description: description.trim() || null,
+      icon: finalIcon,
+      is_active: isActive,
+    };
+
     if (editingCategory) {
       updateMutation.mutate({
         id: editingCategory.id,
-        data: {
-          name: name.trim(),
-          description: description.trim() || null,
-          icon: icon.trim() || null,
-          is_active: isActive,
-        },
+        data: payload,
       });
     } else {
-      createMutation.mutate({
-        name: name.trim(),
-        description: description.trim() || null,
-        icon: icon.trim() || null,
-        is_active: isActive,
-      });
+      createMutation.mutate(payload);
     }
   };
 
@@ -372,9 +411,14 @@ export default function AdminCategoriesPage() {
           <div className="flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-foreground">
-                {editingCategory ? "Edit Category" : "Create New Category"}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-foreground">
+                  {editingCategory ? "Edit Category" : "Create New Category"}
+                </h2>
+                {isLoadingDetails && (
+                  <LuLoader className="size-4 animate-spin text-primary" />
+                )}
+              </div>
               <button
                 onClick={closeModal}
                 className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
@@ -383,92 +427,117 @@ export default function AdminCategoriesPage() {
               </button>
             </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              {/* Category Name */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Category Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Gaming Gear"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            {/* Modal Content / Form */}
+            {isLoadingDetails ? (
+              <div className="flex flex-col gap-4 animate-pulse py-2">
+                <div className="space-y-2">
+                  <div className="h-3.5 w-28 rounded bg-muted" />
+                  <div className="h-10 w-full rounded-xl bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-3.5 w-20 rounded bg-muted" />
+                  <div className="h-20 w-full rounded-xl bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-3.5 w-36 rounded bg-muted" />
+                  <div className="h-10 w-full rounded-xl bg-muted" />
+                </div>
+                <div className="flex items-center gap-3 pt-2">
+                  <div className="size-4 rounded bg-muted" />
+                  <div className="h-3.5 w-48 rounded bg-muted" />
+                </div>
+                <div className="mt-4 flex justify-end gap-3 border-t border-border pt-4">
+                  <div className="h-9 w-20 rounded-xl bg-muted" />
+                  <div className="h-9 w-28 rounded-xl bg-muted" />
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                {/* Category Name */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    Category Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Gaming Gear"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+
+                {/* Description */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Best gaming accessories and controllers..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+
+                {/* Cloudinary Icon Image Upload */}
+                <ImageUpload
+                  value={icon}
+                  onChange={(url) => setIcon(url)}
+                  label="Category Icon / Cover Image"
+                  placeholder="https://res.cloudinary.com/..."
                 />
-              </div>
 
-              {/* Description */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Best gaming accessories and controllers..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
+                {/* Is Active Toggle */}
+                <div className="flex items-center gap-3 pt-1">
+                  <input
+                    id="category_is_active"
+                    type="checkbox"
+                    checked={isActive}
+                    onChange={(e) => setIsActive(e.target.checked)}
+                    className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                  />
+                  <label
+                    htmlFor="category_is_active"
+                    className="text-xs font-semibold text-foreground cursor-pointer"
+                  >
+                    Active (Visible across platform & filters)
+                  </label>
+                </div>
 
-              {/* Cloudinary Icon Image Upload */}
-              <ImageUpload
-                value={icon}
-                onChange={(url) => setIcon(url)}
-                label="Category Icon / Cover Image"
-                placeholder="https://res.cloudinary.com/..."
-              />
-
-              {/* Is Active Toggle */}
-              <div className="flex items-center gap-3 pt-1">
-                <input
-                  id="category_is_active"
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
-                />
-                <label
-                  htmlFor="category_is_active"
-                  className="text-xs font-semibold text-foreground cursor-pointer"
-                >
-                  Active (Visible across platform & filters)
-                </label>
-              </div>
-
-              {/* Modal Actions */}
-              <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-4">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
-                >
-                  {createMutation.isPending || updateMutation.isPending ? (
-                    <>
-                      <LuLoader className="size-4 animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <LuCheck className="size-4" />
-                      <span>
-                        {editingCategory ? "Save Changes" : "Create Category"}
-                      </span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+                {/* Modal Actions */}
+                <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={createMutation.isPending || updateMutation.isPending}
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    {createMutation.isPending || updateMutation.isPending ? (
+                      <>
+                        <LuLoader className="size-4 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <LuCheck className="size-4" />
+                        <span>
+                          {editingCategory ? "Save Changes" : "Create Category"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

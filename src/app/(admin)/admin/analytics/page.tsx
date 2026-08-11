@@ -211,13 +211,16 @@ export default function AdminAnalyticsPage() {
 
       {/* Two-Column Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Top Stores Chart */}
+        {/* Top Stores List */}
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <LuStore className="size-5 text-amber-500" />
               Top Retail Stores Share
             </h2>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {topStores.length} stores
+            </span>
           </div>
           {topStores.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
@@ -225,12 +228,36 @@ export default function AdminAnalyticsPage() {
               <p className="text-xs text-muted-foreground">No store click distribution data</p>
             </div>
           ) : (
-            <div className="h-64 w-full">
-              <DoughnutChart
-                labels={topStores.map((s) => s.store_name)}
-                data={topStores.map((s) => s.total_clicks)}
-                colors={["#FF9900", "#0071DC", "#F7941E", "#0046BE", "#CC0000"]}
-              />
+            <div className="max-h-64 overflow-y-auto pr-1 flex flex-col gap-3">
+              {(() => {
+                const totalStoreClicks = topStores.reduce((acc, s) => acc + (s.total_clicks || 0), 0);
+                return topStores.map((store, i) => {
+                  const pct = totalStoreClicks > 0
+                    ? Math.round((store.total_clicks / totalStoreClicks) * 100)
+                    : 0;
+                  return (
+                    <div key={store.store_name || i} className="flex flex-col gap-1.5 border-b border-border pb-2.5 last:border-0">
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <div className="flex items-center gap-2">
+                          <span className="flex size-5 items-center justify-center rounded bg-amber-500/10 text-[10px] font-bold text-amber-600">
+                            #{i + 1}
+                          </span>
+                          <span className="text-foreground">{store.store_name}</span>
+                        </div>
+                        <span className="text-muted-foreground font-mono text-xs">
+                          {store.total_clicks} clicks ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-amber-500 transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
             </div>
           )}
         </div>

@@ -41,7 +41,7 @@ export default function AdminBannersPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [position, setPosition] = useState("homepage");
-  const [displayOrder, setDisplayOrder] = useState<number>(0);
+  const [displayOrder, setDisplayOrder] = useState<string>("0");
   const [isActive, setIsActive] = useState(true);
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -106,7 +106,7 @@ export default function AdminBannersPage() {
     setImageUrl("");
     setLinkUrl("");
     setPosition("homepage");
-    setDisplayOrder(0);
+    setDisplayOrder("0");
     setIsActive(true);
     setStartsAt("");
     setEndsAt("");
@@ -119,7 +119,7 @@ export default function AdminBannersPage() {
     setImageUrl(banner.image_url);
     setLinkUrl(banner.link_url || "");
     setPosition(banner.position || "homepage");
-    setDisplayOrder(banner.display_order ?? 0);
+    setDisplayOrder(String(banner.display_order ?? 0));
     setIsActive(banner.is_active ?? true);
     setStartsAt(banner.starts_at ? banner.starts_at.split("T")[0] : "");
     setEndsAt(banner.ends_at ? banner.ends_at.split("T")[0] : "");
@@ -138,12 +138,14 @@ export default function AdminBannersPage() {
       return;
     }
 
+    const orderNum = displayOrder === "" ? 0 : Math.max(0, parseInt(displayOrder, 10) || 0);
+
     const payload = {
       title: title.trim(),
       image_url: imageUrl.trim(),
       link_url: linkUrl.trim() || null,
       position: position.trim() || "homepage",
-      display_order: displayOrder,
+      display_order: orderNum,
       is_active: isActive,
       starts_at: startsAt || null,
       ends_at: endsAt || null,
@@ -374,13 +376,11 @@ export default function AdminBannersPage() {
                   <div className="relative">
                     <LuLayers className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <select
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value)}
-                      className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-4 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
+                      value="homepage"
+                      disabled={true}
+                      className="w-full rounded-xl border border-border bg-muted/50 py-2.5 pl-9 pr-4 text-xs font-semibold text-foreground cursor-not-allowed opacity-80 focus:outline-none"
                     >
                       <option value="homepage">Homepage Hero Slider</option>
-                      <option value="sidebar">Sidebar Banner</option>
-                      <option value="category">Category Header</option>
                     </select>
                   </div>
                 </div>
@@ -392,8 +392,9 @@ export default function AdminBannersPage() {
                   <input
                     type="number"
                     min={0}
+                    placeholder="0"
                     value={displayOrder}
-                    onChange={(e) => setDisplayOrder(Number(e.target.value))}
+                    onChange={(e) => setDisplayOrder(e.target.value)}
                     className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
