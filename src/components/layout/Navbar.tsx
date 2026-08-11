@@ -66,145 +66,147 @@ function Navbar() {
   const isUserAuthenticated = mounted && isAuthenticated;
 
   return (
-    <header className="sticky top-0 z-50 h-14 sm:h-16 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
-        
-        {/* Logo (Left) */}
-        <Link href="/" className="group flex items-center gap-2.5">
-          <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] p-0.5 shadow-md transition-transform group-hover:scale-105">
-            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-background">
-              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-lg">
-                B
+    <>
+      <header className="sticky top-0 z-40 h-14 sm:h-16 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
+          
+          {/* Logo (Left) */}
+          <Link href="/" className="group flex items-center gap-2.5">
+            <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] p-0.5 shadow-md transition-transform group-hover:scale-105">
+              <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-background">
+                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-lg">
+                  B
+                </span>
+              </div>
+              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#0095F6] ring-2 ring-background" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                Bio-Cart
               </span>
             </div>
-            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#0095F6] ring-2 ring-background" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              Bio-Cart
-            </span>
-          </div>
-        </Link>
+          </Link>
 
-        {/* Desktop Navigation Links (Center) */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {publicLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
+          {/* Desktop Navigation Links (Center) */}
+          <nav className="hidden items-center gap-1 md:flex">
+            {publicLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                    isActive
+                      ? "text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {link.name}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
+                  )}
+                </Link>
+              );
+            })}
+
+            {isUserAuthenticated && (
               <Link
-                key={link.name}
-                href={link.href}
+                href={dashboardHref}
                 className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
-                  isActive
+                  pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
                     ? "text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {link.name}
-                {isActive && (
-                  <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
-                )}
+                Dashboard
               </Link>
-            );
-          })}
+            )}
+          </nav>
 
-          {isUserAuthenticated && (
-            <Link
-              href={dashboardHref}
-              className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
-                pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
-                  ? "text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+          {/* Desktop Actions (Right) */}
+          <div className="hidden items-center gap-3 md:flex">
+            {/* Theme Toggle */}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Toggle theme"
             >
-              Dashboard
-            </Link>
-          )}
-        </nav>
+              <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </button>
 
-        {/* Desktop Actions (Right) */}
-        <div className="hidden items-center gap-3 md:flex">
-          {/* Theme Toggle */}
-          <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Toggle theme"
-          >
-            <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </button>
+            {!mounted ? (
+              <div className="h-9 w-24 rounded-xl bg-muted/40 animate-pulse" />
+            ) : isUserAuthenticated ? (
+              <>
+                {/* User Avatar / Name */}
+                <Link
+                  href={dashboardHref}
+                  className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-[10px] font-bold text-white">
+                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                  <span className="max-w-[100px] truncate text-xs">
+                    {user?.name || "Account"}
+                  </span>
+                </Link>
 
-          {!mounted ? (
-            <div className="h-9 w-24 rounded-xl bg-muted/40 animate-pulse" />
-          ) : isUserAuthenticated ? (
-            <>
-              {/* User Avatar / Name */}
-              <Link
-                href={dashboardHref}
-                className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-              >
-                <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-[10px] font-bold text-white">
-                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
-                </div>
-                <span className="max-w-[100px] truncate text-xs">
-                  {user?.name || "Account"}
-                </span>
-              </Link>
+                {/* Logout Button with Confirmation Popup */}
+                <button
+                  onClick={() => setShowLogoutConfirm(true)}
+                  className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                  aria-label="Logout"
+                  title="Log Out"
+                >
+                  <LuLogOut className="size-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
+                >
+                  <span>Get Started</span>
+                  <LuArrowRight className="size-4" />
+                </Link>
+              </>
+            )}
+          </div>
 
-              {/* Logout Button with Confirmation Popup */}
-              <button
-                onClick={() => setShowLogoutConfirm(true)}
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                aria-label="Logout"
-                title="Log Out"
-              >
-                <LuLogOut className="size-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
-              >
-                <span>Get Started</span>
-                <LuArrowRight className="size-4" />
-              </Link>
-            </>
-          )}
+          {/* Mobile Hamburger & Theme Toggle (Right) */}
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Toggle theme"
+            >
+              <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </button>
+
+            <button
+              onClick={toggleMenu}
+              className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-95"
+              aria-label="Toggle Menu"
+            >
+              {isOpen ? <LuX className="size-5" /> : <LuMenu className="size-5" />}
+            </button>
+          </div>
         </div>
-
-        {/* Mobile Hamburger & Theme Toggle (Right) */}
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Toggle theme"
-          >
-            <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </button>
-
-          <button
-            onClick={toggleMenu}
-            className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-95"
-            aria-label="Toggle Menu"
-          >
-            {isOpen ? <LuX className="size-5" /> : <LuMenu className="size-5" />}
-          </button>
-        </div>
-      </div>
+      </header>
 
       {/* Mobile Drawer Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity md:hidden"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity md:hidden"
           onClick={toggleMenu}
         />
       )}
@@ -212,7 +214,7 @@ function Navbar() {
       {/* Mobile Drawer Menu */}
       <div
         className={`fixed inset-y-0 right-0 z-50 flex w-72 flex-col justify-between border-l border-border bg-background p-6 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+          isOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
         }`}
       >
         <div className="flex flex-col gap-6">
@@ -363,7 +365,7 @@ function Navbar() {
         variant="destructive"
         isLoading={loggingOut}
       />
-    </header>
+    </>
   );
 }
 

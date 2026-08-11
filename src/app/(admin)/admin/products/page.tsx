@@ -208,7 +208,7 @@ function AdminProductsContent() {
                       )}
                     </td>
                     <td className="px-4 py-3 font-semibold text-foreground">
-                      Rs. {product.price}
+                      ${product.price}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -281,7 +281,7 @@ function AdminProductsContent() {
                     {product.title}
                   </span>
                   <span className="text-[10px] text-muted-foreground">
-                    Rs. {product.price} ·{" "}
+                    ${product.price} ·{" "}
                     {product.influencer
                       ? `@${product.influencer.username}`
                       : "No owner"}

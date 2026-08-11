@@ -491,7 +491,7 @@ function CollectionsManagementPage() {
                                   <span className="text-foreground font-semibold">{prod.title}</span>
                                 </div>
                                 <span className="text-muted-foreground font-mono text-[11px]">
-                                  Rs. {parseFloat(String(prod.price)).toFixed(2)}
+                                  ${parseFloat(String(prod.price)).toFixed(2)}
                                 </span>
                               </label>
                             );
@@ -545,7 +545,7 @@ function CollectionsManagementPage() {
                             <div className="flex flex-col">
                               <span className="text-xs font-bold text-foreground">{prod.title}</span>
                               <span className="text-[10px] text-muted-foreground font-mono">
-                                Rs. {parseFloat(String(prod.price)).toFixed(2)}
+                                ${parseFloat(String(prod.price)).toFixed(2)}
                               </span>
                             </div>
                           </div>

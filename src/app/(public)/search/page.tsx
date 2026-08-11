@@ -269,11 +269,11 @@ function SearchContent() {
                           <span className="text-[10px] text-muted-foreground font-semibold">Price</span>
                           <div className="flex items-baseline gap-1.5">
                             <span className="font-extrabold text-foreground text-base">
-                              Rs. {hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                              ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
                             </span>
                             {hasDiscount && (
                               <span className="text-xs text-muted-foreground line-through">
-                                Rs. {price.toFixed(2)}
+                                ${price.toFixed(2)}
                               </span>
                             )}
                           </div>

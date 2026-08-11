@@ -211,7 +211,7 @@ export default function AdminOverviewPage() {
                   </div>
                   <div className="flex flex-col overflow-hidden">
                     <span className="truncate text-xs font-bold text-foreground">{product.title}</span>
-                    <span className="text-[10px] text-muted-foreground">Rs. {product.price}</span>
+                    <span className="text-[10px] text-muted-foreground">${product.price}</span>
                   </div>
                   <div className="ml-auto flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                     <LuEye className="size-3" />

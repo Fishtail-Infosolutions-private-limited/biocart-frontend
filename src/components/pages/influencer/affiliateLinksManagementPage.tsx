@@ -192,7 +192,7 @@ function AffiliateLinksManagementPage() {
           >
             {products.map((prod: Product) => (
               <option key={prod.id} value={prod.id}>
-                {prod.title} (Rs. {parseFloat(String(prod.price)).toFixed(2)})
+                {prod.title} (${parseFloat(String(prod.price)).toFixed(2)})
               </option>
             ))}
           </select>
@@ -315,7 +315,7 @@ function AffiliateLinksManagementPage() {
                   >
                     {products.map((prod: Product) => (
                       <option key={prod.id} value={prod.id}>
-                        {prod.title} (Rs. {parseFloat(String(prod.price)).toFixed(2)})
+                        {prod.title} (${parseFloat(String(prod.price)).toFixed(2)})
                       </option>
                     ))}
                   </select>

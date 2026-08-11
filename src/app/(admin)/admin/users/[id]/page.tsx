@@ -395,7 +395,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
                     {/* Price */}
                     <td className="px-4 py-3 font-bold text-foreground">
-                      Rs. {prod.price}
+                      ${prod.price}
                     </td>
 
                     {/* Active Status */}

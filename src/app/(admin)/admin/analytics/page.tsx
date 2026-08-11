@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, keepPreviousData } from "@tanstack/react-query";
 import { getAdminAnalytics, getActivityLogs } from "@/lib/api/admin";
 import { LineChart, BarChart, DoughnutChart } from "@/components/common/AnalyticsCharts";
+import { AnalyticsSkeleton } from "@/components/loaders";
 import {
   LuTrendingUp,
   LuUsers,
@@ -11,75 +12,51 @@ import {
   LuMousePointerClick,
   LuGlobe,
   LuStore,
-  LuLoader,
   LuActivity,
+  LuInbox,
 } from "react-icons/lu";
 
 export default function AdminAnalyticsPage() {
   const [days, setDays] = useState(30);
 
-  const { data: analyticsData, isLoading } = useQuery({
-    queryKey: ["admin-analytics", days],
-    queryFn: () => getAdminAnalytics(days),
+  const [analyticsQuery, logsQuery] = useQueries({
+    queries: [
+      {
+        queryKey: ["admin-analytics", days],
+        queryFn: () => getAdminAnalytics(days),
+        staleTime: 1000 * 60 * 5,
+        placeholderData: keepPreviousData,
+      },
+      {
+        queryKey: ["admin-activity-logs", days],
+        queryFn: () => getActivityLogs(days),
+        staleTime: 1000 * 60 * 5,
+        placeholderData: keepPreviousData,
+      },
+    ],
   });
 
-  const { data: logsData } = useQuery({
-    queryKey: ["admin-activity-logs", days],
-    queryFn: () => getActivityLogs(days),
-  });
-
-  const analytics = analyticsData?.data;
-  const activityLogs = logsData?.data;
+  const isLoading = analyticsQuery.isLoading && logsQuery.isLoading;
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <LuLoader className="size-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading platform analytics...</p>
-        </div>
-      </div>
-    );
+    return <AnalyticsSkeleton />;
   }
+
+  const analytics = analyticsQuery.data?.data;
+  const activityLogs = logsQuery.data?.data;
 
   // Extract Clicks Trend from activity logs or daily_trends
   const clickTrends = activityLogs?.daily_clicks?.length
     ? activityLogs.daily_clicks
-    : analytics?.daily_trends?.filter((t) => t.type === "click") || [
-        { date: "08/04", count: 120 },
-        { date: "08/05", count: 185 },
-        { date: "08/06", count: 240 },
-        { date: "08/07", count: 310 },
-        { date: "08/08", count: 290 },
-        { date: "08/09", count: 340 },
-        { date: "08/10", count: 410 },
-      ];
+    : analytics?.daily_trends?.filter((t) => t.type === "click") || [];
 
   // Extract Registrations Trend from activity logs or daily_trends
   const registrationTrends = activityLogs?.registrations?.length
     ? activityLogs.registrations
-    : analytics?.daily_trends?.filter((t) => t.type === "registration") || [
-        { date: "08/04", count: 5 },
-        { date: "08/05", count: 8 },
-        { date: "08/06", count: 12 },
-        { date: "08/07", count: 15 },
-        { date: "08/08", count: 9 },
-        { date: "08/09", count: 18 },
-        { date: "08/10", count: 22 },
-      ];
+    : analytics?.daily_trends?.filter((t) => t.type === "registration") || [];
 
-  const topStores = analytics?.top_stores || [
-    { store_name: "Amazon", total_clicks: 28000 },
-    { store_name: "Walmart", total_clicks: 12000 },
-    { store_name: "Daraz", total_clicks: 5678 },
-  ];
-
-  const topCountries = analytics?.top_countries || [
-    { country: "United States", total_clicks: 23456 },
-    { country: "India", total_clicks: 8900 },
-    { country: "United Kingdom", total_clicks: 4567 },
-    { country: "Canada", total_clicks: 3200 },
-  ];
+  const topStores = analytics?.top_stores || [];
+  const topCountries = analytics?.top_countries || [];
 
   return (
     <div className="flex flex-col gap-8 pb-8">
@@ -90,7 +67,7 @@ export default function AdminAnalyticsPage() {
             Platform Analytics & Charts
           </h1>
           <p className="text-xs text-muted-foreground">
-            Comprehensive system metrics, traffic data, and engagement trends powered by Chart.js
+            Comprehensive system metrics, traffic data, and engagement trends
           </p>
         </div>
 
@@ -122,10 +99,10 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
           <span className="text-2xl font-bold text-foreground">
-            {analytics?.clicks?.total?.toLocaleString() || "45,678"}
+            {(analytics?.clicks?.total ?? 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            CTR: <span className="font-semibold text-foreground">{analytics?.clicks?.click_through_rate || "2.42%"}</span>
+            CTR: <span className="font-semibold text-foreground">{analytics?.clicks?.click_through_rate || "0.0%"}</span>
           </span>
         </div>
 
@@ -137,10 +114,10 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
           <span className="text-2xl font-bold text-foreground">
-            {analytics?.clicks?.unique_visitors?.toLocaleString() || "1,234"}
+            {(analytics?.clicks?.unique_visitors ?? 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            Avg Daily: <span className="font-semibold text-foreground">{analytics?.clicks?.average_daily || "115.2"}</span>
+            Avg Daily: <span className="font-semibold text-foreground">{analytics?.clicks?.average_daily || "0.0"}</span>
           </span>
         </div>
 
@@ -152,10 +129,10 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
           <span className="text-2xl font-bold text-foreground">
-            {analytics?.users?.new_in_last_days?.toLocaleString() || "45"}
+            {(analytics?.users?.new_in_last_days ?? 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            Total Users: <span className="font-semibold text-foreground">{analytics?.users?.total || "145"}</span>
+            Total Users: <span className="font-semibold text-foreground">{analytics?.users?.total ?? 0}</span>
           </span>
         </div>
 
@@ -167,10 +144,10 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
           <span className="text-2xl font-bold text-foreground">
-            {analytics?.products?.new_in_last_days?.toLocaleString() || "67"}
+            {(analytics?.products?.new_in_last_days ?? 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            Active: <span className="font-semibold text-foreground">{analytics?.products?.active || "1,890"}</span>
+            Active: <span className="font-semibold text-foreground">{analytics?.products?.active ?? 0}</span>
           </span>
         </div>
       </div>
@@ -182,19 +159,26 @@ export default function AdminAnalyticsPage() {
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <LuTrendingUp className="size-4 text-primary" />
-                Daily Click Traffic (Chart.js)
+                Daily Click Traffic
               </h2>
               <p className="text-xs text-muted-foreground">Total outbound affiliate link clicks</p>
             </div>
           </div>
-          <div className="h-64 w-full">
-            <LineChart
-              labels={clickTrends.map((d) => d.date)}
-              data={clickTrends.map((d) => d.count)}
-              label="Daily Clicks"
-              color="#E1306C"
-            />
-          </div>
+          {clickTrends.length === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
+              <LuInbox className="size-8 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground">No click traffic recorded in this period</p>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <LineChart
+                labels={clickTrends.map((d) => d.date)}
+                data={clickTrends.map((d) => d.count)}
+                label="Daily Clicks"
+                color="#E1306C"
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -202,19 +186,26 @@ export default function AdminAnalyticsPage() {
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <LuActivity className="size-4 text-blue-500" />
-                User Registrations (Chart.js)
+                User Registrations
               </h2>
-              <p className="text-xs text-muted-foreground">New influencer & user signups</p>
+              <p className="text-xs text-muted-foreground">New creator & user signups</p>
             </div>
           </div>
-          <div className="h-64 w-full">
-            <LineChart
-              labels={registrationTrends.map((d) => d.date)}
-              data={registrationTrends.map((d) => d.count)}
-              label="Registrations"
-              color="#0095F6"
-            />
-          </div>
+          {registrationTrends.length === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
+              <LuInbox className="size-8 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground">No registrations in this period</p>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <LineChart
+                labels={registrationTrends.map((d) => d.date)}
+                data={registrationTrends.map((d) => d.count)}
+                label="Registrations"
+                color="#0095F6"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -227,35 +218,46 @@ export default function AdminAnalyticsPage() {
               <LuStore className="size-5 text-amber-500" />
               Top Retail Stores Share
             </h2>
-            <span className="text-[10px] font-semibold text-muted-foreground">Chart.js Doughnut</span>
           </div>
-          <div className="h-64 w-full">
-            <DoughnutChart
-              labels={topStores.map((s) => s.store_name)}
-              data={topStores.map((s) => s.total_clicks)}
-              colors={["#FF9900", "#0071DC", "#F7941E", "#0046BE", "#CC0000"]}
-            />
-          </div>
+          {topStores.length === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
+              <LuStore className="size-8 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground">No store click distribution data</p>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <DoughnutChart
+                labels={topStores.map((s) => s.store_name)}
+                data={topStores.map((s) => s.total_clicks)}
+                colors={["#FF9900", "#0071DC", "#F7941E", "#0046BE", "#CC0000"]}
+              />
+            </div>
+          )}
         </div>
-        
 
         {/* Geographic Traffic Chart */}
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <LuGlobe className="size-5 text-blue-500" />
-              Geographic Traffic Bar Chart
+              Geographic Traffic
             </h2>
-            <span className="text-[10px] font-semibold text-muted-foreground">Chart.js Bar</span>
           </div>
-          <div className="h-64 w-full">
-            <BarChart
-              labels={topCountries.map((c) => c.country)}
-              data={topCountries.map((c) => c.total_clicks)}
-              label="Clicks"
-              colors={["#0095F6", "#E1306C", "#FCAF45", "#22c55e"]}
-            />
-          </div>
+          {topCountries.length === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
+              <LuGlobe className="size-8 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground">No geographic traffic recorded</p>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <BarChart
+                labels={topCountries.map((c) => c.country)}
+                data={topCountries.map((c) => c.total_clicks)}
+                label="Clicks"
+                colors={["#0095F6", "#E1306C", "#FCAF45", "#22c55e"]}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

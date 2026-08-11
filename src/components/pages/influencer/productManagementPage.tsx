@@ -464,11 +464,11 @@ function ProductManagementPage() {
                   {/* Price */}
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-base font-extrabold text-foreground">
-                      Rs. {hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                      ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
                     </span>
                     {hasDiscount && (
                       <span className="text-xs text-muted-foreground line-through">
-                        Rs. {price.toFixed(2)}
+                        ${price.toFixed(2)}
                       </span>
                     )}
                   </div>
@@ -622,7 +622,7 @@ function ProductManagementPage() {
               {/* Price & Sale Price */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Regular Price (Rs.) *</label>
+                  <label className="text-xs font-semibold text-foreground">Regular Price ($) *</label>
                   <input
                     type="number"
                     step="0.01"
@@ -635,7 +635,7 @@ function ProductManagementPage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Sale Price (Rs.)</label>
+                  <label className="text-xs font-semibold text-foreground">Sale Price ($)</label>
                   <input
                     type="number"
                     step="0.01"
