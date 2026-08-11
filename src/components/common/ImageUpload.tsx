@@ -142,9 +142,6 @@ export function ImageUpload({
                 <span className="truncate text-xs font-bold text-foreground">
                   Uploaded Image
                 </span>
-                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-green-600">
-                  <LuCheck className="size-3" /> Ready
-                </span>
               </div>
               <button
                 type="button"

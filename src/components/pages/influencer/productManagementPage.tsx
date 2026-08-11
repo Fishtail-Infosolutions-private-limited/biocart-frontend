@@ -364,7 +364,7 @@ function ProductManagementPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product, idx) => {
             const price = parseFloat(product.price);
             const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
@@ -373,173 +373,52 @@ function ProductManagementPage() {
             return (
               <div
                 key={product.id}
-                className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all ${
+                className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all duration-200 hover:shadow-lg ${
                   product.is_active === false
-                    ? "border-border opacity-60"
-                    : "border-border hover:border-primary/40 hover:shadow-md"
+                    ? "border-border/80 bg-muted/20 opacity-75"
+                    : "border-border hover:border-primary/40"
                 }`}
               >
-                {/* Top Image Preview & Quick Actions */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted mb-3">
-                  {product.images?.[0] ? (
-                    <img
-                      src={product.images[0]}
-                      alt={product.title}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                      <LuShoppingCart className="size-8" />
-                    </div>
-                  )}
-
-                  {/* Top Badges */}
-                  <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
-                    {product.is_featured && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white shadow">
-                        <LuStar className="size-2.5" /> Featured
-                      </span>
+                {/* Top Section: Image & Quick Badges */}
+                <div className="flex flex-col gap-3">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
+                    {product.images?.[0] ? (
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        <LuShoppingCart className="size-8" />
+                      </div>
                     )}
-                    {product.is_trending && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-primary-foreground shadow">
-                        <LuFlame className="size-2.5" /> Trending
-                      </span>
-                    )}
-                    {product.is_active === false && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-600 px-2 py-0.5 text-[9px] font-bold text-white shadow">
-                        Hidden
-                      </span>
-                    )}
-                  </div>
 
-                  {/* Reorder Up/Down Actions Overlay */}
-                  {isReordering && (
-                    <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 bg-black/60 backdrop-blur-xs">
-                      <button
-                        onClick={() => handleMoveProduct(idx, "up")}
-                        disabled={idx === 0 || reorderMutation.isPending}
-                        className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow hover:bg-gray-100 disabled:opacity-30"
-                        title="Move Up"
-                      >
-                        <LuArrowUp className="size-4 font-bold" />
-                      </button>
-                      <button
-                        onClick={() => handleMoveProduct(idx, "down")}
-                        disabled={idx === filteredProducts.length - 1 || reorderMutation.isPending}
-                        className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow hover:bg-gray-100 disabled:opacity-30"
-                        title="Move Down"
-                      >
-                        <LuArrowDown className="size-4 font-bold" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    {product.category && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-secondary">
-                        <LuTag className="size-3" /> {product.category.name}
-                      </span>
-                    )}
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      Order: #{product.display_order ?? idx}
-                    </span>
-                  </div>
-
-                  <h3 className="text-sm font-bold text-foreground line-clamp-1">
-                    {product.title}
-                  </h3>
-
-                  {product.short_description && (
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {product.short_description}
-                    </p>
-                  )}
-
-                  {/* Price */}
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-base font-extrabold text-foreground">
-                      ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
-                    </span>
-                    {hasDiscount && (
-                      <span className="text-xs text-muted-foreground line-through">
-                        ${price.toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bottom Actions Bar */}
-                <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    {/* Status Toggle Buttons */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {/* Featured Toggle Button */}
-                      <button
-                        type="button"
-                        onClick={() => toggleFeaturedMutation.mutate(product.id)}
-                        disabled={toggleFeaturedMutation.isPending && toggleFeaturedMutation.variables === product.id}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
-                          product.is_featured
-                            ? "bg-amber-500 text-white hover:bg-amber-600"
-                            : "border border-border bg-background text-muted-foreground hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/30"
-                        }`}
-                        title={product.is_featured ? "Featured on storefront (click to toggle)" : "Not featured (click to feature)"}
-                      >
-                        <LuStar className={`size-3.5 ${product.is_featured ? "fill-white" : ""}`} />
-                        <span>{product.is_featured ? "Featured" : "Feature"}</span>
-                      </button>
-
-                      {/* Trending Toggle Button */}
-                      <button
-                        type="button"
-                        onClick={() => toggleTrendingMutation.mutate(product.id)}
-                        disabled={toggleTrendingMutation.isPending && toggleTrendingMutation.variables === product.id}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
-                          product.is_trending
-                            ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                            : "border border-border bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                        }`}
-                        title={product.is_trending ? "Trending product (click to toggle)" : "Not trending (click to mark trending)"}
-                      >
-                        <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary-foreground" : ""}`} />
-                        <span>{product.is_trending ? "Trending" : "Trend"}</span>
-                      </button>
-
-                      {/* Active / Hidden Toggle Button */}
-                      <button
-                        type="button"
-                        onClick={() => toggleActiveMutation.mutate(product.id)}
-                        disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables === product.id}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all shadow-xs active:scale-95 cursor-pointer ${
-                          product.is_active !== false
-                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                            : "bg-red-500/10 text-red-600 border border-red-200 dark:border-red-950 hover:bg-red-500/20"
-                        }`}
-                        title={product.is_active !== false ? "Visible on storefront (click to hide)" : "Hidden from storefront (click to show)"}
-                      >
-                        {product.is_active !== false ? (
-                          <>
-                            <LuEye className="size-3.5" />
-                            <span>Active</span>
-                          </>
-                        ) : (
-                          <>
-                            <LuEyeOff className="size-3.5" />
-                            <span>Hidden</span>
-                          </>
-                        )}
-                      </button>
+                    {/* Top Badges */}
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+                      {product.is_featured && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs backdrop-blur-md">
+                          <LuStar className="size-3 fill-white" /> Featured
+                        </span>
+                      )}
+                      {product.is_trending && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
+                          <LuFlame className="size-3 fill-primary-foreground" /> Trending
+                        </span>
+                      )}
+                      {product.is_active === false && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-md">
+                          <LuEyeOff className="size-3" /> Hidden
+                        </span>
+                      )}
                     </div>
 
-                    {/* Edit & Delete Action Buttons */}
-                    <div className="flex items-center gap-1">
+                    {/* Quick Edit & Delete Actions (Top Right Overlay) */}
+                    <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-90 group-hover:opacity-100 transition-opacity">
                       <button
                         type="button"
                         onClick={() => handleOpenEditModal(product)}
-                        className="flex size-7.5 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                        className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-xs backdrop-blur-md hover:bg-background hover:text-primary transition-all cursor-pointer"
                         title="Edit Product"
                       >
                         <LuPencil className="size-3.5" />
@@ -547,12 +426,134 @@ function ProductManagementPage() {
                       <button
                         type="button"
                         onClick={() => setDeletingProduct(product)}
-                        className="flex size-7.5 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
+                        className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-xs backdrop-blur-md hover:bg-destructive hover:text-destructive-foreground transition-all cursor-pointer"
                         title="Delete Product"
                       >
                         <LuTrash2 className="size-3.5" />
                       </button>
                     </div>
+
+                    {/* Reorder Up/Down Actions Overlay */}
+                    {isReordering && (
+                      <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 bg-black/60 backdrop-blur-xs">
+                        <button
+                          onClick={() => handleMoveProduct(idx, "up")}
+                          disabled={idx === 0 || reorderMutation.isPending}
+                          className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md hover:bg-gray-100 disabled:opacity-30"
+                          title="Move Up"
+                        >
+                          <LuArrowUp className="size-4 font-bold" />
+                        </button>
+                        <button
+                          onClick={() => handleMoveProduct(idx, "down")}
+                          disabled={idx === filteredProducts.length - 1 || reorderMutation.isPending}
+                          className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md hover:bg-gray-100 disabled:opacity-30"
+                          title="Move Down"
+                        >
+                          <LuArrowDown className="size-4 font-bold" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Info Header & Title */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      {product.category ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                          <LuTag className="size-3" /> {product.category.name}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground font-medium">Uncategorized</span>
+                      )}
+                      <span className="text-[10px] text-muted-foreground font-mono">
+                        #{product.display_order ?? idx}
+                      </span>
+                    </div>
+
+                    <h3 className="text-sm font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                      {product.title}
+                    </h3>
+
+                    {product.short_description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {product.short_description}
+                      </p>
+                    )}
+
+                    {/* Price */}
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-base font-extrabold text-foreground">
+                        ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                      </span>
+                      {hasDiscount && (
+                        <span className="text-xs text-muted-foreground line-through">
+                          ${price.toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Status Toggle Controls */}
+                <div className="mt-4 border-t border-border/80 pt-3">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {/* Featured Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => toggleFeaturedMutation.mutate(product.id)}
+                      disabled={toggleFeaturedMutation.isPending && toggleFeaturedMutation.variables === product.id}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+                        product.is_featured
+                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                          : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30"
+                      }`}
+                      title={product.is_featured ? "Featured on storefront" : "Click to feature"}
+                    >
+                      <LuStar className={`size-3.5 ${product.is_featured ? "fill-amber-500 text-amber-500" : ""}`} />
+                      <span>{product.is_featured ? "Featured" : "Feature"}</span>
+                    </button>
+
+                    {/* Trending Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => toggleTrendingMutation.mutate(product.id)}
+                      disabled={toggleTrendingMutation.isPending && toggleTrendingMutation.variables === product.id}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+                        product.is_trending
+                          ? "bg-primary/15 text-primary border-primary/30"
+                          : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/30"
+                      }`}
+                      title={product.is_trending ? "Trending product" : "Click to mark trending"}
+                    >
+                      <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary text-primary" : ""}`} />
+                      <span>{product.is_trending ? "Trending" : "Trend"}</span>
+                    </button>
+
+                    {/* Active / Hidden Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => toggleActiveMutation.mutate(product.id)}
+                      disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables === product.id}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+                        product.is_active !== false
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                          : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                      }`}
+                      title={product.is_active !== false ? "Visible on storefront" : "Hidden from storefront"}
+                    >
+                      {product.is_active !== false ? (
+                        <>
+                          <LuEye className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span>Active</span>
+                        </>
+                      ) : (
+                        <>
+                          <LuEyeOff className="size-3.5 text-rose-600 dark:text-rose-400" />
+                          <span>Hidden</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
               </div>
