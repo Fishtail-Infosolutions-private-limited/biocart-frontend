@@ -13,7 +13,6 @@ import {
   toggleTrending,
 } from "@/lib/api/influencer";
 import { getPublicCategories } from "@/lib/api/public";
-import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
@@ -28,25 +27,284 @@ import {
   LuEyeOff,
   LuStar,
   LuFlame,
-  LuTrash2,
   LuPencil,
-  LuShoppingCart,
-  LuX,
-  LuCheck,
-  LuLoader,
-  LuArrowUp,
-  LuArrowDown,
-  LuArrowUpDown,
-  LuExternalLink,
+  LuTrash2,
   LuTag,
+  LuShoppingCart,
+  LuArrowUpDown,
+  LuX,
+  LuGripVertical,
 } from "react-icons/lu";
 
-function ProductManagementPage() {
+// DnD Kit Imports for Drag and Drop Reordering
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  rectSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
+// Sub-component for individual Sortable Product Card
+interface SortableProductCardProps {
+  product: Product;
+  idx: number;
+  isReordering: boolean;
+  onEdit: (product: Product) => void;
+  onDelete: (product: Product) => void;
+  onToggleFeatured: (id: number) => void;
+  onToggleTrending: (id: number) => void;
+  onToggleActive: (id: number) => void;
+  isFeaturedPending: boolean;
+  isTrendingPending: boolean;
+  isActivePending: boolean;
+}
+
+function SortableProductCard({
+  product,
+  idx,
+  isReordering,
+  onEdit,
+  onDelete,
+  onToggleFeatured,
+  onToggleTrending,
+  onToggleActive,
+  isFeaturedPending,
+  isTrendingPending,
+  isActivePending,
+}: SortableProductCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: product.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : 1,
+    opacity: isDragging ? 0.6 : 1,
+  };
+
+  const price = parseFloat(product.price);
+  const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
+  const hasDiscount = discountPrice !== null && discountPrice < price;
+  const mainImage = product.images?.[0] || null;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-xs transition-all duration-200 hover:shadow-md ${
+        isDragging
+          ? "border-primary ring-2 ring-primary/40 shadow-xl"
+          : product.is_active === false
+          ? "border-border/80 bg-muted/20 opacity-75"
+          : "border-border hover:border-primary/40"
+      }`}
+    >
+      {/* Top Section: Image & Quick Badges */}
+      <div className="flex flex-col gap-3">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
+          {mainImage ? (
+            <img
+              src={mainImage}
+              alt={product.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+              <LuShoppingCart className="size-8" />
+            </div>
+          )}
+
+          {/* Drag Handle Bar when Reordering Mode active */}
+          {isReordering ? (
+            <div
+              {...attributes}
+              {...listeners}
+              className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/60 backdrop-blur-xs cursor-grab active:cursor-grabbing text-white"
+            >
+              <div className="flex items-center gap-1.5 rounded-xl bg-white/20 px-3 py-1.5 backdrop-blur-md text-xs font-bold text-white shadow-lg border border-white/30">
+                <LuGripVertical className="size-4 animate-bounce" />
+                <span>Drag to Reorder</span>
+              </div>
+            </div>
+          ) : (
+            /* Quick Drag Handle Overlay on hover when not in explicit reorder mode */
+            <div
+              {...attributes}
+              {...listeners}
+              className="absolute top-2 right-10 z-10 flex size-7 items-center justify-center rounded-lg bg-background/90 text-muted-foreground shadow-xs backdrop-blur-md hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+              title="Drag to reorder"
+            >
+              <LuGripVertical className="size-4" />
+            </div>
+          )}
+
+          {/* Top Status Badges */}
+          <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+            {product.is_featured && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs backdrop-blur-md">
+                <LuStar className="size-3 fill-white" /> Featured
+              </span>
+            )}
+            {product.is_trending && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
+                <LuFlame className="size-3 fill-primary-foreground" /> Trending
+              </span>
+            )}
+            {product.is_active === false && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-md">
+                <LuEyeOff className="size-3" /> Hidden
+              </span>
+            )}
+          </div>
+
+          {/* Quick Edit & Delete Actions (Top Right Overlay) */}
+          {!isReordering && (
+            <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-90 group-hover:opacity-100 transition-opacity">
+              <button
+                type="button"
+                onClick={() => onEdit(product)}
+                className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-xs backdrop-blur-md hover:bg-background hover:text-primary transition-all cursor-pointer"
+                title="Edit Product"
+              >
+                <LuPencil className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(product)}
+                className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-xs backdrop-blur-md hover:bg-destructive hover:text-destructive-foreground transition-all cursor-pointer"
+                title="Delete Product"
+              >
+                <LuTrash2 className="size-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Info Header & Title */}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            {product.category ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                <LuTag className="size-3" /> {product.category.name}
+              </span>
+            ) : (
+              <span className="text-[10px] text-muted-foreground font-medium">Uncategorized</span>
+            )}
+            <span className="text-[10px] text-muted-foreground font-mono">
+              #{product.display_order ?? idx}
+            </span>
+          </div>
+
+          <h3 className="text-sm font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+            {product.title}
+          </h3>
+
+          {product.short_description && (
+            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+              {product.short_description}
+            </p>
+          )}
+
+          {/* Price */}
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-base font-extrabold text-foreground">
+              ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+            </span>
+            {hasDiscount && (
+              <span className="text-xs text-muted-foreground line-through">
+                ${price.toFixed(2)}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Status Toggle Controls */}
+      <div className="mt-4 border-t border-border/80 pt-3">
+        <div className="grid grid-cols-3 gap-1.5">
+          {/* Featured Toggle */}
+          <button
+            type="button"
+            onClick={() => onToggleFeatured(product.id)}
+            disabled={isFeaturedPending}
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+              product.is_featured
+                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30"
+            }`}
+            title={product.is_featured ? "Featured on storefront" : "Click to feature"}
+          >
+            <LuStar className={`size-3.5 ${product.is_featured ? "fill-amber-500 text-amber-500" : ""}`} />
+            <span>{product.is_featured ? "Featured" : "Feature"}</span>
+          </button>
+
+          {/* Trending Toggle */}
+          <button
+            type="button"
+            onClick={() => onToggleTrending(product.id)}
+            disabled={isTrendingPending}
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+              product.is_trending
+                ? "bg-primary/15 text-primary border-primary/30"
+                : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/30"
+            }`}
+            title={product.is_trending ? "Trending product" : "Click to mark trending"}
+          >
+            <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary text-primary" : ""}`} />
+            <span>{product.is_trending ? "Trending" : "Trend"}</span>
+          </button>
+
+          {/* Active / Hidden Toggle */}
+          <button
+            type="button"
+            onClick={() => onToggleActive(product.id)}
+            disabled={isActivePending}
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+              product.is_active !== false
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+            }`}
+            title={product.is_active !== false ? "Visible on storefront" : "Hidden from storefront"}
+          >
+            {product.is_active !== false ? (
+              <>
+                <LuEye className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>Active</span>
+              </>
+            ) : (
+              <>
+                <LuEyeOff className="size-3.5 text-rose-600 dark:text-rose-400" />
+                <span>Hidden</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProductManagementPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "hidden" | "featured" | "trending">("all");
-
-  // Reorder Mode State
   const [isReordering, setIsReordering] = useState(false);
 
   // Modal State
@@ -56,13 +314,15 @@ function ProductManagementPage() {
 
   // Form State
   const [formData, setFormData] = useState({
+    category_id: "",
     title: "",
-    category_id: 1,
     short_description: "",
-    full_description: "",
-    review: "",
+    description: "",
     price: "",
     discount_price: "",
+    affiliate_url: "",
+    store_name: "",
+    brand: "",
     coupon_code: "",
     images: [] as string[],
     is_featured: false,
@@ -70,43 +330,57 @@ function ProductManagementPage() {
     is_active: true,
   });
 
-  // Fetch Categories for Dropdown
-  const { data: categoriesData } = useQuery({
-    queryKey: ["public-categories"],
-    queryFn: getPublicCategories,
-  });
-  const categoriesList = categoriesData?.data || [];
+  // DnD Sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
-  // Fetch Products
-  const { data, isLoading } = useQuery({
+  // Queries
+  const { data: productsData, isLoading } = useQuery({
     queryKey: ["my-products"],
     queryFn: () => getMyProducts(1, 100),
   });
 
-  const rawData = data?.data;
+  const { data: categoriesData } = useQuery({
+    queryKey: ["public-categories"],
+    queryFn: getPublicCategories,
+  });
+
+  // Extract products array safely from paginated or raw array response
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rawData: any = productsData?.data;
   const productsList: Product[] = Array.isArray(rawData)
     ? rawData
-    : Array.isArray((rawData as { data?: Product[] })?.data)
-    ? ((rawData as { data: Product[] }).data || [])
+    : Array.isArray(rawData?.data)
+    ? rawData.data
     : [];
+
+  const categories = categoriesData?.data || [];
 
   // Mutations
   const toggleActiveMutation = useMutation({
     mutationFn: (id: number) => toggleActive(id),
     onSuccess: (res) => {
-      toast.success(res.message || "Product visibility updated");
+      toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update product status");
+      toast.error(err.response?.data?.message || "Failed to update status");
     },
   });
 
   const toggleFeaturedMutation = useMutation({
     mutationFn: (id: number) => toggleFeatured(id),
     onSuccess: (res) => {
-      toast.success(res.message || "Featured status updated");
+      toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -118,7 +392,7 @@ function ProductManagementPage() {
   const toggleTrendingMutation = useMutation({
     mutationFn: (id: number) => toggleTrending(id),
     onSuccess: (res) => {
-      toast.success(res.message || "Trending status updated");
+      toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -162,8 +436,8 @@ function ProductManagementPage() {
 
   const reorderMutation = useMutation({
     mutationFn: (orders: { id: number; display_order: number }[]) => reorderProducts(orders),
-    onSuccess: () => {
-      toast.success("Products reordered successfully!");
+    onSuccess: (res) => {
+      toast.success(res.message || "Products reordered successfully!");
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -172,16 +446,19 @@ function ProductManagementPage() {
     },
   });
 
+  // Modal Handlers
   const handleOpenAddModal = () => {
     setEditingProduct(null);
     setFormData({
+      category_id: "",
       title: "",
-      category_id: categoriesList[0]?.id || 1,
       short_description: "",
-      full_description: "",
-      review: "",
+      description: "",
       price: "",
       discount_price: "",
+      affiliate_url: "",
+      store_name: "",
+      brand: "",
       coupon_code: "",
       images: [],
       is_featured: false,
@@ -191,42 +468,57 @@ function ProductManagementPage() {
     setIsModalOpen(true);
   };
 
-  const handleOpenEditModal = (product: Product) => {
-    setEditingProduct(product);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleOpenEditModal = (prod: any) => {
+    setEditingProduct(prod);
+    const primaryLink = prod.affiliate_links?.[0];
+    const imageList = (prod.images || [])
+      .filter((img: string | null): img is string => Boolean(img && img.trim()));
+
     setFormData({
-      title: product.title,
-      category_id: product.category?.id || 1,
-      short_description: product.short_description || "",
-      full_description: product.full_description || "",
-      review: product.review || "",
-      price: product.price ? String(product.price) : "",
-      discount_price: product.discount_price ? String(product.discount_price) : "",
-      coupon_code: product.coupon_code || "",
-      images: Array.isArray(product.images)
-        ? product.images.filter((img): img is string => Boolean(img))
-        : [],
-      is_featured: Boolean(product.is_featured),
-      is_trending: Boolean(product.is_trending),
-      is_active: Boolean(product.is_active),
+      category_id: prod.category_id ? String(prod.category_id) : "",
+      title: prod.title || "",
+      short_description: prod.short_description || "",
+      description: prod.full_description || prod.description || "",
+      price: prod.price || "",
+      discount_price: prod.discount_price || "",
+      affiliate_url: primaryLink?.affiliate_url || prod.affiliate_url || "",
+      store_name: primaryLink?.store_name || prod.store_name || "",
+      brand: prod.brand || "",
+      coupon_code: prod.coupon_code || "",
+      images: imageList,
+      is_featured: Boolean(prod.is_featured),
+      is_trending: Boolean(prod.is_trending),
+      is_active: prod.is_active !== false,
     });
     setIsModalOpen(true);
   };
 
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.price) {
-      toast.error("Product Title and Price are required.");
+    if (!formData.title.trim()) {
+      toast.error("Product title is required.");
+      return;
+    }
+    if (!formData.price || isNaN(Number(formData.price))) {
+      toast.error("Valid product price is required.");
+      return;
+    }
+    if (!formData.affiliate_url.trim()) {
+      toast.error("Affiliate link URL is required.");
       return;
     }
 
     const payload = {
+      category_id: formData.category_id ? Number(formData.category_id) : null,
       title: formData.title.trim(),
-      category_id: Number(formData.category_id),
       short_description: formData.short_description.trim() || null,
-      full_description: formData.full_description.trim() || null,
-      review: formData.review.trim() || null,
+      description: formData.description.trim() || null,
       price: Number(formData.price),
       discount_price: formData.discount_price ? Number(formData.discount_price) : null,
+      affiliate_url: formData.affiliate_url.trim(),
+      store_name: formData.store_name.trim() || null,
+      brand: formData.brand.trim() || null,
       coupon_code: formData.coupon_code.trim() || null,
       images: formData.images.filter((img) => Boolean(img && img.trim())),
       is_featured: formData.is_featured,
@@ -237,21 +529,22 @@ function ProductManagementPage() {
     saveMutation.mutate(payload);
   };
 
-  const handleMoveProduct = (index: number, direction: "up" | "down") => {
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= filteredProducts.length) return;
+  // Drag and Drop Handler
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
 
-    const updated = [...filteredProducts];
-    const temp = updated[index];
-    updated[index] = updated[targetIndex];
-    updated[targetIndex] = temp;
+    const oldIndex = filteredProducts.findIndex((p) => p.id === active.id);
+    const newIndex = filteredProducts.findIndex((p) => p.id === over.id);
 
-    const ordersPayload = updated.map((prod, idx) => ({
-      id: prod.id,
-      display_order: idx,
-    }));
-
-    reorderMutation.mutate(ordersPayload);
+    if (oldIndex !== -1 && newIndex !== -1) {
+      const updated = arrayMove(filteredProducts, oldIndex, newIndex);
+      const ordersPayload = updated.map((prod, idx) => ({
+        id: prod.id,
+        display_order: idx,
+      }));
+      reorderMutation.mutate(ordersPayload);
+    }
   };
 
   // Filtering
@@ -279,26 +572,26 @@ function ProductManagementPage() {
             Product Management
           </h1>
           <p className="text-xs text-muted-foreground">
-            Add, update, feature, and reorder affiliate products on your storefront
+            Add, update, feature, and drag to reorder affiliate products on your storefront
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsReordering(!isReordering)}
-            className={`inline-flex items-center gap-2 rounded-xl border border-border px-3.5 py-2.5 text-xs font-semibold shadow-sm transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl border border-border px-3.5 py-2.5 text-xs font-semibold shadow-xs transition-all ${
               isReordering
-                ? "bg-amber-500 text-white border-amber-500"
+                ? "bg-amber-500 text-white border-amber-500 shadow-md"
                 : "bg-card text-foreground hover:bg-muted"
             }`}
           >
             <LuArrowUpDown className="size-4" />
-            <span>{isReordering ? "Done Reordering" : "Reorder Products"}</span>
+            <span>{isReordering ? "Done Reordering" : "Drag to Reorder"}</span>
           </button>
 
           <button
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-transform active:scale-95 hover:bg-primary/90"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-transform active:scale-95 hover:bg-primary/90"
           >
             <LuPlus className="size-4" />
             <span>Add Product</span>
@@ -334,8 +627,8 @@ function ProductManagementPage() {
               onClick={() => setFilterStatus(tab.id as typeof filterStatus)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
                 filterStatus === tab.id
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -344,7 +637,7 @@ function ProductManagementPage() {
         </div>
       </div>
 
-      {/* Products Grid */}
+      {/* Products Drag & Drop Grid */}
       {isLoading ? (
         <CardGridSkeleton count={8} />
       ) : filteredProducts.length === 0 ? (
@@ -364,202 +657,44 @@ function ProductManagementPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map((product, idx) => {
-            const price = parseFloat(product.price);
-            const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
-            const hasDiscount = discountPrice !== null && discountPrice < price;
-
-            return (
-              <div
-                key={product.id}
-                className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all duration-200 hover:shadow-lg ${
-                  product.is_active === false
-                    ? "border-border/80 bg-muted/20 opacity-75"
-                    : "border-border hover:border-primary/40"
-                }`}
-              >
-                {/* Top Section: Image & Quick Badges */}
-                <div className="flex flex-col gap-3">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
-                    {product.images?.[0] ? (
-                      <img
-                        src={product.images[0]}
-                        alt={product.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                        <LuShoppingCart className="size-8" />
-                      </div>
-                    )}
-
-                    {/* Top Badges */}
-                    <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
-                      {product.is_featured && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs backdrop-blur-md">
-                          <LuStar className="size-3 fill-white" /> Featured
-                        </span>
-                      )}
-                      {product.is_trending && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
-                          <LuFlame className="size-3 fill-primary-foreground" /> Trending
-                        </span>
-                      )}
-                      {product.is_active === false && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-md">
-                          <LuEyeOff className="size-3" /> Hidden
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Quick Edit & Delete Actions (Top Right Overlay) */}
-                    <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-90 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditModal(product)}
-                        className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-xs backdrop-blur-md hover:bg-background hover:text-primary transition-all cursor-pointer"
-                        title="Edit Product"
-                      >
-                        <LuPencil className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingProduct(product)}
-                        className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-xs backdrop-blur-md hover:bg-destructive hover:text-destructive-foreground transition-all cursor-pointer"
-                        title="Delete Product"
-                      >
-                        <LuTrash2 className="size-3.5" />
-                      </button>
-                    </div>
-
-                    {/* Reorder Up/Down Actions Overlay */}
-                    {isReordering && (
-                      <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 bg-black/60 backdrop-blur-xs">
-                        <button
-                          onClick={() => handleMoveProduct(idx, "up")}
-                          disabled={idx === 0 || reorderMutation.isPending}
-                          className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md hover:bg-gray-100 disabled:opacity-30"
-                          title="Move Up"
-                        >
-                          <LuArrowUp className="size-4 font-bold" />
-                        </button>
-                        <button
-                          onClick={() => handleMoveProduct(idx, "down")}
-                          disabled={idx === filteredProducts.length - 1 || reorderMutation.isPending}
-                          className="flex size-9 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md hover:bg-gray-100 disabled:opacity-30"
-                          title="Move Down"
-                        >
-                          <LuArrowDown className="size-4 font-bold" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Info Header & Title */}
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between">
-                      {product.category ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
-                          <LuTag className="size-3" /> {product.category.name}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] text-muted-foreground font-medium">Uncategorized</span>
-                      )}
-                      <span className="text-[10px] text-muted-foreground font-mono">
-                        #{product.display_order ?? idx}
-                      </span>
-                    </div>
-
-                    <h3 className="text-sm font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-                      {product.title}
-                    </h3>
-
-                    {product.short_description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                        {product.short_description}
-                      </p>
-                    )}
-
-                    {/* Price */}
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-base font-extrabold text-foreground">
-                        ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
-                      </span>
-                      {hasDiscount && (
-                        <span className="text-xs text-muted-foreground line-through">
-                          ${price.toFixed(2)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Status Toggle Controls */}
-                <div className="mt-4 border-t border-border/80 pt-3">
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {/* Featured Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => toggleFeaturedMutation.mutate(product.id)}
-                      disabled={toggleFeaturedMutation.isPending && toggleFeaturedMutation.variables === product.id}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
-                        product.is_featured
-                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                          : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30"
-                      }`}
-                      title={product.is_featured ? "Featured on storefront" : "Click to feature"}
-                    >
-                      <LuStar className={`size-3.5 ${product.is_featured ? "fill-amber-500 text-amber-500" : ""}`} />
-                      <span>{product.is_featured ? "Featured" : "Feature"}</span>
-                    </button>
-
-                    {/* Trending Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => toggleTrendingMutation.mutate(product.id)}
-                      disabled={toggleTrendingMutation.isPending && toggleTrendingMutation.variables === product.id}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
-                        product.is_trending
-                          ? "bg-primary/15 text-primary border-primary/30"
-                          : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/30"
-                      }`}
-                      title={product.is_trending ? "Trending product" : "Click to mark trending"}
-                    >
-                      <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary text-primary" : ""}`} />
-                      <span>{product.is_trending ? "Trending" : "Trend"}</span>
-                    </button>
-
-                    {/* Active / Hidden Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => toggleActiveMutation.mutate(product.id)}
-                      disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables === product.id}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
-                        product.is_active !== false
-                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                          : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
-                      }`}
-                      title={product.is_active !== false ? "Visible on storefront" : "Hidden from storefront"}
-                    >
-                      {product.is_active !== false ? (
-                        <>
-                          <LuEye className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span>Active</span>
-                        </>
-                      ) : (
-                        <>
-                          <LuEyeOff className="size-3.5 text-rose-600 dark:text-rose-400" />
-                          <span>Hidden</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={filteredProducts.map((p) => p.id)}
+            strategy={rectSortingStrategy}
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredProducts.map((product, idx) => (
+                <SortableProductCard
+                  key={product.id}
+                  product={product}
+                  idx={idx}
+                  isReordering={isReordering}
+                  onEdit={handleOpenEditModal}
+                  onDelete={(prod) => setDeletingProduct(prod)}
+                  onToggleFeatured={(id) => toggleFeaturedMutation.mutate(id)}
+                  onToggleTrending={(id) => toggleTrendingMutation.mutate(id)}
+                  onToggleActive={(id) => toggleActiveMutation.mutate(id)}
+                  isFeaturedPending={
+                    toggleFeaturedMutation.isPending &&
+                    toggleFeaturedMutation.variables === product.id
+                  }
+                  isTrendingPending={
+                    toggleTrendingMutation.isPending &&
+                    toggleTrendingMutation.variables === product.id
+                  }
+                  isActivePending={
+                    toggleActiveMutation.isPending &&
+                    toggleActiveMutation.variables === product.id
+                  }
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
 
       {/* Create / Edit Product Modal */}
@@ -573,176 +708,213 @@ function ProductManagementPage() {
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+                className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <LuX className="size-4" />
+                <LuX className="size-5" />
               </button>
             </div>
 
-            {/* Modal Form Content */}
-            <form onSubmit={handleSubmitForm} className="flex flex-1 flex-col overflow-y-auto p-6 gap-4">
-              {/* Product Multi-Image Uploader */}
-              <MultiImageUpload
-                images={formData.images}
-                onChange={(urls) => setFormData((prev) => ({ ...prev, images: urls }))}
-              />
-
-              {/* Title & Category */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Title *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Wireless Headphones Pro"
-                    value={formData.title}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                    className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Category</label>
-                  <select
-                    value={formData.category_id}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, category_id: Number(e.target.value) }))}
-                    className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                  >
-                    {categoriesList.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            {/* Modal Body / Form */}
+            <form onSubmit={handleSubmitForm} className="flex-1 overflow-y-auto p-6 space-y-4">
+              {/* Product Title */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Product Title *
+                </label>
+                <Input
+                  type="text"
+                  placeholder="e.g. Wireless Noise-Canceling Headphones"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                />
               </div>
 
-              {/* Price & Sale Price */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {/* Category Select */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Category
+                </label>
+                <select
+                  value={formData.category_id}
+                  onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
+                >
+                  <option value="">Select a Category (Optional)</option>
+                  {categories.map((cat: { id: number; name: string }) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Price & Discount Price */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Regular Price ($) *</label>
-                  <input
+                  <label className="text-xs font-semibold text-foreground">
+                    Regular Price ($) *
+                  </label>
+                  <Input
                     type="number"
                     step="0.01"
-                    required
                     placeholder="99.99"
                     value={formData.price}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, price: e.target.value }))}
-                    className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    required
                   />
                 </div>
-
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Sale Price ($)</label>
-                  <input
+                  <label className="text-xs font-semibold text-foreground">
+                    Discount Price ($)
+                  </label>
+                  <Input
                     type="number"
                     step="0.01"
                     placeholder="79.99"
                     value={formData.discount_price}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, discount_price: e.target.value }))}
-                    className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    onChange={(e) => setFormData({ ...formData, discount_price: e.target.value })}
                   />
                 </div>
+              </div>
 
+              {/* Affiliate Target URL */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Affiliate Link URL *
+                </label>
+                <Input
+                  type="url"
+                  placeholder="https://amazon.com/dp/B08N5WRWNW?tag=yourtag-20"
+                  value={formData.affiliate_url}
+                  onChange={(e) => setFormData({ ...formData, affiliate_url: e.target.value })}
+                  required
+                />
+              </div>
+
+              {/* Store & Brand */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-foreground">Coupon Code</label>
-                  <input
+                  <label className="text-xs font-semibold text-foreground">
+                    Store Name
+                  </label>
+                  <Input
                     type="text"
-                    placeholder="SAVE20"
-                    value={formData.coupon_code}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, coupon_code: e.target.value }))}
-                    className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    placeholder="e.g. Amazon, Walmart, Target"
+                    value={formData.store_name}
+                    onChange={(e) => setFormData({ ...formData, store_name: e.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    Brand Name
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="e.g. Sony, Apple, Nike"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                   />
                 </div>
               </div>
 
-              {/* Descriptions */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">Short Description</label>
-                <input
-                  type="text"
-                  placeholder="Brief summary line (max 500 chars)"
-                  value={formData.short_description}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, short_description: e.target.value }))}
-                  className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
+              {/* Coupon Code & Short Description */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    Promo / Coupon Code
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="e.g. SAVE20"
+                    value={formData.coupon_code}
+                    onChange={(e) => setFormData({ ...formData, coupon_code: e.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    Short Catchy Tagline
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="e.g. Best noise cancellation of 2026!"
+                    value={formData.short_description}
+                    onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
+                  />
+                </div>
               </div>
 
+              {/* Full Description */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">Personal Review / Recommendation</label>
-                <textarea
-                  rows={2}
-                  placeholder="Share your personal review or thoughts with your followers..."
-                  value={formData.review}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, review: e.target.value }))}
-                  className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">Full Description</label>
+                <label className="text-xs font-semibold text-foreground">
+                  Detailed Product Description
+                </label>
                 <textarea
                   rows={3}
-                  placeholder="Detailed specifications, features, and info..."
-                  value={formData.full_description}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, full_description: e.target.value }))}
-                  className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  placeholder="Explain why you recommend this product to your followers..."
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
-              {/* Status Toggles Checkboxes */}
-              <div className="flex flex-wrap items-center gap-6 border-t border-border pt-3">
-                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+              {/* Multi Image Uploader */}
+              <MultiImageUpload
+                images={formData.images}
+                onChange={(urls) => setFormData({ ...formData, images: urls })}
+                label="Product Images"
+              />
+
+              {/* Toggles */}
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={formData.is_featured}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, is_featured: e.target.checked }))}
+                    onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
-                  Featured Product
+                  <span>Feature on Hero Carousel</span>
                 </label>
-
-                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={formData.is_trending}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, is_trending: e.target.checked }))}
+                    onChange={(e) => setFormData({ ...formData, is_trending: e.target.checked })}
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
-                  Trending Product
+                  <span>Mark as Trending</span>
                 </label>
-
-                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={formData.is_active}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, is_active: e.target.checked }))}
+                    onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
-                  Active (Visible on Storefront)
+                  <span>Active (Visible on Storefront)</span>
                 </label>
               </div>
 
-              {/* Submit Buttons */}
-              <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-4">
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
                 >
-                  {saveMutation.isPending ? (
-                    <LuLoader className="size-4 animate-spin" />
-                  ) : (
-                    <LuCheck className="size-4" />
-                  )}
-                  <span>{editingProduct ? "Update Product" : "Create Product"}</span>
+                  {saveMutation.isPending
+                    ? "Saving..."
+                    : editingProduct
+                    ? "Save Changes"
+                    : "Create Product"}
                 </button>
               </div>
             </form>
@@ -756,7 +928,7 @@ function ProductManagementPage() {
         onClose={() => setDeletingProduct(null)}
         onConfirm={() => deletingProduct && deleteMutation.mutate(deletingProduct.id)}
         title="Delete Product?"
-        description={`Are you sure you want to delete "${deletingProduct?.title}"? This will permanently remove the product and its affiliate links.`}
+        description={`Are you sure you want to delete "${deletingProduct?.title}"? This action cannot be undone.`}
         confirmText="Delete Product"
         variant="destructive"
         isLoading={deleteMutation.isPending}
