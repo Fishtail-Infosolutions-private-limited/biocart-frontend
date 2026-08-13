@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getMyProducts,
@@ -34,6 +34,8 @@ import {
   LuArrowUpDown,
   LuX,
   LuGripVertical,
+  LuSave,
+  LuRotateCcw,
 } from "react-icons/lu";
 
 // DnD Kit Imports for Drag and Drop Reordering
@@ -138,8 +140,8 @@ function SortableProductCard({
               {...listeners}
               className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/60 backdrop-blur-xs cursor-grab active:cursor-grabbing text-white"
             >
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/20 px-3 py-1.5 backdrop-blur-md text-xs font-bold text-white shadow-lg border border-white/30">
-                <LuGripVertical className="size-4 animate-bounce" />
+              <div className="flex items-center gap-1.5 rounded-xl bg-white/20 px-3.5 py-2 backdrop-blur-md text-xs font-bold text-white shadow-lg border border-white/30 hover:bg-white/30 transition-all">
+                <LuGripVertical className="size-4 text-amber-400" />
                 <span>Drag to Reorder</span>
               </div>
             </div>
@@ -307,6 +309,10 @@ export function ProductManagementPage() {
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "hidden" | "featured" | "trending">("all");
   const [isReordering, setIsReordering] = useState(false);
 
+  // Local state for products list to enable smooth local DnD before saving
+  const [items, setItems] = useState<Product[]>([]);
+  const [hasPendingOrderChanges, setHasPendingOrderChanges] = useState(false);
+
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -353,14 +359,19 @@ export function ProductManagementPage() {
     queryFn: getPublicCategories,
   });
 
-  // Extract products array safely from paginated or raw array response
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const rawData: any = productsData?.data;
-  const productsList: Product[] = Array.isArray(rawData)
-    ? rawData
-    : Array.isArray(rawData?.data)
-    ? rawData.data
-    : [];
+  // Sync local items when server data updates (only if user has not made unsaved order edits)
+  useEffect(() => {
+    if (productsData && !hasPendingOrderChanges) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rawData: any = productsData.data;
+      const list: Product[] = Array.isArray(rawData)
+        ? rawData
+        : Array.isArray(rawData?.data)
+        ? rawData.data
+        : [];
+      setItems(list);
+    }
+  }, [productsData, hasPendingOrderChanges]);
 
   const categories = categoriesData?.data || [];
 
@@ -437,12 +448,14 @@ export function ProductManagementPage() {
   const reorderMutation = useMutation({
     mutationFn: (orders: { id: number; display_order: number }[]) => reorderProducts(orders),
     onSuccess: (res) => {
-      toast.success(res.message || "Products reordered successfully!");
+      toast.success(res.message || "Product display order saved!");
+      setHasPendingOrderChanges(false);
+      setIsReordering(false);
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to reorder products.");
+      toast.error(err.response?.data?.message || "Failed to save product order.");
     },
   });
 
@@ -529,26 +542,50 @@ export function ProductManagementPage() {
     saveMutation.mutate(payload);
   };
 
-  // Drag and Drop Handler
+  // Local Drag and Drop Handler (smooth immediate UI reorder without API call)
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = filteredProducts.findIndex((p) => p.id === active.id);
-    const newIndex = filteredProducts.findIndex((p) => p.id === over.id);
+    setItems((prevItems) => {
+      const oldIndex = prevItems.findIndex((p) => p.id === active.id);
+      const newIndex = prevItems.findIndex((p) => p.id === over.id);
 
-    if (oldIndex !== -1 && newIndex !== -1) {
-      const updated = arrayMove(filteredProducts, oldIndex, newIndex);
-      const ordersPayload = updated.map((prod, idx) => ({
-        id: prod.id,
-        display_order: idx,
-      }));
-      reorderMutation.mutate(ordersPayload);
-    }
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const updated = arrayMove(prevItems, oldIndex, newIndex);
+        setHasPendingOrderChanges(true);
+        return updated;
+      }
+      return prevItems;
+    });
+  };
+
+  // Explicitly Save Order to Backend API
+  const handleSaveOrder = () => {
+    const ordersPayload = items.map((prod, idx) => ({
+      id: prod.id,
+      display_order: idx,
+    }));
+    reorderMutation.mutate(ordersPayload);
+  };
+
+  // Reset / Discard local order changes back to server state
+  const handleResetOrder = () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rawData: any = productsData?.data;
+    const list: Product[] = Array.isArray(rawData)
+      ? rawData
+      : Array.isArray(rawData?.data)
+      ? rawData.data
+      : [];
+    setItems(list);
+    setHasPendingOrderChanges(false);
+    setIsReordering(false);
+    toast.info("Reordered changes discarded.");
   };
 
   // Filtering
-  const filteredProducts = productsList.filter((product) => {
+  const filteredProducts = items.filter((product) => {
     const matchesSearch =
       product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.short_description?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -577,27 +614,72 @@ export function ProductManagementPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsReordering(!isReordering)}
-            className={`inline-flex items-center gap-2 rounded-xl border border-border px-3.5 py-2.5 text-xs font-semibold shadow-xs transition-all ${
-              isReordering
-                ? "bg-amber-500 text-white border-amber-500 shadow-md"
-                : "bg-card text-foreground hover:bg-muted"
-            }`}
-          >
-            <LuArrowUpDown className="size-4" />
-            <span>{isReordering ? "Done Reordering" : "Drag to Reorder"}</span>
-          </button>
+          {/* Main Action Bar for Drag Reordering */}
+          {isReordering || hasPendingOrderChanges ? (
+            <div className="flex items-center gap-2 animate-fadeIn">
+              {hasPendingOrderChanges && (
+                <button
+                  type="button"
+                  onClick={handleSaveOrder}
+                  disabled={reorderMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
+                >
+                  <LuSave className="size-4" />
+                  <span>{reorderMutation.isPending ? "Saving..." : "Save Order"}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleResetOrder}
+                disabled={reorderMutation.isPending}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold text-foreground hover:bg-muted transition-all cursor-pointer"
+              >
+                <LuRotateCcw className="size-4 text-muted-foreground" />
+                <span>{hasPendingOrderChanges ? "Discard" : "Done"}</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsReordering(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold text-foreground hover:bg-muted shadow-xs transition-all cursor-pointer"
+            >
+              <LuArrowUpDown className="size-4" />
+              <span>Drag to Reorder</span>
+            </button>
+          )}
 
           <button
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-transform active:scale-95 hover:bg-primary/90"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-transform active:scale-95 hover:bg-primary/90 cursor-pointer"
           >
             <LuPlus className="size-4" />
             <span>Add Product</span>
           </button>
         </div>
       </div>
+
+      {/* Banner Notice when Reordering mode active */}
+      {(isReordering || hasPendingOrderChanges) && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
+              <LuGripVertical className="size-5" />
+            </div>
+            <div>
+              <p className="text-xs font-bold">
+                {hasPendingOrderChanges
+                  ? "Unsaved order changes — click 'Save Order' to apply to your storefront."
+                  : "Reorder Mode Active — Drag & drop cards to reorder."}
+              </p>
+              <p className="text-[11px] text-amber-600/80 dark:text-amber-400/80">
+                Arranging products locally is instantaneous. Click Save Order when done!
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
@@ -625,7 +707,7 @@ export function ProductManagementPage() {
             <button
               key={tab.id}
               onClick={() => setFilterStatus(tab.id as typeof filterStatus)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 filterStatus === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -651,7 +733,7 @@ export function ProductManagementPage() {
           </p>
           <button
             onClick={handleOpenAddModal}
-            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
+            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground cursor-pointer"
           >
             <LuPlus className="size-4" /> Add Your First Product
           </button>
@@ -672,7 +754,7 @@ export function ProductManagementPage() {
                   key={product.id}
                   product={product}
                   idx={idx}
-                  isReordering={isReordering}
+                  isReordering={isReordering || hasPendingOrderChanges}
                   onEdit={handleOpenEditModal}
                   onDelete={(prod) => setDeletingProduct(prod)}
                   onToggleFeatured={(id) => toggleFeaturedMutation.mutate(id)}
@@ -708,7 +790,7 @@ export function ProductManagementPage() {
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
               >
                 <LuX className="size-5" />
               </button>
@@ -901,14 +983,14 @@ export function ProductManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted"
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   {saveMutation.isPending
                     ? "Saving..."

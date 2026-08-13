@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { TopInfluencer } from "@/lib/types";
-import { LuArrowRight, LuMousePointer } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 
 interface TopInfluencersProps {
   influencers: TopInfluencer[];
@@ -11,49 +11,39 @@ interface TopInfluencersProps {
 export function TopInfluencers({ influencers }: TopInfluencersProps) {
   if (!influencers || influencers.length === 0) return null;
 
-  const formatClicks = (count: number) => {
-    if (count >= 1000) {
-      return (count / 1000).toFixed(1) + "k";
-    }
-    return count.toString();
-  };
-
   return (
-    <section className="py-12 bg-muted/20">
+    <section className="py-14 bg-muted/30 border-y border-border/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl flex items-center gap-2">
-              <span>🔥 Top Influencers</span>
-              <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-                This Week
-              </span>
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Top Influencers
             </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Top performing creators by total storefront clicks
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Discover featured creators and explore their curated storefronts
             </p>
           </div>
           <Link
             href="/search"
-            className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline group"
+            className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors group shrink-0"
           >
-            <span>View All</span>
+            <span>Browse All Creators</span>
             <LuArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
         {/* Influencers Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
           {influencers.map((influencer) => (
             <Link
               key={influencer.id}
               href={`/${influencer.username}`}
-              className="group flex flex-col items-center rounded-2xl border border-border/60 bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+              className="group flex flex-col items-center rounded-2xl border border-border bg-card p-5 text-center shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
             >
-              {/* Instagram-inspired Avatar Ring */}
-              <div className="relative size-16 sm:size-20 mb-3 p-[2.5px] rounded-full bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] shadow-sm transition-transform group-hover:scale-105">
+              {/* Avatar Ring */}
+              <div className="relative size-16 sm:size-20 mb-3.5 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs transition-transform group-hover:scale-105">
                 <div className="size-full rounded-full bg-background p-0.5">
                   <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center">
                     {influencer.avatar ? (
@@ -63,7 +53,7 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
                         className="size-full object-cover"
                       />
                     ) : (
-                      <span className="text-lg font-extrabold text-foreground">
+                      <span className="text-base font-extrabold text-foreground">
                         {influencer.name?.charAt(0)?.toUpperCase() || "I"}
                       </span>
                     )}
@@ -72,18 +62,12 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
               </div>
 
               {/* Name & Handle */}
-              <h3 className="w-full truncate text-xs font-bold text-foreground group-hover:text-primary">
+              <h3 className="w-full truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                 {influencer.name}
               </h3>
-              <p className="w-full truncate text-[11px] text-muted-foreground">
+              <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
                 @{influencer.username}
               </p>
-
-              {/* Clicks Badge */}
-              <div className="mt-3 flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
-                <LuMousePointer className="size-3" />
-                <span>{formatClicks(influencer.clicks_count)} clicks</span>
-              </div>
             </Link>
           ))}
         </div>
