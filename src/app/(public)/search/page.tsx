@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getPublicProducts, getPublicCategories, getClickTrackingUrl } from "@/lib/api/public";
+import { getSearchResults, getPublicCategories, SearchParams } from "@/lib/api/public";
+import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import YouTubeSearchInput from "@/components/common/YouTubeSearchInput";
+import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   LuSearch,
-  LuLoader,
   LuShoppingCart,
   LuTag,
   LuUser,
@@ -19,91 +23,138 @@ import {
   LuX,
   LuChevronLeft,
   LuChevronRight,
+  LuLayers,
+  LuArrowRight,
+  LuSlidersHorizontal,
 } from "react-icons/lu";
 
 function SearchContent() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") || "";
-  const initialCat = searchParams.get("category") || "";
+  const router = useRouter();
 
-  const [search, setSearch] = useState(initialQuery);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
-  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const initialQuery = searchParams.get("q") || "";
+  const initialType = (searchParams.get("type") as SearchParams["type"]) || "all";
+  const initialCategory = searchParams.get("category_id") || "";
+  const initialFeatured = searchParams.get("featured") === "true";
+  const initialTrending = searchParams.get("trending") === "true";
+  const initialSort = (searchParams.get("sort") as SearchParams["sort"]) || "relevance";
+
+  const [query, setQuery] = useState(initialQuery);
+  const [searchType, setSearchType] = useState<SearchParams["type"]>(initialType);
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [isFeaturedOnly, setIsFeaturedOnly] = useState<boolean>(initialFeatured);
+  const [isTrendingOnly, setIsTrendingOnly] = useState<boolean>(initialTrending);
+  const [minPrice, setMinPrice] = useState<string>(searchParams.get("min_price") || "");
+  const [maxPrice, setMaxPrice] = useState<string>(searchParams.get("max_price") || "");
+  const [sortOption, setSortOption] = useState<NonNullable<SearchParams["sort"]>>(initialSort);
   const [page, setPage] = useState(1);
 
-  // Fetch Categories
+  // Sync state with URL params
+  useEffect(() => {
+    setQuery(searchParams.get("q") || "");
+    setSearchType((searchParams.get("type") as SearchParams["type"]) || "all");
+    setSelectedCategory(searchParams.get("category_id") || "");
+    setIsFeaturedOnly(searchParams.get("featured") === "true");
+    setIsTrendingOnly(searchParams.get("trending") === "true");
+    setSortOption((searchParams.get("sort") as SearchParams["sort"]) || "relevance");
+  }, [searchParams]);
+
+  // Fetch Public Categories for filter dropdown
   const { data: categoriesData } = useQuery({
     queryKey: ["public-categories"],
     queryFn: getPublicCategories,
   });
 
-  const categories = categoriesData?.data || [];
+  const categoriesList = categoriesData?.data || [];
 
-  // Fetch Products
-  const { data: productsData, isLoading } = useQuery({
-    queryKey: ["public-products", { search, category: selectedCategory, page }],
-    queryFn: () =>
-      getPublicProducts({
-        search: search.trim() || undefined,
-        category_id: selectedCategory ? Number(selectedCategory) : undefined,
+  // Fetch Search Results from /api/search
+  const { data: searchResponse, isLoading } = useQuery({
+    queryKey: [
+      "search-results",
+      {
+        q: query,
+        type: searchType,
+        category_id: selectedCategory,
+        featured: isFeaturedOnly,
+        trending: isTrendingOnly,
+        min_price: minPrice,
+        max_price: maxPrice,
+        sort: sortOption,
         page,
-        per_page: 24,
+      },
+    ],
+    queryFn: () =>
+      getSearchResults({
+        q: query.trim() || undefined,
+        type: searchType,
+        category_id: selectedCategory ? Number(selectedCategory) : undefined,
+        featured: isFeaturedOnly || undefined,
+        trending: isTrendingOnly || undefined,
+        min_price: minPrice ? Number(minPrice) : undefined,
+        max_price: maxPrice ? Number(maxPrice) : undefined,
+        sort: sortOption,
+        page,
+        per_page: 20,
+        limit: 10,
       }),
   });
 
-  const productsList: Product[] = productsData?.data?.data || [];
-  const meta = productsData?.data;
+  const searchData = searchResponse?.data;
+  const influencersList = searchData?.influencers || [];
+  const categoriesResults = searchData?.categories || [];
+  const productsList: Product[] = searchData?.products || [];
+  const meta = searchData?.meta;
 
-  // Sorting
-  const sortedProducts = [...productsList].sort((a, b) => {
-    const priceA = parseFloat(a.discount_price || a.price);
-    const priceB = parseFloat(b.discount_price || b.price);
-    if (sortBy === "price-asc") return priceA - priceB;
-    if (sortBy === "price-desc") return priceB - priceA;
-    return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0);
-  });
+  const hasAnyResults =
+    influencersList.length > 0 ||
+    categoriesResults.length > 0 ||
+    productsList.length > 0;
 
-  const clearFilters = () => {
-    setSearch("");
-    setSelectedCategory("");
-    setSortBy("featured");
+  const handleSearchSubmit = (newQuery: string) => {
+    setQuery(newQuery);
     setPage(1);
+    const params = new URLSearchParams();
+    if (newQuery) params.set("q", newQuery);
+    if (searchType && searchType !== "all") params.set("type", searchType);
+    if (selectedCategory) params.set("category_id", selectedCategory);
+    if (isFeaturedOnly) params.set("featured", "true");
+    if (isTrendingOnly) params.set("trending", "true");
+    if (sortOption && sortOption !== "relevance") params.set("sort", sortOption);
+    router.push(`/search?${params.toString()}`);
+  };
+
+  const clearAllFilters = () => {
+    setQuery("");
+    setSearchType("all");
+    setSelectedCategory("");
+    setIsFeaturedOnly(false);
+    setIsTrendingOnly(false);
+    setMinPrice("");
+    setMaxPrice("");
+    setSortOption("relevance");
+    setPage(1);
+    router.push("/search");
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-16">
+    <div className="min-h-screen bg-background text-foreground pb-20">
       {/* Search Header Banner */}
-      <div className="border-b border-border bg-card/60 backdrop-blur-sm py-10">
+      <div className="border-b border-border bg-card/60 backdrop-blur-sm py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col gap-4 text-center items-center">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl text-foreground">
-              Browse Recommended Products
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl text-foreground">
+              Search Products & Creators
             </h1>
             <p className="max-w-xl text-xs sm:text-sm text-muted-foreground">
-              Discover top gear, gadgets, and products handpicked by leading influencers
+              Explore products, creator storefronts, and categories across the platform
             </p>
 
-            {/* Search Input Bar */}
-            <div className="relative w-full max-w-xl mt-2">
-              <LuSearch className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search products by title, description, or keyword..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full rounded-2xl border border-border bg-background py-3.5 pl-12 pr-10 text-sm text-foreground placeholder:text-muted-foreground shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            {/* YouTube-Style Search Input Component */}
+            <div className="w-full max-w-xl mt-2">
+              <YouTubeSearchInput
+                initialQuery={query}
+                onSearchSubmit={handleSearchSubmit}
               />
-              {search && (
-                <button
-                  onClick={() => setSearch("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <LuX className="size-4" />
-                </button>
-              )}
             </div>
           </div>
         </div>
@@ -111,224 +162,399 @@ function SearchContent() {
 
       {/* Main Content & Filters */}
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-        {/* Controls Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5 mb-8">
-          {/* Categories Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-            <button
-              onClick={() => {
-                setSelectedCategory("");
-                setPage(1);
-              }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
-                selectedCategory === ""
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              All Categories
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  setSelectedCategory(String(cat.id));
-                  setPage(1);
-                }}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
-                  selectedCategory === String(cat.id)
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+        {/* Top Filter Controls Toolbar */}
+        <div className="flex flex-col gap-4 border-b border-border pb-6 mb-8">
+          {/* Type Tabs: All, Products, Creators, Categories */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+              {[
+                { id: "all", label: "All Results" },
+                { id: "product", label: "Products" },
+                { id: "influencer", label: "Creators" },
+                { id: "category", label: "Categories" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setSearchType(tab.id as SearchParams["type"]);
+                    setPage(1);
+                  }}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                    searchType === tab.id
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Sort Select */}
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <span className="text-xs font-semibold text-muted-foreground shrink-0 flex items-center gap-1">
+                <LuFilter className="size-3.5" /> Sort:
+              </span>
+              <div className="w-full sm:w-48">
+                <Select
+                  value={sortOption}
+                  onChange={(e) => {
+                    setSortOption(e.target.value as NonNullable<SearchParams["sort"]>);
+                    setPage(1);
+                  }}
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="trending">Most Trending</option>
+                  <option value="featured">Featured First</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                </Select>
+              </div>
+            </div>
           </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 shrink-0">
-            <LuFilter className="size-4 text-muted-foreground" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
+          {/* Secondary Filters Bar: Category, Price, Toggles */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* Category Dropdown */}
+            <div className="w-full sm:w-48">
+              <Select
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All Categories</option>
+                {categoriesList.map((cat: { id: number; name: string }) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            {/* Price Inputs */}
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                placeholder="Min $"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                className="w-24 h-10 text-xs"
+              />
+              <span className="text-xs text-muted-foreground">-</span>
+              <Input
+                type="number"
+                placeholder="Max $"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                className="w-24 h-10 text-xs"
+              />
+            </div>
+
+            {/* Featured & Trending Toggles */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsFeaturedOnly(!isFeaturedOnly);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                isFeaturedOnly
+                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted"
+              }`}
             >
-              <option value="featured">Featured First</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
+              <LuStar className={`size-3.5 ${isFeaturedOnly ? "fill-amber-500 text-amber-500" : ""}`} />
+              <span>Featured Only</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsTrendingOnly(!isTrendingOnly);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                isTrendingOnly
+                  ? "bg-primary/15 text-primary border-primary/40"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <LuFlame className={`size-3.5 ${isTrendingOnly ? "fill-primary text-primary" : ""}`} />
+              <span>Trending Only</span>
+            </button>
+
+            {/* Clear Filters Button */}
+            {(query || selectedCategory || isFeaturedOnly || isTrendingOnly || minPrice || maxPrice || searchType !== "all" || sortOption !== "relevance") && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="inline-flex items-center gap-1 text-xs font-bold text-destructive hover:underline ml-auto cursor-pointer"
+              >
+                <LuX className="size-3.5" />
+                <span>Reset Filters</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Loading State */}
+        {/* Loading Skeleton */}
         {isLoading ? (
-          <div className="flex min-h-[40vh] items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <LuLoader className="size-8 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">Searching products...</p>
-            </div>
-          </div>
-        ) : sortedProducts.length === 0 ? (
-          <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
-            <LuShoppingCart className="size-12 text-muted-foreground/40" />
-            <h3 className="text-base font-bold text-foreground">No matching products found</h3>
+          <CardGridSkeleton count={8} />
+        ) : !hasAnyResults ? (
+          <div className="flex min-h-[45vh] flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border p-8 bg-card">
+            <LuSearch className="size-12 text-muted-foreground/30" />
+            <h3 className="text-base font-bold text-foreground">No matching search results</h3>
             <p className="text-xs text-muted-foreground max-w-sm">
-              We couldn't find any products matching your search criteria. Try clearing filters or searching for another term.
+              We couldn&apos;t find any matching products, creators, or categories. Try adjusting your search query or filters.
             </p>
             <button
-              onClick={clearFilters}
-              className="mt-2 text-xs font-bold text-primary hover:underline"
+              onClick={clearAllFilters}
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground cursor-pointer"
             >
               Clear All Filters
             </button>
           </div>
         ) : (
-          <>
-            {/* Products Grid */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {sortedProducts.map((product) => {
-                const price = parseFloat(product.price);
-                const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
-                const hasDiscount = discountPrice !== null && discountPrice < price;
-                const primaryAffiliate = product.affiliate_links?.find((l) => l.is_primary) || product.affiliate_links?.[0];
-
-                return (
-                  <div
-                    key={product.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
-                  >
-                    {/* Top Image Preview */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-                      <Link href={`/product/${product.slug || product.id}`}>
-                        {product.images?.[0] ? (
+          <div className="flex flex-col gap-10">
+            {/* 1. Categories Results Row (if type=all or type=category) */}
+            {(searchType === "all" || searchType === "category") && categoriesResults.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
+                  <LuLayers className="size-4 text-primary" />
+                  <h2 className="text-base font-bold text-foreground">
+                    Categories ({categoriesResults.length})
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                  {categoriesResults.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/search?category_id=${cat.id}&type=product`}
+                      className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs transition-all hover:border-primary/40 hover:bg-muted/40"
+                    >
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        {cat.icon ? (
                           <img
-                            src={product.images[0]}
-                            alt={product.title}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            src={cat.icon}
+                            alt={cat.name}
+                            className="size-4.5 object-contain"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                            <LuShoppingCart className="size-8" />
+                          <LuTag className="size-4" />
+                        )}
+                      </div>
+                      <span className="truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                        {cat.name}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 2. Influencers / Creators Results (if type=all or type=influencer) */}
+            {(searchType === "all" || searchType === "influencer") && influencersList.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
+                  <LuUser className="size-4 text-primary" />
+                  <h2 className="text-base font-bold text-foreground">
+                    Creators ({influencersList.length})
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  {influencersList.map((influencer) => (
+                    <Link
+                      key={influencer.id}
+                      href={`/${influencer.username}`}
+                      className="group flex flex-col items-center rounded-2xl border border-border bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+                    >
+                      <div className="relative size-16 mb-3 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs">
+                        <div className="size-full rounded-full bg-background p-0.5">
+                          <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-bold text-foreground">
+                            {influencer.avatar ? (
+                              <img
+                                src={influencer.avatar}
+                                alt={influencer.name}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              influencer.name?.charAt(0)?.toUpperCase() || "I"
+                            )}
                           </div>
-                        )}
-                      </Link>
-
-                      {/* Badges */}
-                      <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
-                        {hasDiscount && (
-                          <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-bold text-destructive-foreground shadow">
-                            SALE
-                          </span>
-                        )}
-                        {product.is_featured && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white shadow">
-                            <LuStar className="size-2.5" /> Featured
-                          </span>
-                        )}
-                        {product.is_trending && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-primary-foreground shadow">
-                            <LuFlame className="size-2.5" /> Trending
-                          </span>
-                        )}
+                        </div>
                       </div>
-                    </div>
+                      <h3 className="w-full truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                        {influencer.name}
+                      </h3>
+                      <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
+                        @{influencer.username}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                    {/* Content */}
-                    <div className="flex flex-1 flex-col justify-between p-4 gap-3">
-                      <div>
-                        {/* Influencer Handle Link */}
-                        {product.influencer && (
-                          <Link
-                            href={`/${product.influencer.username}`}
-                            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-primary mb-1"
-                          >
-                            <LuUser className="size-3 text-primary" />
-                            <span>@{product.influencer.username}</span>
+            {/* 3. Products Results (if type=all or type=product) */}
+            {(searchType === "all" || searchType === "product") && productsList.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between border-b border-border pb-2">
+                  <div className="flex items-center gap-2">
+                    <LuShoppingCart className="size-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground">
+                      Products {meta ? `(${meta.product_total})` : `(${productsList.length})`}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {productsList.map((product) => {
+                    const price = parseFloat(product.price);
+                    const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
+                    const hasDiscount = discountPrice !== null && discountPrice < price;
+                    const primaryAffiliate = product.affiliate_links?.find((l) => l.is_primary) || product.affiliate_links?.[0];
+                    const firstImage = product.images?.[0] || null;
+
+                    return (
+                      <div
+                        key={product.id}
+                        className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40"
+                      >
+                        {/* Top Image Preview */}
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                          <Link href={`/products/${product.slug || product.id}`}>
+                            {firstImage ? (
+                              <img
+                                src={firstImage}
+                                alt={product.title}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                <LuShoppingCart className="size-8" />
+                              </div>
+                            )}
                           </Link>
-                        )}
 
-                        {/* Title */}
-                        <Link href={`/product/${product.slug || product.id}`}>
-                          <h3 className="font-bold text-foreground text-sm line-clamp-2 hover:text-primary transition-colors">
-                            {product.title}
-                          </h3>
-                        </Link>
-
-                        {/* Short Description */}
-                        {product.short_description && (
-                          <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                            {product.short_description}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Footer: Price & Buy Action */}
-                      <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
-                        <div className="flex flex-col">
-                          <span className="text-[10px] text-muted-foreground font-semibold">Price</span>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="font-extrabold text-foreground text-base">
-                              ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
-                            </span>
+                          {/* Top Badges */}
+                          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
                             {hasDiscount && (
-                              <span className="text-xs text-muted-foreground line-through">
-                                ${price.toFixed(2)}
+                              <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-bold text-destructive-foreground shadow-xs">
+                                SALE
+                              </span>
+                            )}
+                            {product.is_featured && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs backdrop-blur-md">
+                                <LuStar className="size-2.5 fill-white" /> Featured
+                              </span>
+                            )}
+                            {product.is_trending && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
+                                <LuFlame className="size-2.5 fill-primary-foreground" /> Trending
                               </span>
                             )}
                           </div>
                         </div>
 
-                        {primaryAffiliate ? (
-                          <a
-                            href={getClickTrackingUrl(primaryAffiliate.id)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 shrink-0"
-                          >
-                            <span>Buy Now</span>
-                            <LuExternalLink className="size-3" />
-                          </a>
-                        ) : (
-                          <Link
-                            href={`/product/${product.slug || product.id}`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-bold text-foreground hover:bg-muted/80 shrink-0"
-                          >
-                            <span>Details</span>
-                          </Link>
-                        )}
+                        {/* Content */}
+                        <div className="flex flex-1 flex-col justify-between p-4 gap-3">
+                          <div>
+                            {/* Influencer Handle Link */}
+                            {product.influencer && (
+                              <Link
+                                href={`/${product.influencer.username}`}
+                                className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-primary mb-1"
+                              >
+                                <LuUser className="size-3 text-primary" />
+                                <span>@{product.influencer.username}</span>
+                              </Link>
+                            )}
+
+                            {/* Title */}
+                            <Link href={`/products/${product.slug || product.id}`}>
+                              <h3 className="font-bold text-foreground text-xs line-clamp-1 hover:text-primary transition-colors">
+                                {product.title}
+                              </h3>
+                            </Link>
+
+                            {/* Short Description */}
+                            {product.short_description && (
+                              <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                                {product.short_description}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Footer: Price & Buy Action */}
+                          <div className="border-t border-border/80 pt-3 flex items-center justify-between gap-2">
+                            <div className="flex flex-col">
+                              <span className="text-[10px] text-muted-foreground font-semibold">Price</span>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="font-extrabold text-foreground text-sm">
+                                  ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                                </span>
+                                {hasDiscount && (
+                                  <span className="text-xs text-muted-foreground line-through">
+                                    ${price.toFixed(2)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {primaryAffiliate ? (
+                              <a
+                                href={getClickTrackingUrl(primaryAffiliate.id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-95 shrink-0"
+                              >
+                                <span>Buy Now</span>
+                                <LuExternalLink className="size-3" />
+                              </a>
+                            ) : (
+                              <Link
+                                href={`/products/${product.slug || product.id}`}
+                                className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-bold text-foreground hover:bg-muted/80 shrink-0"
+                              >
+                                <span>Details</span>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
                       </div>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination */}
+                {meta && meta.product_last_page > 1 && (
+                  <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
+                    <span className="text-xs text-muted-foreground">
+                      Showing page {meta.product_current_page} of {meta.product_last_page} ({meta.product_total} total products)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setPage(Math.max(1, page - 1))}
+                        disabled={page <= 1}
+                        className="flex items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+                      >
+                        <LuChevronLeft className="size-3.5" /> Prev
+                      </button>
+                      <button
+                        onClick={() => setPage(Math.min(meta.product_last_page, page + 1))}
+                        disabled={page >= meta.product_last_page}
+                        className="flex items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+                      >
+                        Next <LuChevronRight className="size-3.5" />
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Pagination */}
-            {meta && meta.last_page > 1 && (
-              <div className="mt-12 flex items-center justify-between border-t border-border pt-6">
-                <span className="text-xs text-muted-foreground">
-                  Showing page {meta.current_page} of {meta.last_page} ({meta.total} total products)
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                    disabled={page <= 1}
-                    className="flex items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
-                  >
-                    <LuChevronLeft className="size-3.5" /> Prev
-                  </button>
-                  <button
-                    onClick={() => setPage(Math.min(meta.last_page, page + 1))}
-                    disabled={page >= meta.last_page}
-                    className="flex items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
-                  >
-                    Next <LuChevronRight className="size-3.5" />
-                  </button>
-                </div>
+                )}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>
@@ -340,7 +566,7 @@ export default function SearchPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[50vh] items-center justify-center">
-          <LuLoader className="size-8 animate-spin text-primary" />
+          <CardGridSkeleton count={8} />
         </div>
       }
     >

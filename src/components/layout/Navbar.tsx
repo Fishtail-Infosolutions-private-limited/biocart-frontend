@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import { useAuthStore } from "@/lib/store";
 import { logout as logoutApi } from "@/lib/api/auth";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import YouTubeSearchInput from "@/components/common/YouTubeSearchInput";
 import { toast } from "sonner";
 import {
   LuMenu,
@@ -84,7 +85,12 @@ function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links (Center) */}
+          {/* Desktop Search Bar (Center) */}
+          <div className="hidden md:flex flex-1 max-w-md mx-6">
+            <YouTubeSearchInput />
+          </div>
+
+          {/* Desktop Navigation Links (Center-Right) */}
           <nav className="hidden items-center gap-1 md:flex">
             {publicLinks.map((link) => {
               const isActive = pathname === link.href;
@@ -92,15 +98,15 @@ function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                  className={`relative px-3 py-2 text-xs font-semibold transition-colors rounded-lg hover:bg-muted ${
                     isActive
-                      ? "text-primary font-semibold"
+                      ? "text-primary font-bold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {link.name}
                   {isActive && (
-                    <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
+                    <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-primary" />
                   )}
                 </Link>
               );
@@ -109,9 +115,9 @@ function Navbar() {
             {isUserAuthenticated && (
               <Link
                 href={dashboardHref}
-                className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                className={`relative px-3 py-2 text-xs font-semibold transition-colors rounded-lg hover:bg-muted ${
                   pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
-                    ? "text-primary font-semibold"
+                    ? "text-primary font-bold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
