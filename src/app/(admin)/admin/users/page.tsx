@@ -139,122 +139,185 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
-                  <tr key={user.id} className="border-b border-border last:border-0 transition-colors hover:bg-muted/30">
-                    <td className="px-4 py-3">
-                      <Link href={`/admin/users/${user.id}`} className="flex items-center gap-3 hover:underline">
-                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
-                          {user.avatar ? (
-                            <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <LuUsers className="size-3.5 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div>
-                          <p className="font-bold text-foreground">{user.name}</p>
-                          <p className="text-muted-foreground">@{user.username} · {user.email}</p>
-                        </div>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        user.role === "admin"
-                          ? "bg-blue-500/10 text-blue-600"
-                          : "bg-purple-500/10 text-purple-600"
-                      }`}>
-                        {user.role === "admin" ? <LuShieldCheck className="size-3" /> : <LuSparkles className="size-3" />}
-                        {user.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        user.is_active !== false
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-red-500/10 text-red-600"
-                      }`}>
-                        {user.is_active !== false ? (
-                          <><LuCircleCheck className="size-3" /> Active</>
+                {users.map((user) => {
+                  const isAdmin = user.role === "admin";
+                  return (
+                    <tr
+                      key={user.id}
+                      className={`border-b border-border last:border-0 transition-colors ${
+                        isAdmin ? "bg-muted/10 opacity-75" : "hover:bg-muted/30"
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        {isAdmin ? (
+                          <div className="flex items-center gap-3 cursor-not-allowed" title="Admin users cannot be managed">
+                            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
+                              {user.avatar ? (
+                                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                              ) : (
+                                <LuUsers className="size-3.5 text-muted-foreground" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-foreground">{user.name}</p>
+                              <p className="text-muted-foreground">@{user.username} · {user.email}</p>
+                            </div>
+                          </div>
                         ) : (
-                          <><LuCircleX className="size-3" /> Suspended</>
+                          <Link href={`/admin/users/${user.id}`} className="flex items-center gap-3 hover:underline">
+                            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
+                              {user.avatar ? (
+                                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                              ) : (
+                                <LuUsers className="size-3.5 text-muted-foreground" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-foreground">{user.name}</p>
+                              <p className="text-muted-foreground">@{user.username} · {user.email}</p>
+                            </div>
+                          </Link>
                         )}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {user.email_verified_at ? (
-                        <span className="text-green-600 font-semibold">Verified</span>
-                      ) : (
-                        <span className="text-amber-600 font-semibold">Pending</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {new Date(user.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          href={`/admin/users/${user.id}`}
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-                          title="View Details"
-                        >
-                          <LuEye className="size-3.5" />
-                        </Link>
-                        {user.role !== "admin" && (
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          isAdmin
+                            ? "bg-blue-500/10 text-blue-600"
+                            : "bg-purple-500/10 text-purple-600"
+                        }`}>
+                          {isAdmin ? <LuShieldCheck className="size-3" /> : <LuSparkles className="size-3" />}
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          user.is_active !== false
+                            ? "bg-green-500/10 text-green-600"
+                            : "bg-red-500/10 text-red-600"
+                        }`}>
+                          {user.is_active !== false ? (
+                            <><LuCircleCheck className="size-3" /> Active</>
+                          ) : (
+                            <><LuCircleX className="size-3" /> Suspended</>
+                          )}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        {user.email_verified_at ? (
+                          <span className="text-green-600 font-semibold">Verified</span>
+                        ) : (
+                          <span className="text-amber-600 font-semibold">Pending</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {new Date(user.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {isAdmin ? (
+                            <span
+                              className="flex size-7 items-center justify-center rounded-lg text-muted-foreground opacity-30 cursor-not-allowed"
+                              title="Admin users cannot be managed"
+                            >
+                              <LuEye className="size-3.5" />
+                            </span>
+                          ) : (
+                            <Link
+                              href={`/admin/users/${user.id}`}
+                              className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                              title="View Details"
+                            >
+                              <LuEye className="size-3.5" />
+                            </Link>
+                          )}
                           <button
+                            disabled={isAdmin}
                             onClick={() => suspendMutation.mutate({ id: user.id, isActive: user.is_active === false })}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600"
-                            title={user.is_active !== false ? "Suspend" : "Activate"}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                            title={isAdmin ? "Admin accounts cannot be suspended" : user.is_active !== false ? "Suspend" : "Activate"}
                           >
                             <LuBan className="size-3.5" />
                           </button>
-                        )}
-                        {user.role !== "admin" && (
                           <button
+                            disabled={isAdmin}
                             onClick={() => setDeletingUser(user)}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                            title="Delete"
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                            title={isAdmin ? "Admin accounts cannot be deleted" : "Delete"}
                           >
                             <LuTrash2 className="size-3.5" />
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           {/* Users Cards (Mobile) */}
           <div className="flex flex-col gap-3 md:hidden">
-            {users.map((user) => (
-              <Link
-                key={user.id}
-                href={`/admin/users/${user.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md"
-              >
-                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
-                  ) : (
-                    <LuUsers className="size-4 text-muted-foreground" />
-                  )}
-                </div>
-                <div className="flex flex-col overflow-hidden">
-                  <span className="truncate text-xs font-bold text-foreground">{user.name}</span>
-                  <span className="text-[10px] text-muted-foreground">@{user.username}</span>
-                </div>
-                <div className="ml-auto flex flex-col items-end gap-1">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    user.role === "admin" ? "bg-blue-500/10 text-blue-600" : "bg-purple-500/10 text-purple-600"
-                  }`}>
-                    {user.role}
-                  </span>
-                  <span className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}>
-                    {user.is_active !== false ? "Active" : "Suspended"}
-                  </span>
-                </div>
-              </Link>
-            ))}
+            {users.map((user) => {
+              const isAdmin = user.role === "admin";
+              if (isAdmin) {
+                return (
+                  <div
+                    key={user.id}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm opacity-60 cursor-not-allowed"
+                    title="Admin users cannot be managed"
+                  >
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <LuUsers className="size-4 text-muted-foreground" />
+                      )}
+                    </div>
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="truncate text-xs font-bold text-foreground">{user.name}</span>
+                      <span className="text-[10px] text-muted-foreground">@{user.username}</span>
+                    </div>
+                    <div className="ml-auto flex flex-col items-end gap-1">
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-blue-500/10 text-blue-600">
+                        {user.role}
+                      </span>
+                      <span className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}>
+                        {user.is_active !== false ? "Active" : "Suspended"}
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <Link
+                  key={user.id}
+                  href={`/admin/users/${user.id}`}
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md"
+                >
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
+                    {user.avatar ? (
+                      <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <LuUsers className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="flex flex-col overflow-hidden">
+                    <span className="truncate text-xs font-bold text-foreground">{user.name}</span>
+                    <span className="text-[10px] text-muted-foreground">@{user.username}</span>
+                  </div>
+                  <div className="ml-auto flex flex-col items-end gap-1">
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      user.role === "admin" ? "bg-blue-500/10 text-blue-600" : "bg-purple-500/10 text-purple-600"
+                    }`}>
+                      {user.role}
+                    </span>
+                    <span className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}>
+                      {user.is_active !== false ? "Active" : "Suspended"}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           {/* Pagination */}

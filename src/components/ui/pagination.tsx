@@ -25,7 +25,9 @@ export function Pagination({
     if (page === currentPage || page < 1 || page > totalPages) return;
     onPageChange(page);
     if (scrollToTop && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
     }
   };
 

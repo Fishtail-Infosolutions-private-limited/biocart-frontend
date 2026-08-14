@@ -91,3 +91,19 @@ export const deleteUser = async (id: number): Promise<{ success: boolean; messag
   const response = await axiosInstance.delete(`/admin/users/${id}`);
   return response.data;
 };
+
+export const updateUser = async (
+  id: number,
+  data: Partial<CreateInfluencerData & { avatar?: string; cover_image?: string; contact_email?: string }>
+): Promise<AdminUserDetailResponse> => {
+  const response = await axiosInstance.put(`/admin/users/${id}`, data);
+  return response.data;
+};
+
+export const updateUserRole = async (
+  id: number,
+  role: "admin" | "influencer"
+): Promise<AdminUserDetailResponse> => {
+  const response = await axiosInstance.put(`/admin/users/${id}/role`, { role });
+  return response.data;
+};

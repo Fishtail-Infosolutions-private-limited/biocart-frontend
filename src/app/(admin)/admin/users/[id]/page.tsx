@@ -2,9 +2,38 @@
 
 import { use, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getUser, suspendUser, deleteUser, getAdminProducts, deleteAdminProduct } from "@/lib/api/admin";
-import type { AdminProduct } from "@/lib/api/admin";
+import {
+  getUser,
+  updateUser,
+  updateUserRole,
+  suspendUser,
+  deleteUser,
+  getAdminUserProducts,
+  createAdminUserProduct,
+  updateAdminProduct,
+  deleteAdminProduct,
+  toggleProductFeatured,
+  toggleProductTrending,
+  toggleProductActive,
+  getProductAffiliateLinks,
+  createAffiliateLink,
+  deleteAffiliateLink,
+  getAdminUserCollections,
+  createAdminUserCollection,
+  updateAdminCollection,
+  deleteAdminCollection,
+  addProductsToCollection,
+  removeProductFromCollection,
+  AdminProduct,
+  AdminAffiliateLink,
+  AdminCollection,
+} from "@/lib/api/admin";
+import { getCategories, Category } from "@/lib/api/admin/categories";
+import { Pagination } from "@/components/ui/pagination";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { ImageUpload } from "@/components/common/ImageUpload";
+import { MultiImageUpload } from "@/components/common/MultiImageUpload";
+import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -20,44 +49,219 @@ import {
   LuCalendar,
   LuBan,
   LuTrash2,
-  LuGlobe,
   LuPackage,
   LuStar,
   LuTrendingUp,
-  LuArrowRight,
   LuExternalLink,
+  LuPlus,
+  LuSearch,
+  LuFilter,
+  LuPencil,
+  LuLink,
+  LuLayers,
+  LuUser,
+  LuSave,
+  LuCheck,
+  LuX,
+  LuUserCheck,
 } from "react-icons/lu";
 
 interface UserDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
+type ActiveTab = "profile" | "products" | "collections" | "analytics";
+
 export default function UserDetailPage({ params }: UserDetailPageProps) {
   const resolvedParams = use(params);
   const userId = Number(resolvedParams.id);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const loggedInUser = useAuthStore((state) => state.user);
 
-  // Modal Confirmations
+  // Active Horizontal Tab
+  const [activeTab, setActiveTab] = useState<ActiveTab>("products");
+
+  // Pagination & Search state for Products Tab
+  const [productPage, setProductPage] = useState(1);
+  const [productSearch, setProductSearch] = useState("");
+  const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [featuredFilter, setFeaturedFilter] = useState<string>("all");
+  const [trendingFilter, setTrendingFilter] = useState<string>("all");
+
+  // Modals state
   const [isDeletingUser, setIsDeletingUser] = useState(false);
   const [deletingProduct, setDeletingProduct] = useState<AdminProduct | null>(null);
+  const [isCreateProductModalOpen, setIsCreateProductModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
+  const [managingAffiliateProduct, setManagingAffiliateProduct] = useState<AdminProduct | null>(null);
 
-  // User Query
+  // Collection Modals state
+  const [isCreateCollectionModalOpen, setIsCreateCollectionModalOpen] = useState(false);
+  const [editingCollection, setEditingCollection] = useState<AdminCollection | null>(null);
+  const [deletingCollection, setDeletingCollection] = useState<AdminCollection | null>(null);
+  const [managingCollectionProducts, setManagingCollectionProducts] = useState<AdminCollection | null>(null);
+  const [selectedProductIdsToAdd, setSelectedProductIdsToAdd] = useState<number[]>([]);
+
+  // Edit Profile Form State
+  const [profileForm, setProfileForm] = useState({
+    name: "",
+    email: "",
+    username: "",
+    bio: "",
+    category: "",
+    contact_email: "",
+  });
+  const [isProfileFormInitialized, setIsProfileFormInitialized] = useState(false);
+
+  // Product Form State (Used for both Create & Edit)
+  const [productForm, setProductForm] = useState({
+    title: "",
+    category_id: "",
+    price: "",
+    discount_price: "",
+    coupon_code: "",
+    short_description: "",
+    full_description: "",
+    images: ["", ""],
+    is_active: true,
+    is_featured: false,
+    is_trending: false,
+  });
+
+  // Affiliate Link Form State
+  const [affiliateForm, setAffiliateForm] = useState({
+    store_name: "",
+    store_logo: "",
+    affiliate_url: "",
+    is_primary: false,
+  });
+
+  // Collection Form State
+  const [collectionForm, setCollectionForm] = useState({
+    name: "",
+    description: "",
+    is_active: true,
+  });
+
+  // 1. User Query
   const { data: userData, isLoading: isUserLoading } = useQuery({
     queryKey: ["admin-user", userId],
-    queryFn: () => getUser(userId),
+    queryFn: async () => {
+      const res = await getUser(userId);
+      if (res.data && !isProfileFormInitialized) {
+        setProfileForm({
+          name: res.data.name || "",
+          email: res.data.email || "",
+          username: res.data.username || "",
+          bio: res.data.profile?.bio || "",
+          category: res.data.profile?.category || "",
+          contact_email: res.data.profile?.contact_email || "",
+        });
+        setIsProfileFormInitialized(true);
+      }
+      return res;
+    },
     enabled: !isNaN(userId),
   });
 
-  // User's Products Query
+  // 2. Categories Query (for product dropdown)
+  const { data: categoriesData } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: getCategories,
+  });
+  const categoriesList: Category[] = categoriesData?.data || [];
+
+  // 3. User Products Query
   const { data: productsData, isLoading: isProductsLoading } = useQuery({
-    queryKey: ["admin-user-products", userId],
-    queryFn: () => getAdminProducts({ influencer_id: userId, per_page: 50 }),
+    queryKey: [
+      "admin-user-products",
+      userId,
+      productPage,
+      productSearch,
+      activeFilter,
+      featuredFilter,
+      trendingFilter,
+    ],
+    queryFn: () =>
+      getAdminUserProducts(userId, {
+        page: productPage,
+        per_page: 10,
+        search: productSearch || undefined,
+        is_active: activeFilter === "all" ? undefined : activeFilter === "true",
+        is_featured: featuredFilter === "all" ? undefined : featuredFilter === "true",
+        is_trending: trendingFilter === "all" ? undefined : trendingFilter === "true",
+      }),
     enabled: !isNaN(userId),
+  });
+
+  // 4. User Collections Query
+  const { data: collectionsData, isLoading: isCollectionsLoading, refetch: refetchCollections } = useQuery({
+    queryKey: ["admin-user-collections", userId],
+    queryFn: () => getAdminUserCollections(userId),
+    enabled: !isNaN(userId) && activeTab === "collections",
+  });
+
+  // 5. Affiliate Links Query (for modal)
+  const {
+    data: affiliateLinksData,
+    isLoading: isAffiliateLinksLoading,
+    refetch: refetchAffiliateLinks,
+  } = useQuery({
+    queryKey: ["admin-product-affiliate-links", managingAffiliateProduct?.id],
+    queryFn: () => getProductAffiliateLinks(managingAffiliateProduct!.id),
+    enabled: Boolean(managingAffiliateProduct?.id),
   });
 
   const user = userData?.data;
-  const userProducts: AdminProduct[] = productsData?.data || user?.products || [];
+
+  // Extract products & pagination meta
+  let userProducts: AdminProduct[] = [];
+  let meta: { current_page: number; last_page: number; total: number } | undefined = undefined;
+
+  if (productsData?.data) {
+    if (Array.isArray(productsData.data)) {
+      userProducts = productsData.data;
+      if (productsData.meta) meta = productsData.meta;
+    } else if (typeof productsData.data === "object") {
+      const rawData = productsData.data as {
+        data: AdminProduct[];
+        meta?: { current_page: number; last_page: number; total: number };
+      };
+      userProducts = Array.isArray(rawData.data) ? rawData.data : [];
+      if (rawData.meta) meta = rawData.meta;
+    }
+  }
+
+  // ─── MUTATIONS ──────────────────────────────────────────────────
+
+  // Update User Role Mutation
+  const updateRoleMutation = useMutation({
+    mutationFn: (newRole: "admin" | "influencer") => updateUserRole(userId, newRole),
+    onSuccess: (res) => {
+      toast.success(res.message || "User role updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-user", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update user role.");
+    },
+  });
+
+  // Update Profile Mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: (data: typeof profileForm) => updateUser(userId, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "User profile updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-user", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update user profile.");
+    },
+  });
 
   // Suspend Mutation
   const suspendMutation = useMutation({
@@ -69,7 +273,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update user status.");
+      toast.error(err.response?.data?.message || "Failed to update status.");
     },
   });
 
@@ -88,6 +292,78 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
   });
 
+  // Create Product Mutation
+  const createProductMutation = useMutation({
+    mutationFn: (data: Partial<AdminProduct>) => createAdminUserProduct(userId, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Product created successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setIsCreateProductModalOpen(false);
+      resetProductForm();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to create product.");
+    },
+  });
+
+  // Update Product Mutation
+  const updateProductMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<AdminProduct> }) =>
+      updateAdminProduct(id, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Product updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setEditingProduct(null);
+      resetProductForm();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update product.");
+    },
+  });
+
+  // Toggle Featured Mutation
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: toggleProductFeatured,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to toggle featured status.");
+    },
+  });
+
+  // Toggle Trending Mutation
+  const toggleTrendingMutation = useMutation({
+    mutationFn: toggleProductTrending,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to toggle trending status.");
+    },
+  });
+
+  // Toggle Active Mutation
+  const toggleActiveMutation = useMutation({
+    mutationFn: toggleProductActive,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to toggle active status.");
+    },
+  });
+
   // Delete Product Mutation
   const deleteProductMutation = useMutation({
     mutationFn: deleteAdminProduct,
@@ -103,6 +379,175 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       setDeletingProduct(null);
     },
   });
+
+  // Create Affiliate Link Mutation
+  const createAffiliateLinkMutation = useMutation({
+    mutationFn: (data: typeof affiliateForm) => createAffiliateLink(managingAffiliateProduct!.id, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Affiliate link added!");
+      refetchAffiliateLinks();
+      setAffiliateForm({ store_name: "", store_logo: "", affiliate_url: "", is_primary: false });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to add affiliate link.");
+    },
+  });
+
+  // Delete Affiliate Link Mutation
+  const deleteAffiliateLinkMutation = useMutation({
+    mutationFn: deleteAffiliateLink,
+    onSuccess: (res) => {
+      toast.success(res.message || "Link removed.");
+      refetchAffiliateLinks();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to remove link.");
+    },
+  });
+
+  // Collection Mutations
+  const createCollectionMutation = useMutation({
+    mutationFn: (data: typeof collectionForm) => createAdminUserCollection(userId, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Collection created!");
+      setIsCreateCollectionModalOpen(false);
+      setCollectionForm({ name: "", description: "", is_active: true });
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to create collection.");
+    },
+  });
+
+  const updateCollectionMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: typeof collectionForm }) =>
+      updateAdminCollection(id, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Collection updated!");
+      setEditingCollection(null);
+      setCollectionForm({ name: "", description: "", is_active: true });
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update collection.");
+    },
+  });
+
+  const deleteCollectionMutation = useMutation({
+    mutationFn: deleteAdminCollection,
+    onSuccess: (res) => {
+      toast.success(res.message || "Collection deleted!");
+      setDeletingCollection(null);
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to delete collection.");
+    },
+  });
+
+  const addProductsToCollectionMutation = useMutation({
+    mutationFn: ({ collectionId, productIds }: { collectionId: number; productIds: number[] }) =>
+      addProductsToCollection(collectionId, productIds),
+    onSuccess: (res) => {
+      toast.success(res.message || "Products added to collection!");
+      setSelectedProductIdsToAdd([]);
+      setManagingCollectionProducts(null);
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to add products.");
+    },
+  });
+
+  const removeProductFromCollectionMutation = useMutation({
+    mutationFn: ({ collectionId, productId }: { collectionId: number; productId: number }) =>
+      removeProductFromCollection(collectionId, productId),
+    onSuccess: (res) => {
+      toast.success(res.message || "Product removed from collection!");
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to remove product.");
+    },
+  });
+
+  // ─── HELPERS ─────────────────────────────────────────────────────
+
+  const resetProductForm = () => {
+    setProductForm({
+      title: "",
+      category_id: "",
+      price: "",
+      discount_price: "",
+      coupon_code: "",
+      short_description: "",
+      full_description: "",
+      images: ["", ""],
+      is_active: true,
+      is_featured: false,
+      is_trending: false,
+    });
+  };
+
+  const openEditProductModal = (prod: AdminProduct) => {
+    setEditingProduct(prod);
+    setProductForm({
+      title: prod.title || "",
+      category_id: prod.category_id ? String(prod.category_id) : prod.category?.id ? String(prod.category.id) : "",
+      price: prod.price || "",
+      discount_price: prod.discount_price || "",
+      coupon_code: prod.coupon_code || "",
+      short_description: prod.short_description || "",
+      full_description: prod.full_description || prod.description || "",
+      images: prod.images?.length ? [prod.images[0] || "", prod.images[1] || ""] : ["", ""],
+      is_active: prod.is_active,
+      is_featured: prod.is_featured,
+      is_trending: prod.is_trending,
+    });
+  };
+
+  const handleProductSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!productForm.title || !productForm.price) {
+      toast.error("Please fill in required fields (Title and Price).");
+      return;
+    }
+
+    const payload = {
+      title: productForm.title,
+      category_id: productForm.category_id ? Number(productForm.category_id) : undefined,
+      price: productForm.price,
+      discount_price: productForm.discount_price || undefined,
+      coupon_code: productForm.coupon_code || undefined,
+      short_description: productForm.short_description || undefined,
+      full_description: productForm.full_description || undefined,
+      images: productForm.images.filter((img) => Boolean(img.trim())),
+      is_active: productForm.is_active,
+      is_featured: productForm.is_featured,
+      is_trending: productForm.is_trending,
+    };
+
+    if (editingProduct) {
+      updateProductMutation.mutate({ id: editingProduct.id, data: payload });
+    } else {
+      createProductMutation.mutate(payload);
+    }
+  };
+
+  const handleRoleChange = (newRole: "admin" | "influencer") => {
+    if (loggedInUser?.id === userId) {
+      toast.error("You cannot change your own role.");
+      return;
+    }
+    updateRoleMutation.mutate(newRole);
+  };
 
   if (isUserLoading) {
     return (
@@ -124,345 +569,1240 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     );
   }
 
+  if (user.role === "admin") {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600">
+          <LuShieldCheck className="size-8" />
+        </div>
+        <h2 className="text-lg font-bold text-foreground">Admin Account Management Disabled</h2>
+        <p className="max-w-md text-xs text-muted-foreground">
+          Admin accounts cannot be managed or modified from this panel. Only influencer accounts can be managed here.
+        </p>
+        <Link
+          href="/admin/users"
+          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+        >
+          <LuArrowLeft className="size-4" />
+          <span>Back to Users List</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const isSelf = loggedInUser?.id === user.id;
+
   return (
     <div className="flex flex-col gap-6 pb-12">
-      {/* Back Link */}
+      {/* Top Navigation */}
       <Link
         href="/admin/users"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground w-fit"
       >
-        <LuArrowLeft className="size-3.5" /> Back to Users
+        <LuArrowLeft className="size-3.5" /> Back to All Users
       </Link>
 
-      {/* SECTION 1: User Profile Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-          {/* Avatar */}
-          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted">
-            {user.avatar ? (
-              <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
-            ) : (
-              <LuUsers className="size-8 text-muted-foreground" />
-            )}
-          </div>
-
-          {/* User Info */}
-          <div className="flex flex-col gap-2 flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold text-foreground">{user.name}</h1>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                  user.role === "admin"
-                    ? "bg-blue-500/10 text-blue-600"
-                    : "bg-purple-500/10 text-purple-600"
-                }`}
-              >
-                {user.role === "admin" ? (
-                  <LuShieldCheck className="size-3" />
-                ) : (
-                  <LuSparkles className="size-3" />
-                )}
-                {user.role}
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  user.is_active !== false
-                    ? "bg-green-500/10 text-green-600"
-                    : "bg-red-500/10 text-red-600"
-                }`}
-              >
-                {user.is_active !== false ? (
-                  <>
-                    <LuCircleCheck className="size-3" /> Active
-                  </>
-                ) : (
-                  <>
-                    <LuCircleX className="size-3" /> Suspended
-                  </>
-                )}
-              </span>
+      {/* SECTION 1: User Profile Overview Header */}
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted">
+              {user.avatar ? (
+                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+              ) : (
+                <LuUsers className="size-8 text-muted-foreground" />
+              )}
             </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">{user.name}</h1>
+                
+                {/* Role Switch Dropdown / Badge */}
+                <div className="relative inline-flex items-center">
+                  <select
+                    value={user.role}
+                    disabled={isSelf || updateRoleMutation.isPending}
+                    onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-bold border-0 focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed ${
+                      user.role === "admin"
+                        ? "bg-blue-500/10 text-blue-600"
+                        : "bg-purple-500/10 text-purple-600"
+                    }`}
+                    title={isSelf ? "You cannot change your own role." : "Click to change user role"}
+                  >
+                    <option value="admin">Admin</option>
+                    <option value="influencer">Influencer</option>
+                  </select>
+                </div>
 
-            <div className="flex items-center gap-3 text-xs">
-              <span className="font-semibold text-foreground">@{user.username}</span>
-              <a
-                href={`/${user.username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-              >
-                <span>View Public Storefront</span>
-                <LuExternalLink className="size-3" />
-              </a>
-            </div>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    user.is_active !== false ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"
+                  }`}
+                >
+                  {user.is_active !== false ? (
+                    <>
+                      <LuCircleCheck className="size-3" /> Active
+                    </>
+                  ) : (
+                    <>
+                      <LuCircleX className="size-3" /> Suspended
+                    </>
+                  )}
+                </span>
+              </div>
 
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <LuMail className="size-3.5" />
-                <span>{user.email}</span>
+              <div className="flex items-center gap-3 text-xs mt-1">
+                <span className="font-semibold text-muted-foreground">@{user.username}</span>
+                <a
+                  href={`/${user.username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+                >
+                  <span>View Storefront</span>
+                  <LuExternalLink className="size-3" />
+                </a>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <LuCalendar className="size-3.5" />
-                <span>Joined {new Date(user.created_at).toLocaleDateString()}</span>
-              </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                {user.email_verified_at ? (
-                  <>
-                    <LuCircleCheck className="size-3.5 text-green-600" />
-                    <span className="text-green-600 font-semibold">Email Verified</span>
-                  </>
-                ) : (
-                  <>
-                    <LuCircleX className="size-3.5 text-amber-600" />
-                    <span className="text-amber-600 font-semibold">Email Not Verified</span>
-                  </>
-                )}
+              <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
+                <span className="flex items-center gap-1">
+                  <LuMail className="size-3.5" /> {user.email}
+                </span>
+                <span className="hidden sm:flex items-center gap-1">
+                  <LuCalendar className="size-3.5" /> Joined {new Date(user.created_at).toLocaleDateString()}
+                </span>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Profile Bio & Social Links */}
-        {user.profile && (
-          <div className="mt-6 border-t border-border pt-5">
-            <h3 className="text-xs font-bold text-foreground mb-3">Profile & Social Info</h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              {user.profile.bio && (
-                <div className="sm:col-span-2">
-                  <span className="text-muted-foreground font-semibold">Bio:</span>
-                  <p className="mt-0.5 text-foreground">{user.profile.bio}</p>
-                </div>
-              )}
-              {user.profile.category && (
-                <div>
-                  <span className="text-muted-foreground font-semibold">Category:</span>
-                  <p className="mt-0.5 text-foreground">{user.profile.category}</p>
-                </div>
-              )}
-              {user.profile.contact_email && (
-                <div>
-                  <span className="text-muted-foreground font-semibold">Contact Email:</span>
-                  <p className="mt-0.5 text-foreground">{user.profile.contact_email}</p>
-                </div>
-              )}
-              {user.profile.social_links &&
-                Object.keys(user.profile.social_links).length > 0 && (
-                  <div className="sm:col-span-2">
-                    <span className="text-muted-foreground font-semibold">Social Links:</span>
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {Object.entries(user.profile.social_links).map(
-                        ([platform, url]) =>
-                          url && (
-                            <a
-                              key={platform}
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-[10px] font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
-                            >
-                              <LuGlobe className="size-3" />
-                              {platform}
-                            </a>
-                          )
-                      )}
-                    </div>
-                  </div>
-                )}
+      {/* SECTION 2: Horizontal Tabs Bar */}
+      <div className="border-b border-border bg-card rounded-xl p-1.5 shadow-2xs">
+        <nav className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
+          <button
+            onClick={() => setActiveTab("products")}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === "products"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <LuPackage className="size-4" />
+            <span>Products</span>
+            {meta?.total !== undefined && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] ${activeTab === "products" ? "bg-primary-foreground/20" : "bg-muted text-muted-foreground"}`}>
+                {meta.total}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab("profile")}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === "profile"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <LuUser className="size-4" />
+            <span>Profile</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("collections")}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === "collections"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <LuLayers className="size-4" />
+            <span>Collections</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === "analytics"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <LuTrendingUp className="size-4" />
+            <span>Analytics</span>
+          </button>
+        </nav>
+      </div>
+
+      {/* TAB 1: PRODUCTS MANAGEMENT */}
+      {activeTab === "products" && (
+        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+          {/* Header & Add Button */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+            <div>
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <LuPackage className="size-5 text-primary" />
+                Products Catalog
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Manage all products created by @{user.username}
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                resetProductForm();
+                setEditingProduct(null);
+                setIsCreateProductModalOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
+            >
+              <LuPlus className="size-4" />
+              <span>Add Product</span>
+            </button>
+          </div>
+
+          {/* Filters Bar */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            {/* Search Input */}
+            <div className="relative sm:col-span-1">
+              <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={productSearch}
+                onChange={(e) => {
+                  setProductSearch(e.target.value);
+                  setProductPage(1);
+                }}
+                className="w-full rounded-xl border border-border bg-background pl-9 pr-3 py-2 text-xs font-medium text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            {/* Active Filter */}
+            <div className="flex items-center gap-2">
+              <LuFilter className="size-3.5 text-muted-foreground shrink-0" />
+              <select
+                value={activeFilter}
+                onChange={(e) => {
+                  setActiveFilter(e.target.value);
+                  setProductPage(1);
+                }}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="all">All Statuses</option>
+                <option value="true">Active Only</option>
+                <option value="false">Inactive Only</option>
+              </select>
+            </div>
+
+            {/* Featured Filter */}
+            <div>
+              <select
+                value={featuredFilter}
+                onChange={(e) => {
+                  setFeaturedFilter(e.target.value);
+                  setProductPage(1);
+                }}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="all">All Featured</option>
+                <option value="true">Featured Only</option>
+                <option value="false">Non-Featured</option>
+              </select>
+            </div>
+
+            {/* Trending Filter */}
+            <div>
+              <select
+                value={trendingFilter}
+                onChange={(e) => {
+                  setTrendingFilter(e.target.value);
+                  setProductPage(1);
+                }}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="all">All Trending</option>
+                <option value="true">Trending Only</option>
+                <option value="false">Non-Trending</option>
+              </select>
             </div>
           </div>
-        )}
 
-        {/* Account Management Actions */}
-        {user.role !== "admin" && (
-          <div className="mt-6 flex items-center gap-3 border-t border-border pt-5">
+          {/* Products Table */}
+          {isProductsLoading ? (
+            <div className="flex py-12 justify-center">
+              <LuLoader className="size-6 animate-spin text-primary" />
+            </div>
+          ) : userProducts.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center rounded-xl border border-dashed border-border bg-card">
+              <LuPackage className="size-10 text-muted-foreground/40" />
+              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                No matching products found.
+              </p>
+              <button
+                onClick={() => {
+                  resetProductForm();
+                  setEditingProduct(null);
+                  setIsCreateProductModalOpen(true);
+                }}
+                className="mt-3 text-xs font-bold text-primary hover:underline"
+              >
+                + Create Product Now
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Product</th>
+                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Category</th>
+                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Price</th>
+                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Active</th>
+                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Featured</th>
+                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Trending</th>
+                    <th className="px-4 py-3 text-right font-bold text-muted-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {userProducts.map((prod) => (
+                    <tr
+                      key={prod.id}
+                      className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                    >
+                      {/* Product Thumbnail & Title */}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+                            {prod.images?.[0] ? (
+                              <img src={prod.images[0]} alt={prod.title} className="h-full w-full object-cover" />
+                            ) : (
+                              <LuPackage className="size-4 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="overflow-hidden">
+                            <p className="truncate font-bold text-foreground max-w-[180px] sm:max-w-[240px]">
+                              {prod.title}
+                            </p>
+                            <p className="truncate text-[10px] text-muted-foreground">
+                              slug: {prod.slug}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Category */}
+                      <td className="px-4 py-3 text-muted-foreground font-medium">
+                        {prod.category?.name || "—"}
+                      </td>
+
+                      {/* Price */}
+                      <td className="px-4 py-3 font-bold text-foreground">
+                        ${prod.price}
+                      </td>
+
+                      {/* Active Status Toggle */}
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          onClick={() => toggleActiveMutation.mutate(prod.id)}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_active ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
+                          }`}
+                        >
+                          {prod.is_active ? <LuCircleCheck className="size-3" /> : <LuCircleX className="size-3" />}
+                          {prod.is_active ? "Active" : "Inactive"}
+                        </button>
+                      </td>
+
+                      {/* Featured Toggle */}
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          onClick={() => toggleFeaturedMutation.mutate(prod.id)}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_featured ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          <LuStar className={`size-3 ${prod.is_featured ? "fill-amber-600" : ""}`} />
+                          {prod.is_featured ? "Featured" : "No"}
+                        </button>
+                      </td>
+
+                      {/* Trending Toggle */}
+                      <td className="px-4 py-3 text-center">
+                        <button
+                          onClick={() => toggleTrendingMutation.mutate(prod.id)}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_trending ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          <LuTrendingUp className="size-3" />
+                          {prod.is_trending ? "Trending" : "No"}
+                        </button>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <a
+                            href={`/products/${prod.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                            title="View Public Product Page"
+                          >
+                            <LuExternalLink className="size-3.5" />
+                          </a>
+                          <button
+                            onClick={() => openEditProductModal(prod)}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                            title="Edit Product"
+                          >
+                            <LuPencil className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setManagingAffiliateProduct(prod)}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary/10 hover:text-secondary transition-colors cursor-pointer"
+                            title="Affiliate Links"
+                          >
+                            <LuLink className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setDeletingProduct(prod)}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
+                            title="Delete Product"
+                          >
+                            <LuTrash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Numbered Pagination Controls */}
+          {meta && meta.last_page > 1 && (
+            <Pagination
+              currentPage={meta.current_page}
+              totalPages={meta.last_page}
+              totalItems={meta.total}
+              onPageChange={(p) => setProductPage(p)}
+            />
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: PROFILE EDIT & ACCOUNT CONTROL */}
+      {activeTab === "profile" && (
+        <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-bold text-foreground">Influencer Profile Details</h2>
+            <p className="text-xs text-muted-foreground">Update profile information and storefront settings</p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateProfileMutation.mutate(profileForm);
+            }}
+            className="flex flex-col gap-4 max-w-2xl"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Full Name</label>
+                <input
+                  type="text"
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Username (Storefront Link)</label>
+                <input
+                  type="text"
+                  value={profileForm.username}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, username: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Email</label>
+                <input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Contact Email</label>
+                <input
+                  type="email"
+                  value={profileForm.contact_email}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, contact_email: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1">Role Management</label>
+              <div className="flex items-center gap-3">
+                <select
+                  value={user.role}
+                  disabled={isSelf || updateRoleMutation.isPending}
+                  onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                >
+                  <option value="influencer">Influencer</option>
+                  <option value="admin">Admin</option>
+                </select>
+                {isSelf && (
+                  <span className="text-[11px] font-medium text-amber-600">
+                    (You cannot change your own role)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1">Category</label>
+              <input
+                type="text"
+                placeholder="e.g. Technology, Fashion, Gaming"
+                value={profileForm.category}
+                onChange={(e) => setProfileForm((prev) => ({ ...prev, category: e.target.value }))}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1">Bio</label>
+              <textarea
+                rows={3}
+                value={profileForm.bio}
+                onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
+                className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
+                placeholder="Bio text visible on public storefront..."
+              />
+            </div>
+
             <button
-              onClick={() =>
-                suspendMutation.mutate({ id: user.id, isActive: user.is_active === false })
-              }
-              disabled={suspendMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-700 hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-400"
+              type="submit"
+              disabled={updateProfileMutation.isPending}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 w-fit cursor-pointer"
+            >
+              <LuSave className="size-4" />
+              <span>{updateProfileMutation.isPending ? "Saving..." : "Save Profile Changes"}</span>
+            </button>
+          </form>
+
+          {/* Account Actions */}
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <button
+              disabled={user.role === "admin" || suspendMutation.isPending}
+              onClick={() => suspendMutation.mutate({ id: user.id, isActive: user.is_active === false })}
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-700 hover:bg-amber-500/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-amber-500/10 cursor-pointer dark:text-amber-400"
+              title={user.role === "admin" ? "Admin accounts cannot be suspended" : undefined}
             >
               <LuBan className="size-3.5" />
-              {user.is_active !== false ? "Suspend User" : "Activate User"}
+              {user.is_active !== false ? "Suspend Account" : "Reactivate Account"}
             </button>
 
             <button
+              disabled={user.role === "admin" || deleteUserMutation.isPending}
               onClick={() => setIsDeletingUser(true)}
-              disabled={deleteUserMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              title={user.role === "admin" ? "Admin accounts cannot be deleted" : undefined}
             >
               <LuTrash2 className="size-3.5" />
-              Delete User Account
+              Delete Account
+            </button>
+
+            {user.role === "admin" && (
+              <span className="text-xs font-medium text-muted-foreground italic">
+                (Admin accounts cannot be suspended or deleted)
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: COLLECTIONS MANAGEMENT */}
+      {activeTab === "collections" && (
+        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <div>
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <LuLayers className="size-5 text-primary" />
+                Influencer Collections
+              </h2>
+              <p className="text-xs text-muted-foreground">Collections created for @{user.username}</p>
+            </div>
+
+            <button
+              onClick={() => {
+                setEditingCollection(null);
+                setCollectionForm({ name: "", description: "", is_active: true });
+                setIsCreateCollectionModalOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 cursor-pointer"
+            >
+              <LuPlus className="size-4" />
+              <span>Create Collection</span>
             </button>
           </div>
-        )}
-      </div>
 
-      {/* SECTION 2: User Products List */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
-          <div>
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-              <LuPackage className="size-5 text-primary" />
-              Products Belonging to {user.name}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Total {userProducts.length} product(s) created by @{user.username}
-            </p>
-          </div>
-
-          <Link
-            href={`/admin/products?influencer_id=${user.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-          >
-            <span>Manage in Full Product Panel</span>
-            <LuArrowRight className="size-4" />
-          </Link>
+          {isCollectionsLoading ? (
+            <div className="flex py-12 justify-center">
+              <LuLoader className="size-6 animate-spin text-primary" />
+            </div>
+          ) : !collectionsData?.data || collectionsData.data.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center rounded-xl border border-dashed border-border bg-card">
+              <LuLayers className="size-10 text-muted-foreground/40" />
+              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                No collections found for this influencer.
+              </p>
+              <button
+                onClick={() => {
+                  setEditingCollection(null);
+                  setCollectionForm({ name: "", description: "", is_active: true });
+                  setIsCreateCollectionModalOpen(true);
+                }}
+                className="mt-3 text-xs font-bold text-primary hover:underline cursor-pointer"
+              >
+                + Create First Collection
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+              {collectionsData.data.map((col: AdminCollection) => (
+                <div key={col.id} className="flex flex-col justify-between rounded-xl border border-border bg-background p-4 shadow-2xs">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-bold text-xs text-foreground truncate">{col.name}</h3>
+                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${col.is_active ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
+                        {col.is_active ? "Active" : "Hidden"}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground font-mono mt-0.5">slug: {col.slug}</p>
+                    {col.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-2 leading-relaxed">
+                        {col.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-4 border-t border-border/80 pt-3 flex items-center justify-between text-[11px] text-muted-foreground font-medium">
+                    <span>Order: {col.display_order}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => {
+                          setManagingCollectionProducts(col);
+                          setSelectedProductIdsToAdd([]);
+                        }}
+                        className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                        title="Manage Products"
+                      >
+                        <LuPackage className="size-3.5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEditingCollection(col);
+                          setCollectionForm({
+                            name: col.name,
+                            description: col.description || "",
+                            is_active: col.is_active,
+                          });
+                        }}
+                        className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                        title="Edit Collection"
+                      >
+                        <LuPencil className="size-3.5" />
+                      </button>
+                      <button
+                        onClick={() => setDeletingCollection(col)}
+                        className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
+                        title="Delete Collection"
+                      >
+                        <LuTrash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Products Loading / Table */}
-        {isProductsLoading ? (
-          <div className="flex py-12 justify-center">
-            <LuLoader className="size-6 animate-spin text-primary" />
+      {/* TAB 4: ANALYTICS */}
+      {activeTab === "analytics" && (
+        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <LuTrendingUp className="size-5 text-primary" />
+              Influencer Performance Analytics
+            </h2>
+            <p className="text-xs text-muted-foreground">Overview of storefront clicks and user engagement</p>
           </div>
-        ) : userProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <LuPackage className="size-10 text-muted-foreground/40" />
-            <p className="mt-2 text-xs font-semibold text-muted-foreground">
-              This user has not added any products yet.
-            </p>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
+              <span className="text-xs font-semibold text-muted-foreground">Total Clicks</span>
+              <span className="text-2xl font-black text-primary">0</span>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
+              <span className="text-xs font-semibold text-muted-foreground">Unique Visitors</span>
+              <span className="text-2xl font-black text-secondary">0</span>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
+              <span className="text-xs font-semibold text-muted-foreground">Products Count</span>
+              <span className="text-2xl font-black text-foreground">{meta?.total ?? userProducts.length}</span>
+            </div>
           </div>
-        ) : (
-          <div className="overflow-hidden rounded-xl border border-border">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Product
-                  </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Category
-                  </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Price
-                  </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Status
-                  </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Badges
-                  </th>
-                  <th className="px-4 py-3 text-right font-bold text-muted-foreground">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {userProducts.map((prod) => (
-                  <tr
-                    key={prod.id}
-                    className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+        </div>
+      )}
+
+      {/* CREATE / EDIT PRODUCT MODAL */}
+      {(isCreateProductModalOpen || Boolean(editingProduct)) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl my-8">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <LuPackage className="size-5 text-primary" />
+                {editingProduct ? `Edit Product: ${editingProduct.title}` : `Create Product for @${user.username}`}
+              </h3>
+              <button
+                onClick={() => {
+                  setIsCreateProductModalOpen(false);
+                  setEditingProduct(null);
+                }}
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              >
+                <LuX className="size-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleProductSubmit} className="flex flex-col gap-4 max-h-[75vh] overflow-y-auto pr-1">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Product Title *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Wireless Headphones Pro"
+                  value={productForm.title}
+                  onChange={(e) => setProductForm((p) => ({ ...p, title: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Category</label>
+                  <select
+                    value={productForm.category_id}
+                    onChange={(e) => setProductForm((p) => ({ ...p, category_id: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   >
-                    {/* Image & Title */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
-                          {prod.images?.[0] ? (
-                            <img
-                              src={prod.images[0]}
-                              alt={prod.title}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <LuPackage className="size-4 text-muted-foreground" />
+                    <option value="">Select Category</option>
+                    {categoriesList.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Price ($) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="99.99"
+                    value={productForm.price}
+                    onChange={(e) => setProductForm((p) => ({ ...p, price: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Discount Price ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="79.99 (Optional)"
+                    value={productForm.discount_price}
+                    onChange={(e) => setProductForm((p) => ({ ...p, discount_price: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Coupon Code</label>
+                  <input
+                    type="text"
+                    placeholder="SAVE20 (Optional)"
+                    value={productForm.coupon_code}
+                    onChange={(e) => setProductForm((p) => ({ ...p, coupon_code: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Short Description</label>
+                <input
+                  type="text"
+                  placeholder="Brief summary..."
+                  value={productForm.short_description}
+                  onChange={(e) => setProductForm((p) => ({ ...p, short_description: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <MultiImageUpload
+                images={productForm.images.filter(Boolean)}
+                onChange={(urls) => setProductForm((p) => ({ ...p, images: urls }))}
+                label="Product Images (Upload or Paste URL)"
+              />
+
+              {/* Status & Badges Checkboxes */}
+              <div className="flex flex-wrap items-center gap-4 border-t border-border pt-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={productForm.is_active}
+                    onChange={(e) => setProductForm((p) => ({ ...p, is_active: e.target.checked }))}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Is Active</span>
+                </label>
+
+                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={productForm.is_featured}
+                    onChange={(e) => setProductForm((p) => ({ ...p, is_featured: e.target.checked }))}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Is Featured</span>
+                </label>
+
+                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={productForm.is_trending}
+                    onChange={(e) => setProductForm((p) => ({ ...p, is_trending: e.target.checked }))}
+                    className="rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Is Trending</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-border pt-4 mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCreateProductModalOpen(false);
+                    setEditingProduct(null);
+                  }}
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={createProductMutation.isPending || updateProductMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                >
+                  <LuCheck className="size-4" />
+                  <span>
+                    {createProductMutation.isPending || updateProductMutation.isPending
+                      ? "Saving..."
+                      : editingProduct
+                      ? "Update Product"
+                      : "Create Product"}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* AFFILIATE LINKS MODAL */}
+      {Boolean(managingAffiliateProduct) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl my-6">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <LuLink className="size-4 text-primary" />
+                Affiliate Links for {managingAffiliateProduct?.title}
+              </h3>
+              <button
+                onClick={() => setManagingAffiliateProduct(null)}
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+              >
+                <LuX className="size-4" />
+              </button>
+            </div>
+
+            {/* Create New Affiliate Link Form with store_logo support */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!affiliateForm.store_name || !affiliateForm.affiliate_url) {
+                  toast.error("Store name and URL are required.");
+                  return;
+                }
+                createAffiliateLinkMutation.mutate(affiliateForm);
+              }}
+              className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-3 mb-4"
+            >
+              <h4 className="text-xs font-bold text-foreground">+ Add New Affiliate Link</h4>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Store Name (e.g. Amazon)"
+                  value={affiliateForm.store_name}
+                  onChange={(e) => setAffiliateForm((a) => ({ ...a, store_name: e.target.value }))}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+                <input
+                  type="url"
+                  placeholder="Affiliate URL..."
+                  value={affiliateForm.affiliate_url}
+                  onChange={(e) => setAffiliateForm((a) => ({ ...a, affiliate_url: e.target.value }))}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+
+              <ImageUpload
+                value={affiliateForm.store_logo || ""}
+                onChange={(url) => setAffiliateForm((a) => ({ ...a, store_logo: url }))}
+                label="Store Logo (Upload or Paste URL)"
+                placeholder="https://res.cloudinary.com/..."
+              />
+
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={affiliateForm.is_primary}
+                    onChange={(e) => setAffiliateForm((a) => ({ ...a, is_primary: e.target.checked }))}
+                    className="rounded border-border text-primary"
+                  />
+                  <span>Primary Link</span>
+                </label>
+                <button
+                  type="submit"
+                  disabled={createAffiliateLinkMutation.isPending}
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                >
+                  {createAffiliateLinkMutation.isPending ? "Adding..." : "Add Link"}
+                </button>
+              </div>
+            </form>
+
+            {/* List Existing Links */}
+            {isAffiliateLinksLoading ? (
+              <div className="flex py-6 justify-center">
+                <LuLoader className="size-6 animate-spin text-primary" />
+              </div>
+            ) : !affiliateLinksData?.data || affiliateLinksData.data.length === 0 ? (
+              <div className="py-4 text-center text-xs text-muted-foreground">
+                No affiliate links added for this product yet.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5 max-h-[45vh] overflow-y-auto pr-1">
+                {affiliateLinksData.data.map((link: AdminAffiliateLink) => (
+                  <div
+                    key={link.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      {link.store_logo ? (
+                        <img src={link.store_logo} alt={link.store_name} className="size-7 object-contain rounded shrink-0 border border-border p-0.5 bg-card" />
+                      ) : (
+                        <div className="flex size-7 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-bold text-muted-foreground">
+                          {link.store_name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-foreground">{link.store_name}</span>
+                          {link.is_primary && (
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">
+                              Primary
+                            </span>
                           )}
                         </div>
-                        <div className="overflow-hidden">
-                          <p className="truncate font-bold text-foreground max-w-[220px]">
-                            {prod.title}
-                          </p>
-                          <p className="truncate text-[10px] text-muted-foreground">
-                            slug: {prod.slug}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Category */}
-                    <td className="px-4 py-3 text-muted-foreground font-medium">
-                      {prod.category?.name || "—"}
-                    </td>
-
-                    {/* Price */}
-                    <td className="px-4 py-3 font-bold text-foreground">
-                      ${prod.price}
-                    </td>
-
-                    {/* Active Status */}
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          prod.is_active
-                            ? "bg-green-500/10 text-green-600"
-                            : "bg-red-500/10 text-red-600"
-                        }`}
-                      >
-                        {prod.is_active ? (
-                          <>
-                            <LuCircleCheck className="size-3" /> Active
-                          </>
-                        ) : (
-                          <>
-                            <LuCircleX className="size-3" /> Inactive
-                          </>
-                        )}
-                      </span>
-                    </td>
-
-                    {/* Badges */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        {prod.is_featured && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-bold text-amber-600">
-                            <LuStar className="size-2.5" /> Featured
-                          </span>
-                        )}
-                        {prod.is_trending && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
-                            <LuTrendingUp className="size-2.5" /> Trending
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Product Actions */}
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
                         <a
-                          href={`/products/${prod.id}`}
+                          href={link.affiliate_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                          title="View Product Details"
+                          className="truncate text-[10px] text-muted-foreground hover:underline block mt-0.5"
                         >
-                          <LuExternalLink className="size-3.5" />
+                          {link.affiliate_url}
                         </a>
-                        <button
-                          onClick={() => setDeletingProduct(prod)}
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-                          title="Delete Product"
-                        >
-                          <LuTrash2 className="size-3.5" />
-                        </button>
+                        <span className="text-[10px] font-semibold text-muted-foreground mt-0.5 block">
+                          Clicks: {link.clicks_count}
+                        </span>
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+
+                    <button
+                      onClick={() => deleteAffiliateLinkMutation.mutate(link.id)}
+                      disabled={deleteAffiliateLinkMutation.isPending}
+                      className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                      title="Delete Link"
+                    >
+                      <LuTrash2 className="size-3.5" />
+                    </button>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            )}
+
+            <div className="mt-4 border-t border-border pt-3 flex justify-end">
+              <button
+                onClick={() => setManagingAffiliateProduct(null)}
+                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* CREATE / EDIT COLLECTION MODAL */}
+      {(isCreateCollectionModalOpen || Boolean(editingCollection)) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <LuLayers className="size-4 text-primary" />
+                {editingCollection ? `Edit Collection: ${editingCollection.name}` : `Create Collection for @${user.username}`}
+              </h3>
+              <button
+                onClick={() => {
+                  setIsCreateCollectionModalOpen(false);
+                  setEditingCollection(null);
+                }}
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+              >
+                <LuX className="size-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!collectionForm.name) {
+                  toast.error("Collection name is required.");
+                  return;
+                }
+                if (editingCollection) {
+                  updateCollectionMutation.mutate({ id: editingCollection.id, data: collectionForm });
+                } else {
+                  createCollectionMutation.mutate(collectionForm);
+                }
+              }}
+              className="flex flex-col gap-4"
+            >
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Collection Name *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. My Favorite Tech Gear"
+                  value={collectionForm.name}
+                  onChange={(e) => setCollectionForm((c) => ({ ...c, name: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  placeholder="Collection description..."
+                  value={collectionForm.description}
+                  onChange={(e) => setCollectionForm((c) => ({ ...c, description: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={collectionForm.is_active}
+                  onChange={(e) => setCollectionForm((c) => ({ ...c, is_active: e.target.checked }))}
+                  className="rounded border-border text-primary"
+                />
+                <span>Is Active</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 border-t border-border pt-4 mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCreateCollectionModalOpen(false);
+                    setEditingCollection(null);
+                  }}
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={createCollectionMutation.isPending || updateCollectionMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                >
+                  <LuCheck className="size-4" />
+                  <span>
+                    {createCollectionMutation.isPending || updateCollectionMutation.isPending
+                      ? "Saving..."
+                      : editingCollection
+                      ? "Update Collection"
+                      : "Create Collection"}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MANAGE COLLECTION PRODUCTS MODAL */}
+      {Boolean(managingCollectionProducts) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl my-6">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <LuPackage className="size-4 text-primary" />
+                Products in &quot;{managingCollectionProducts?.name}&quot;
+              </h3>
+              <button
+                onClick={() => setManagingCollectionProducts(null)}
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+              >
+                <LuX className="size-4" />
+              </button>
+            </div>
+
+            {/* Select product to add to collection */}
+            <div className="flex flex-col gap-2 mb-4">
+              <label className="text-xs font-bold text-foreground">Add Influencer Product to Collection:</label>
+              <div className="flex items-center gap-2">
+                <select
+                  onChange={(e) => {
+                    const id = Number(e.target.value);
+                    if (id && !selectedProductIdsToAdd.includes(id)) {
+                      setSelectedProductIdsToAdd((prev) => [...prev, id]);
+                    }
+                  }}
+                  className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                >
+                  <option value="">Select product to add...</option>
+                  {userProducts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title} (${p.price})
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  onClick={() => {
+                    if (selectedProductIdsToAdd.length > 0) {
+                      addProductsToCollectionMutation.mutate({
+                        collectionId: managingCollectionProducts!.id,
+                        productIds: selectedProductIdsToAdd,
+                      });
+                    }
+                  }}
+                  disabled={selectedProductIdsToAdd.length === 0 || addProductsToCollectionMutation.isPending}
+                  className="rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                >
+                  Add ({selectedProductIdsToAdd.length})
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h4 className="text-xs font-bold text-foreground mb-2">Current Products:</h4>
+              <div className="flex flex-col gap-2 max-h-[40vh] overflow-y-auto pr-1">
+                {userProducts.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-4 text-center">No products found.</p>
+                ) : (
+                  userProducts.map((prod) => (
+                    <div
+                      key={prod.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-2.5 text-xs"
+                    >
+                      <span className="font-bold text-foreground truncate">{prod.title}</span>
+                      <button
+                        onClick={() =>
+                          removeProductFromCollectionMutation.mutate({
+                            collectionId: managingCollectionProducts!.id,
+                            productId: prod.id,
+                          })
+                        }
+                        disabled={removeProductFromCollectionMutation.isPending}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                        title="Remove from Collection"
+                      >
+                        <LuTrash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-border pt-3 flex justify-end">
+              <button
+                onClick={() => setManagingCollectionProducts(null)}
+                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Collection Modal */}
+      <ConfirmModal
+        isOpen={Boolean(deletingCollection)}
+        onClose={() => setDeletingCollection(null)}
+        onConfirm={() => {
+          if (deletingCollection) deleteCollectionMutation.mutate(deletingCollection.id);
+        }}
+        title={`Delete Collection "${deletingCollection?.name}"?`}
+        description="Are you sure you want to delete this collection? This action cannot be undone."
+        confirmText="Delete Collection"
+        isLoading={deleteCollectionMutation.isPending}
+      />
 
       {/* Delete User Modal */}
       <ConfirmModal

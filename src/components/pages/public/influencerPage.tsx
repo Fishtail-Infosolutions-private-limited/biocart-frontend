@@ -40,7 +40,11 @@ export default function InfluencerPage({ username }: { username: string }) {
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     router.push(`/${username}?page=${newPage}`, { scroll: false });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    }
   };
 
   const handleTabChange = (tab: TabType) => {
