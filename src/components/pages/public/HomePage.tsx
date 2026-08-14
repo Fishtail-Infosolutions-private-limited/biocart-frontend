@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getHomepageData } from "@/lib/api/public/home";
 import {
@@ -8,7 +9,6 @@ import {
   TopInfluencers,
   TrendingProductsSection,
   HomeFeaturedProducts,
-  CategoriesSection,
   StatsSection,
   CTASection,
 } from "@/components/features/home";
@@ -22,6 +22,16 @@ export default function HomePage() {
   });
 
   const homeData = data?.data;
+
+  // Banners sorted by display_order (ascending)
+  const sortedBanners = useMemo(() => {
+    if (!homeData?.banners) return [];
+    return [...homeData.banners].sort((a, b) => {
+      const orderA = a.display_order ?? 0;
+      const orderB = b.display_order ?? 0;
+      return orderA - orderB;
+    });
+  }, [homeData?.banners]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -49,7 +59,7 @@ export default function HomePage() {
           </p>
           <button
             onClick={() => refetch()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 cursor-pointer"
           >
             <LuRefreshCw className="size-3.5" />
             <span>Try Again</span>
@@ -61,8 +71,8 @@ export default function HomePage() {
       {homeData && (
         <>
           {/* 2. Banner Carousel */}
-          {homeData.banners && homeData.banners.length > 0 && (
-            <BannerCarousel banners={homeData.banners} />
+          {sortedBanners.length > 0 && (
+            <BannerCarousel banners={sortedBanners} />
           )}
 
           {/* 3. Top Influencers */}
@@ -80,17 +90,12 @@ export default function HomePage() {
             <HomeFeaturedProducts products={homeData.featured_products} />
           )}
 
-          {/* 6. Categories */}
-          {homeData.categories && homeData.categories.length > 0 && (
-            <CategoriesSection categories={homeData.categories} />
-          )}
-
-          {/* 7. Stats */}
+          {/* 6. Stats */}
           {homeData.stats && <StatsSection stats={homeData.stats} />}
         </>
       )}
 
-      {/* 8. CTA Section */}
+      {/* 7. CTA Section */}
       <CTASection />
     </div>
   );

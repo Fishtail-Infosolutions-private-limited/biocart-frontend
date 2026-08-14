@@ -43,7 +43,7 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
             return (
               <Link
                 key={product.id}
-                href={`/products/${product.slug}`}
+                href={`/products/${product.id}`}
                 className="group flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-lg hover:-translate-y-1"
               >
                 {/* Product Image Container */}
@@ -85,9 +85,6 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
                   <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
                     <span className="text-sm font-extrabold text-foreground">
                       ${parseFloat(String(product.price)).toFixed(2)}
-                    </span>
-                    <span className="text-[11px] font-bold text-primary group-hover:underline">
-                      View Details →
                     </span>
                   </div>
                 </div>

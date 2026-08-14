@@ -1,6 +1,7 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicCategory, getPublicProducts, getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
@@ -23,6 +24,14 @@ interface CategoryPageProps {
 export default function CategoryPage({ params }: CategoryPageProps) {
   const resolvedParams = use(params);
   const slug = resolvedParams.slug;
+  const router = useRouter();
+
+  // Redirect directly to the search page filtered by category
+  useEffect(() => {
+    if (slug) {
+      router.replace(`/search?category_id=${slug}&type=product`);
+    }
+  }, [slug, router]);
 
   // Category Details Query
   const { data: categoryData, isLoading: isCategoryLoading } = useQuery({
@@ -138,7 +147,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 >
                   {/* Top Image Preview */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-                    <Link href={`/product/${product.slug || product.id}`}>
+                    <Link href={`/products/${product.id}`}>
                       {product.images?.[0] ? (
                         <img
                           src={product.images[0]}
@@ -187,7 +196,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                       )}
 
                       {/* Title */}
-                      <Link href={`/product/${product.slug || product.id}`}>
+                      <Link href={`/products/${product.id}`}>
                         <h3 className="font-bold text-foreground text-sm line-clamp-2 hover:text-primary transition-colors">
                           {product.title}
                         </h3>
@@ -217,7 +226,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                         </div>
                       </div>
 
-                      {primaryAffiliate ? (
+                      {primaryAffiliate && (
                         <a
                           href={getClickTrackingUrl(primaryAffiliate.id)}
                           target="_blank"
@@ -227,13 +236,6 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                           <span>Buy Now</span>
                           <LuExternalLink className="size-3" />
                         </a>
-                      ) : (
-                        <Link
-                          href={`/product/${product.slug || product.id}`}
-                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-bold text-foreground hover:bg-muted/80 shrink-0"
-                        >
-                          <span>Details</span>
-                        </Link>
                       )}
                     </div>
                   </div>

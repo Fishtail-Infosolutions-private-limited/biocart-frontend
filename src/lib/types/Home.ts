@@ -59,8 +59,8 @@ export interface HomepageData {
   top_influencers: TopInfluencer[];
   trending_products: HomeProduct[];
   featured_products: HomeProduct[];
-  categories: CategoryItem[];
-  stats: HomepageStats;
+  categories?: CategoryItem[];
+  stats?: HomepageStats;
 }
 
 export interface HomepageResponse {

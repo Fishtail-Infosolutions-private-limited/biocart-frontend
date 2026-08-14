@@ -6,10 +6,38 @@ export interface StorefrontResponse {
   data: StorefrontData;
 }
 
+export interface StorefrontCollection {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
 export interface StorefrontData {
   influencer: Influencer;
   featured_products: Product[];
-  products: Product[];
+  trending_products?: Product[];
+  products:
+    | Product[]
+    | {
+        data: Product[];
+        links?: {
+          first?: string;
+          last?: string;
+          prev?: string | null;
+          next?: string | null;
+        };
+        meta?: {
+          current_page: number;
+          from?: number;
+          last_page: number;
+          per_page: number;
+          total: number;
+        };
+      };
+  collections?: StorefrontCollection[];
 }
 
 export interface Influencer {

@@ -53,7 +53,12 @@ export default function AdminBannersPage() {
     queryFn: getBanners,
   });
 
-  const banners: Banner[] = data?.data || [];
+  const rawBanners = data?.data;
+  const banners: Banner[] = Array.isArray(rawBanners)
+    ? rawBanners
+    : rawBanners && typeof rawBanners === "object" && Array.isArray((rawBanners as Record<string, unknown>).data)
+    ? ((rawBanners as Record<string, unknown>).data as Banner[])
+    : [];
 
   // Create Mutation
   const createMutation = useMutation({

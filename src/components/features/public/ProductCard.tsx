@@ -1,72 +1,58 @@
 "use client";
 
 import { Product } from "@/lib/types";
-import { LuFlame, LuStar, LuCopy, LuCheck, LuShoppingCart } from "react-icons/lu";
+import { LuCheck, LuShoppingCart, LuShare2 } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface ProductCardProps {
   product: Product;
 }
 
 function ProductCard({ product }: ProductCardProps) {
-  const [copiedCoupon, setCopiedCoupon] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
 
-  const price = parseFloat(product.price);
+  const price = parseFloat(product.price || "0");
   const discountPrice = product.discount_price
     ? parseFloat(product.discount_price)
     : null;
 
   const hasDiscount = discountPrice !== null && discountPrice < price;
-  const discountPercent = hasDiscount
-    ? Math.round(((price - discountPrice!) / price) * 100)
-    : 0;
-
   const displayPrice = hasDiscount ? discountPrice! : price;
 
-  const primaryImage = product.images.find((img) => img !== null) || null;
+  const imagesList = Array.isArray(product.images) ? product.images : [];
+  const primaryImage = imagesList.find((img) => Boolean(img)) || null;
   const productUrl = `/products/${product.id}`;
 
-  const handleCopyCoupon = async (e: React.MouseEvent) => {
+  const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!product.coupon_code) return;
+    const fullUrl = `${window.location.origin}${productUrl}`;
     try {
-      await navigator.clipboard.writeText(product.coupon_code);
-      setCopiedCoupon(true);
-      setTimeout(() => setCopiedCoupon(false), 2000);
+      if (navigator.share) {
+        await navigator.share({
+          title: product.title,
+          text: product.short_description || product.title,
+          url: fullUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(fullUrl);
+        setCopiedShare(true);
+        toast.success("Product link copied!");
+        setTimeout(() => setCopiedShare(false), 2000);
+      }
     } catch {
-      /* clipboard not available */
+      /* ignore */
     }
   };
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
       {/* Link Overlay */}
       <Link href={productUrl} className="absolute inset-0 z-0" aria-label={product.title} />
 
-      {/* Badges */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5">
-        {hasDiscount && (
-          <span className="inline-flex items-center rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-destructive-foreground shadow-sm">
-            -{discountPercent}%
-          </span>
-        )}
-        {product.is_trending && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground shadow-sm">
-            <LuFlame className="size-3" />
-            Trending
-          </span>
-        )}
-        {product.is_featured && !product.is_trending && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground shadow-sm">
-            <LuStar className="size-3" />
-            Featured
-          </span>
-        )}
-      </div>
-
-      {/* Image */}
+      {/* Image Container with Share Button */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
         {primaryImage ? (
           <img
@@ -77,49 +63,49 @@ function ProductCard({ product }: ProductCardProps) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <LuShoppingCart className="size-12 text-muted-foreground/40" />
+            <LuShoppingCart className="size-10 text-muted-foreground/40" />
           </div>
         )}
+
+        {/* Share Button (Top Right of Image) */}
+        <button
+          onClick={handleShareProduct}
+          className="absolute top-2.5 right-2.5 z-10 flex size-7 items-center justify-center rounded-full bg-background/80 text-foreground backdrop-blur-xs border border-border/50 shadow-2xs hover:bg-background transition-transform active:scale-90 cursor-pointer"
+          aria-label="Share Product"
+          title="Share Product"
+        >
+          {copiedShare ? (
+            <LuCheck className="size-3.5 text-success" />
+          ) : (
+            <LuShare2 className="size-3.5" />
+          )}
+        </button>
       </div>
 
-      {/* Content */}
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-card-foreground group-hover:text-primary transition-colors">
-          {product.title}
-        </h3>
+      {/* Content: Title / Short Desc & Price */}
+      <div className="flex flex-1 flex-col justify-between gap-2 p-3 sm:p-4">
+        <div>
+          <h3 className="line-clamp-1 text-xs sm:text-sm font-bold text-card-foreground group-hover:text-primary transition-colors">
+            {product.title}
+          </h3>
+          {product.short_description && (
+            <p className="line-clamp-2 mt-0.5 text-[11px] sm:text-xs leading-relaxed text-muted-foreground">
+              {product.short_description}
+            </p>
+          )}
+        </div>
 
-        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-          {product.short_description}
-        </p>
-
-        {/* Price */}
-        <div className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="text-lg font-bold text-primary">
+        {/* Price Only */}
+        <div className="flex items-baseline gap-1.5 pt-1">
+          <span className="text-sm sm:text-base font-extrabold text-foreground">
             ${displayPrice.toFixed(2)}
           </span>
           {hasDiscount && (
-            <span className="text-sm text-muted-foreground line-through">
+            <span className="text-xs text-muted-foreground line-through">
               ${price.toFixed(2)}
             </span>
           )}
         </div>
-
-        {/* Coupon Code */}
-        {product.coupon_code && (
-          <button
-            onClick={handleCopyCoupon}
-            className="relative z-10 mt-1 flex items-center justify-between gap-2 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 text-xs transition-colors hover:bg-primary/10"
-          >
-            <span className="font-mono font-semibold tracking-wider text-primary">
-              {product.coupon_code}
-            </span>
-            {copiedCoupon ? (
-              <LuCheck className="size-3.5 text-success" />
-            ) : (
-              <LuCopy className="size-3.5 text-muted-foreground" />
-            )}
-          </button>
-        )}
       </div>
     </article>
   );

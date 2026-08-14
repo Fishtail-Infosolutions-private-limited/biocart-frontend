@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { Banner } from "@/lib/types";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
@@ -13,23 +13,33 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
+  // Sort banners by display_order (ascending)
+  const sortedBanners = useMemo(() => {
+    if (!banners || banners.length === 0) return [];
+    return [...banners].sort((a, b) => {
+      const orderA = a.display_order ?? 0;
+      const orderB = b.display_order ?? 0;
+      return orderA - orderB;
+    });
+  }, [banners]);
+
   const nextSlide = useCallback(() => {
-    if (banners.length === 0) return;
-    setCurrentIndex((prev) => (prev + 1) % banners.length);
-  }, [banners.length]);
+    if (sortedBanners.length === 0) return;
+    setCurrentIndex((prev) => (prev + 1) % sortedBanners.length);
+  }, [sortedBanners.length]);
 
   const prevSlide = useCallback(() => {
-    if (banners.length === 0) return;
-    setCurrentIndex((prev) => (prev - 1 + banners.length) % banners.length);
-  }, [banners.length]);
+    if (sortedBanners.length === 0) return;
+    setCurrentIndex((prev) => (prev - 1 + sortedBanners.length) % sortedBanners.length);
+  }, [sortedBanners.length]);
 
   useEffect(() => {
-    if (banners.length === 0 || isHovered) return;
+    if (sortedBanners.length === 0 || isHovered) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [banners.length, isHovered, nextSlide]);
+  }, [sortedBanners.length, isHovered, nextSlide]);
 
-  if (!banners || banners.length === 0) return null;
+  if (!sortedBanners || sortedBanners.length === 0) return null;
 
   return (
     <section className="py-6">
@@ -39,7 +49,7 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          {banners.map((banner, index) => {
+          {sortedBanners.map((banner, index) => {
             const isActive = index === currentIndex;
             const content = (
               <div className="relative size-full">
@@ -76,18 +86,18 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
           })}
 
           {/* Navigation Arrows */}
-          {banners.length > 1 && (
+          {sortedBanners.length > 1 && (
             <>
               <button
                 onClick={prevSlide}
-                className="absolute left-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 hover:scale-110 active:scale-95"
+                className="absolute left-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 hover:scale-110 active:scale-95 cursor-pointer"
                 aria-label="Previous Banner"
               >
                 <LuChevronLeft className="size-5" />
               </button>
               <button
                 onClick={nextSlide}
-                className="absolute right-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 hover:scale-110 active:scale-95"
+                className="absolute right-3 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 hover:scale-110 active:scale-95 cursor-pointer"
                 aria-label="Next Banner"
               >
                 <LuChevronRight className="size-5" />
@@ -96,13 +106,13 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
           )}
 
           {/* Dots Indicator */}
-          {banners.length > 1 && (
+          {sortedBanners.length > 1 && (
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-              {banners.map((_, index) => (
+              {sortedBanners.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentIndex(index)}
-                  className={`h-2 rounded-full transition-all ${
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
                     index === currentIndex
                       ? "w-6 bg-primary"
                       : "w-2 bg-white/60 hover:bg-white"

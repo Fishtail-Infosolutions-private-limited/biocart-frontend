@@ -7,39 +7,45 @@ import { useState, useEffect, useCallback } from "react";
 
 interface ProductGridProps {
   products: Product[];
+  title?: string;
+  subtitle?: string;
+  hideHeader?: boolean;
 }
 
-function ProductGrid({ products }: ProductGridProps) {
+function ProductGrid({
+  products,
+  title = "All Products",
+  subtitle = "Browse the full collection",
+  hideHeader = false,
+}: ProductGridProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
+  const [pageSize, setPageSize] = useState(12);
 
-  // Responsive page size: 6 on mobile, 12 on desktop
   useEffect(() => {
     const updatePageSize = () => {
-      setPageSize(window.innerWidth >= 1024 ? 12 : 6);
+      setPageSize(window.innerWidth >= 1024 ? 20 : 12);
     };
     updatePageSize();
     window.addEventListener("resize", updatePageSize);
     return () => window.removeEventListener("resize", updatePageSize);
   }, []);
 
-  // Reset page when pageSize changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [pageSize]);
+  }, [products]);
 
-  if (products.length === 0) return null;
+  if (!products || products.length === 0) return null;
 
   const totalPages = Math.ceil(products.length / pageSize);
   const startIdx = (currentPage - 1) * pageSize;
-  const visibleProducts = products.slice(startIdx, startIdx + pageSize);
+  const visibleProducts = products.length > pageSize ? products.slice(startIdx, startIdx + pageSize) : products;
   const showPagination = products.length > pageSize;
 
   const goToPage = useCallback(
     (page: number) => {
       if (page >= 1 && page <= totalPages) {
         setCurrentPage(page);
-        document.getElementById("all-products-section")?.scrollIntoView({
+        document.getElementById("products-grid-section")?.scrollIntoView({
           behavior: "smooth",
           block: "start",
         });
@@ -48,68 +54,26 @@ function ProductGrid({ products }: ProductGridProps) {
     [totalPages]
   );
 
-  // Generate page numbers with ellipsis
-  const getPageNumbers = (): (number | "...")[] => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    const pages: (number | "...")[] = [];
-    if (currentPage <= 3) {
-      pages.push(1, 2, 3, "...", totalPages);
-    } else if (currentPage >= totalPages - 2) {
-      pages.push(1, "...", totalPages - 2, totalPages - 1, totalPages);
-    } else {
-      pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
-    }
-    return pages;
-  };
-
   return (
-    <section id="all-products-section" className="mx-auto max-w-7xl px-4 py-10 scroll-mt-4">
+    <div id="products-grid-section" className="w-full">
       {/* Section Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-secondary/10">
-            <LuLayoutGrid className="size-4.5 text-secondary" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">
-              All Products
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Browse the full collection
-              {showPagination && (
-                <span className="ml-1 text-muted-foreground/70">
-                  · {products.length} products
-                </span>
-              )}
-            </p>
+      {!hideHeader && (
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
+              <LuLayoutGrid className="size-4.5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-foreground sm:text-xl">
+                {title}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {subtitle}
+              </p>
+            </div>
           </div>
         </div>
-
-        {/* Quick Prev / Next for header */}
-        {showPagination && (
-          <div className="hidden items-center gap-1.5 sm:flex">
-            <span className="mr-2 text-xs font-medium text-muted-foreground">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              onClick={() => goToPage(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-              aria-label="Previous page"
-            >
-              <LuChevronLeft className="size-4" />
-            </button>
-            <button
-              onClick={() => goToPage(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-              aria-label="Next page"
-            >
-              <LuChevronRight className="size-4" />
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Product Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:gap-4">
@@ -118,63 +82,31 @@ function ProductGrid({ products }: ProductGridProps) {
         ))}
       </div>
 
-      {/* Pagination Controls */}
+      {/* Local Pagination Controls if client array */}
       {showPagination && (
-        <div className="mt-8 flex flex-col items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            {/* Previous */}
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-              aria-label="Previous page"
+              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted disabled:opacity-30 cursor-pointer"
             >
               <LuChevronLeft className="size-4" />
             </button>
-
-            {/* Page Numbers */}
-            {getPageNumbers().map((pageNum, idx) =>
-              pageNum === "..." ? (
-                <span
-                  key={`ellipsis-${idx}`}
-                  className="flex size-9 items-center justify-center text-xs text-muted-foreground"
-                >
-                  …
-                </span>
-              ) : (
-                <button
-                  key={pageNum}
-                  onClick={() => goToPage(pageNum)}
-                  className={`flex size-9 items-center justify-center rounded-xl text-xs font-bold transition-all ${
-                    currentPage === pageNum
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              )
-            )}
-
-            {/* Next */}
+            <span className="text-xs font-bold text-foreground px-2">
+              Page {currentPage} of {totalPages}
+            </span>
             <button
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-              aria-label="Next page"
+              className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted disabled:opacity-30 cursor-pointer"
             >
               <LuChevronRight className="size-4" />
             </button>
           </div>
-
-          {/* Info Text */}
-          <p className="text-[11px] text-muted-foreground">
-            Showing {startIdx + 1}–{Math.min(startIdx + pageSize, products.length)} of{" "}
-            {products.length} products
-          </p>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

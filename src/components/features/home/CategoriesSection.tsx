@@ -39,7 +39,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
           {categories.map((category) => (
             <Link
               key={category.id}
-              href={`/category/${category.slug}`}
+              href={`/search?category_id=${category.id}&type=product`}
               className="group flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-muted/40 hover:shadow-md hover:-translate-y-0.5"
             >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform group-hover:scale-110">
