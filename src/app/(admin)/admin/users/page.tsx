@@ -232,14 +232,6 @@ export default function AdminUsersPage() {
                           )}
                           <button
                             disabled={isAdmin}
-                            onClick={() => suspendMutation.mutate({ id: user.id, isActive: user.is_active === false })}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                            title={isAdmin ? "Admin accounts cannot be suspended" : user.is_active !== false ? "Suspend" : "Activate"}
-                          >
-                            <LuBan className="size-3.5" />
-                          </button>
-                          <button
-                            disabled={isAdmin}
                             onClick={() => setDeletingUser(user)}
                             className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                             title={isAdmin ? "Admin accounts cannot be deleted" : "Delete"}

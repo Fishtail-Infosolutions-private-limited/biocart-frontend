@@ -13,6 +13,7 @@ import { Pagination } from "@/components/ui/pagination";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { LuUserX, LuArrowLeft, LuPackage } from "react-icons/lu";
+import { FaFacebookF, FaTwitter, FaYoutube } from "react-icons/fa";
 
 type TabType = "all" | "trending" | "featured";
 
@@ -220,12 +221,35 @@ export default function InfluencerPage({ username }: { username: string }) {
         )}
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border py-8 mt-12 bg-muted/20">
-        <p className="text-center text-xs text-muted-foreground">
-          Powered by{" "}
-          <span className="font-bold text-foreground">BioCart</span>
+      {/* 4. Storefront Blue Theme Footer */}
+      <footer className="bg-blue-600 text-white py-10 px-4 text-center mt-12 flex flex-col items-center gap-4">
+        {/* Social Icons */}
+        <div className="flex items-center justify-center gap-6 text-white">
+          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="Facebook">
+            <FaFacebookF className="size-5" />
+          </a>
+          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="Twitter">
+            <FaTwitter className="size-5" />
+          </a>
+          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="YouTube">
+            <FaYoutube className="size-5" />
+          </a>
+        </div>
+
+        {/* Copyright */}
+        <p className="text-xs font-semibold text-white/90">
+          @{new Date().getFullYear()} Where Works etc
         </p>
+
+        {/* Footer Navigation Links */}
+        <div className="flex items-center justify-center gap-6 text-xs font-semibold text-white/90">
+          <Link href="#" className="hover:underline">
+            Privacy & terms
+          </Link>
+          <Link href="#" className="hover:underline">
+            Samples
+          </Link>
+        </div>
       </footer>
     </main>
   );

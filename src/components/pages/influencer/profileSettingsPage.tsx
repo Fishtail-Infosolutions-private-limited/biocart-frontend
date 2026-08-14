@@ -315,18 +315,13 @@ function ProfileSettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-foreground">Niche / Category</label>
-              <select
+              <input
+                type="text"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
-              >
-                <option value="Technology">Technology</option>
-                <option value="Fashion">Fashion & Beauty</option>
-                <option value="Fitness">Fitness & Health</option>
-                <option value="Lifestyle">Lifestyle</option>
-                <option value="Gaming">Gaming</option>
-                <option value="Food">Food & Cooking</option>
-              </select>
+                placeholder="e.g. Technology, Fashion, Gaming"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+              />
             </div>
 
             <div>

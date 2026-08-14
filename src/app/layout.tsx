@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { AppToaster, TanstackProvider, ThemeProvider } from "@/lib";
 import AuthGuard from "@/components/shared/AuthGuard";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const inter = Inter({
+const poppins = Poppins({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-poppins",
 });
 
 export const metadata: Metadata = {
@@ -107,9 +106,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={cn(
         "h-full",
         "antialiased",
-        inter.variable,
-        "font-sans",
-        geist.variable
+        poppins.className,
+        poppins.variable,
+        "font-sans"
       )}
       suppressHydrationWarning
     >

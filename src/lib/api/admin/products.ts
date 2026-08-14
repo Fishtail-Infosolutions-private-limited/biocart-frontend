@@ -53,6 +53,7 @@ export interface AdminCollection {
   display_order: number;
   is_active: boolean;
   products_count?: number;
+  products?: AdminProduct[];
   created_at: string;
 }
 
@@ -231,5 +232,12 @@ export const reorderCollectionProducts = async (
   const response = await axiosInstance.post(`/admin/collections/${collectionId}/reorder`, {
     orders,
   });
+  return response.data;
+};
+
+export const getAdminCollectionDetail = async (
+  collectionId: number
+): Promise<{ success: boolean; message: string; data: AdminCollection }> => {
+  const response = await axiosInstance.get(`/collections/${collectionId}`);
   return response.data;
 };

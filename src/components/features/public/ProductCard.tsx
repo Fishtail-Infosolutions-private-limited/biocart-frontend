@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "@/lib/types";
-import { LuCheck, LuShoppingCart, LuShare2 } from "react-icons/lu";
+import { LuCheck, LuShare2, LuShoppingCart } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -47,30 +47,19 @@ function ProductCard({ product }: ProductCardProps) {
     }
   };
 
+  const categoryName = product.category?.name || "Product";
+  const brandName = product.influencer?.name || "Official";
+
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+    <article className="group relative flex flex-col justify-between border-r border-b border-border bg-card p-3.5 sm:p-4 transition-colors hover:bg-muted/30">
       {/* Link Overlay */}
       <Link href={productUrl} className="absolute inset-0 z-0" aria-label={product.title} />
 
-      {/* Image Container with Share Button */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-        {primaryImage ? (
-          <img
-            src={primaryImage}
-            alt={product.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <LuShoppingCart className="size-10 text-muted-foreground/40" />
-          </div>
-        )}
-
-        {/* Share Button (Top Right of Image) */}
+      {/* Top Bar: Share Button */}
+      <div className="relative z-10 flex items-center justify-end mb-2">
         <button
           onClick={handleShareProduct}
-          className="absolute top-2.5 right-2.5 z-10 flex size-7 items-center justify-center rounded-full bg-background/80 text-foreground backdrop-blur-xs border border-border/50 shadow-2xs hover:bg-background transition-transform active:scale-90 cursor-pointer"
+          className="flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
           aria-label="Share Product"
           title="Share Product"
         >
@@ -82,26 +71,36 @@ function ProductCard({ product }: ProductCardProps) {
         </button>
       </div>
 
-      {/* Content: Title / Short Desc & Price */}
-      <div className="flex flex-1 flex-col justify-between gap-2 p-3 sm:p-4">
-        <div>
-          <h3 className="line-clamp-1 text-xs sm:text-sm font-bold text-card-foreground group-hover:text-primary transition-colors">
-            {product.title}
-          </h3>
-          {product.short_description && (
-            <p className="line-clamp-2 mt-0.5 text-[11px] sm:text-xs leading-relaxed text-muted-foreground">
-              {product.short_description}
-            </p>
-          )}
-        </div>
+      {/* Image Container with Shadow */}
+      <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2">
+        {primaryImage ? (
+          <img
+            src={primaryImage}
+            alt={product.title}
+            className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 filter drop-shadow-md"
+            loading="lazy"
+          />
+        ) : (
+          <div className="flex size-16 items-center justify-center rounded-xl bg-muted text-muted-foreground/40">
+            <LuShoppingCart className="size-8" />
+          </div>
+        )}
+      </div>
 
-        {/* Price Only */}
+      {/* Content: Category - Brand, Title, Price */}
+      <div className="mt-3 flex flex-col gap-0.5">
+        <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground truncate">
+          {categoryName} – {brandName}
+        </span>
+        <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+          {product.title}
+        </h3>
         <div className="flex items-baseline gap-1.5 pt-1">
-          <span className="text-sm sm:text-base font-extrabold text-foreground">
+          <span className="text-xs sm:text-sm font-extrabold text-foreground">
             ${displayPrice.toFixed(2)}
           </span>
           {hasDiscount && (
-            <span className="text-xs text-muted-foreground line-through">
+            <span className="text-[10px] text-muted-foreground line-through">
               ${price.toFixed(2)}
             </span>
           )}

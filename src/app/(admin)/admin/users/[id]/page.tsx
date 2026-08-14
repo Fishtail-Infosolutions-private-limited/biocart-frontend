@@ -24,6 +24,8 @@ import {
   deleteAdminCollection,
   addProductsToCollection,
   removeProductFromCollection,
+  reorderCollectionProducts,
+  getAdminCollectionDetail,
   AdminProduct,
   AdminAffiliateLink,
   AdminCollection,
@@ -39,6 +41,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   LuArrowLeft,
+  LuArrowUp,
+  LuArrowDown,
   LuLoader,
   LuUsers,
   LuShieldCheck,
@@ -212,6 +216,22 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     queryFn: () => getProductAffiliateLinks(managingAffiliateProduct!.id),
     enabled: Boolean(managingAffiliateProduct?.id),
   });
+
+  // 6. Single Collection Detail Query (for managing collection products modal)
+  const {
+    data: collectionDetailData,
+    isLoading: isCollectionDetailLoading,
+    refetch: refetchCollectionDetail,
+  } = useQuery({
+    queryKey: ["admin-collection-detail", managingCollectionProducts?.id],
+    queryFn: () => getAdminCollectionDetail(managingCollectionProducts!.id),
+    enabled: Boolean(managingCollectionProducts?.id),
+  });
+
+  const collectionProducts: AdminProduct[] =
+    collectionDetailData?.data?.products ||
+    managingCollectionProducts?.products ||
+    [];
 
   const user = userData?.data;
 
@@ -456,7 +476,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     onSuccess: (res) => {
       toast.success(res.message || "Products added to collection!");
       setSelectedProductIdsToAdd([]);
-      setManagingCollectionProducts(null);
+      refetchCollectionDetail();
       refetchCollections();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -470,6 +490,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       removeProductFromCollection(collectionId, productId),
     onSuccess: (res) => {
       toast.success(res.message || "Product removed from collection!");
+      refetchCollectionDetail();
       refetchCollections();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -477,6 +498,50 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       toast.error(err.response?.data?.message || "Failed to remove product.");
     },
   });
+
+  const reorderProductsMutation = useMutation({
+    mutationFn: ({
+      collectionId,
+      orders,
+    }: {
+      collectionId: number;
+      orders: { product_id: number; display_order: number }[];
+    }) => reorderCollectionProducts(collectionId, orders),
+    onSuccess: (res) => {
+      toast.success(res.message || "Products reordered successfully.");
+      refetchCollectionDetail();
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to reorder products.");
+    },
+  });
+
+  const handleMoveCollectionProduct = (
+    index: number,
+    direction: "up" | "down",
+    productsList: AdminProduct[]
+  ) => {
+    if (!managingCollectionProducts) return;
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= productsList.length) return;
+
+    const updated = [...productsList];
+    const temp = updated[index];
+    updated[index] = updated[targetIndex];
+    updated[targetIndex] = temp;
+
+    const ordersPayload = updated.map((prod, idx) => ({
+      product_id: prod.id,
+      display_order: idx,
+    }));
+
+    reorderProductsMutation.mutate({
+      collectionId: managingCollectionProducts.id,
+      orders: ordersPayload,
+    });
+  };
 
   // ─── HELPERS ─────────────────────────────────────────────────────
 
@@ -1113,16 +1178,6 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           {/* Account Actions */}
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
             <button
-              disabled={user.role === "admin" || suspendMutation.isPending}
-              onClick={() => suspendMutation.mutate({ id: user.id, isActive: user.is_active === false })}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-700 hover:bg-amber-500/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-amber-500/10 cursor-pointer dark:text-amber-400"
-              title={user.role === "admin" ? "Admin accounts cannot be suspended" : undefined}
-            >
-              <LuBan className="size-3.5" />
-              {user.is_active !== false ? "Suspend Account" : "Reactivate Account"}
-            </button>
-
-            <button
               disabled={user.role === "admin" || deleteUserMutation.isPending}
               onClick={() => setIsDeletingUser(true)}
               className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
@@ -1749,30 +1804,58 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             </div>
 
             <div className="border-t border-border pt-3">
-              <h4 className="text-xs font-bold text-foreground mb-2">Current Products:</h4>
+              <h4 className="text-xs font-bold text-foreground mb-2">Current Products in Collection ({collectionProducts.length}):</h4>
               <div className="flex flex-col gap-2 max-h-[40vh] overflow-y-auto pr-1">
-                {userProducts.length === 0 ? (
-                  <p className="text-xs text-muted-foreground py-4 text-center">No products found.</p>
+                {isCollectionDetailLoading ? (
+                  <div className="flex py-6 justify-center">
+                    <LuLoader className="size-5 animate-spin text-primary" />
+                  </div>
+                ) : collectionProducts.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-4 text-center">No products in this collection yet.</p>
                 ) : (
-                  userProducts.map((prod) => (
+                  collectionProducts.map((prod, idx) => (
                     <div
                       key={prod.id}
                       className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-2.5 text-xs"
                     >
-                      <span className="font-bold text-foreground truncate">{prod.title}</span>
-                      <button
-                        onClick={() =>
-                          removeProductFromCollectionMutation.mutate({
-                            collectionId: managingCollectionProducts!.id,
-                            productId: prod.id,
-                          })
-                        }
-                        disabled={removeProductFromCollectionMutation.isPending}
-                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-                        title="Remove from Collection"
-                      >
-                        <LuTrash2 className="size-3.5" />
-                      </button>
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                          {idx + 1}
+                        </span>
+                        <span className="font-bold text-foreground truncate">{prod.title}</span>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleMoveCollectionProduct(idx, "up", collectionProducts)}
+                          disabled={idx === 0 || reorderProductsMutation.isPending}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
+                          title="Move Up"
+                        >
+                          <LuArrowUp className="size-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleMoveCollectionProduct(idx, "down", collectionProducts)}
+                          disabled={idx === collectionProducts.length - 1 || reorderProductsMutation.isPending}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
+                          title="Move Down"
+                        >
+                          <LuArrowDown className="size-3.5" />
+                        </button>
+                        <button
+                          onClick={() =>
+                            removeProductFromCollectionMutation.mutate({
+                              collectionId: managingCollectionProducts!.id,
+                              productId: prod.id,
+                            })
+                          }
+                          disabled={removeProductFromCollectionMutation.isPending}
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                          title="Remove from Collection"
+                        >
+                          <LuTrash2 className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))
                 )}
