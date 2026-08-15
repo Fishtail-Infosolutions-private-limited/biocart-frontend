@@ -55,20 +55,27 @@ export default function AdminCategoriesPage() {
   const [icon, setIcon] = useState("");
   const [isActive, setIsActive] = useState(true);
 
-  // Fetch Categories Query (Admin gets all categories including inactive)
-  const { data, isLoading } = useQuery({
+  // Fetch Categories Query
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin-categories"],
     queryFn: getCategories,
   });
 
-  const categories: Category[] = data?.data || [];
+  const rawCategories = data?.data;
+  const categories: Category[] = Array.isArray(rawCategories)
+    ? rawCategories
+    : Array.isArray((rawCategories as unknown as { data: Category[] })?.data)
+    ? (rawCategories as unknown as { data: Category[] }).data
+    : Array.isArray(data)
+    ? (data as unknown as Category[])
+    : [];
 
   // Filtered categories
   const filteredCategories = categories.filter(
     (cat) =>
-      cat.name.toLowerCase().includes(search.toLowerCase()) ||
-      cat.slug.toLowerCase().includes(search.toLowerCase()) ||
-      (cat.description && cat.description.toLowerCase().includes(search.toLowerCase()))
+      cat?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      cat?.slug?.toLowerCase().includes(search.toLowerCase()) ||
+      (cat?.description && cat.description.toLowerCase().includes(search.toLowerCase()))
   );
 
   // Create Mutation
@@ -238,6 +245,21 @@ export default function AdminCategoriesPage() {
           className="pl-9"
         />
       </div>
+
+      {/* Error State */}
+      {isError && (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-8 text-center">
+          <p className="text-sm font-bold text-destructive">
+            Failed to load categories: {(error as any)?.response?.data?.message || (error as any)?.message || "Network Error"}
+          </p>
+          <button
+            onClick={() => refetch()}
+            className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 cursor-pointer"
+          >
+            Retry Loading Categories
+          </button>
+        </div>
+      )}
 
       {/* Categories Table / List */}
       {isLoading ? (
@@ -510,23 +532,6 @@ export default function AdminCategoriesPage() {
                   label="Category Icon / Cover Image"
                   placeholder="https://cdn.example.com/icon.png"
                 />
-
-                {/* Is Active Toggle */}
-                <div className="flex items-center gap-3 pt-1">
-                  <input
-                    id="category_is_active"
-                    type="checkbox"
-                    checked={isActive}
-                    onChange={(e) => setIsActive(e.target.checked)}
-                    className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
-                  />
-                  <label
-                    htmlFor="category_is_active"
-                    className="text-xs font-semibold text-foreground cursor-pointer"
-                  >
-                    Active (Visible across platform & filters)
-                  </label>
-                </div>
 
                 {/* Modal Actions */}
                 <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-4">
