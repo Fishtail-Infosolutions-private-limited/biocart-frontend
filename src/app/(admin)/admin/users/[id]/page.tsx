@@ -8,6 +8,9 @@ import {
   updateUserRole,
   suspendUser,
   deleteUser,
+  getInfluencerProfile,
+  updateInfluencerProfile,
+  resetInfluencerPassword,
   getAdminUserProducts,
   createAdminUserProduct,
   updateAdminProduct,
@@ -34,8 +37,8 @@ import {
 import { getCategories, Category } from "@/lib/api/admin/categories";
 import { Pagination } from "@/components/ui/pagination";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import { ImageUpload } from "@/components/common/ImageUpload";
-import { MultiImageUpload } from "@/components/common/MultiImageUpload";
+import ImageUpload from "@/components/common/ImageUpload";
+import MultiImageUpload from "@/components/common/MultiImageUpload";
 import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -69,6 +72,12 @@ import {
   LuCheck,
   LuX,
   LuUserCheck,
+  LuKey,
+  LuLock,
+  LuInstagram,
+  LuYoutube,
+  LuTwitter,
+  LuShare2,
 } from "react-icons/lu";
 
 interface UserDetailPageProps {
@@ -111,13 +120,27 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   // Edit Profile Form State
   const [profileForm, setProfileForm] = useState({
     name: "",
-    email: "",
     username: "",
+    avatar: "",
+    cover_image: "",
     bio: "",
     category: "",
     contact_email: "",
+    social_links: {
+      instagram: "",
+      youtube: "",
+      twitter: "",
+      tiktok: "",
+      facebook: "",
+    },
   });
   const [isProfileFormInitialized, setIsProfileFormInitialized] = useState(false);
+
+  // Admin Password Reset Form State
+  const [passwordForm, setPasswordForm] = useState({
+    password: "",
+    password_confirmation: "",
+  });
 
   // Product Form State (Used for both Create & Edit)
   const [productForm, setProductForm] = useState({
@@ -158,11 +181,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       if (res.data && !isProfileFormInitialized) {
         setProfileForm({
           name: res.data.name || "",
-          email: res.data.email || "",
           username: res.data.username || "",
+          avatar: res.data.avatar || "",
+          cover_image: res.data.profile?.cover_image || "",
           bio: res.data.profile?.bio || "",
           category: res.data.profile?.category || "",
           contact_email: res.data.profile?.contact_email || "",
+          social_links: {
+            instagram: res.data.profile?.social_links?.instagram || "",
+            youtube: res.data.profile?.social_links?.youtube || "",
+            twitter: res.data.profile?.social_links?.twitter || "",
+            tiktok: res.data.profile?.social_links?.tiktok || "",
+            facebook: res.data.profile?.social_links?.facebook || "",
+          },
         });
         setIsProfileFormInitialized(true);
       }
@@ -271,17 +302,60 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
   });
 
-  // Update Profile Mutation
+  // Update Influencer Profile Mutation (PUT /api/admin/users/{user}/profile)
   const updateProfileMutation = useMutation({
-    mutationFn: (data: typeof profileForm) => updateUser(userId, data),
+    mutationFn: (data: typeof profileForm) =>
+      updateInfluencerProfile(userId, {
+        name: data.name.trim() || undefined,
+        username: data.username.trim() || undefined,
+        avatar: data.avatar.trim() || null,
+        cover_image: data.cover_image.trim() || null,
+        bio: data.bio.trim() || null,
+        category: data.category.trim() || null,
+        contact_email: data.contact_email.trim() || null,
+        social_links: {
+          instagram: data.social_links.instagram.trim() || null,
+          youtube: data.social_links.youtube.trim() || null,
+          twitter: data.social_links.twitter.trim() || null,
+          tiktok: data.social_links.tiktok.trim() || null,
+          facebook: data.social_links.facebook.trim() || null,
+        },
+      }),
     onSuccess: (res) => {
-      toast.success(res.message || "User profile updated successfully!");
+      toast.success(res.message || "Influencer profile updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-user", userId] });
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update user profile.");
+      let msg = err.response?.data?.message || "Failed to update influencer profile.";
+      if (err.response?.data?.errors) {
+        const firstKey = Object.keys(err.response.data.errors)[0];
+        if (firstKey && err.response.data.errors[firstKey]?.[0]) {
+          msg = err.response.data.errors[firstKey][0];
+        }
+      }
+      toast.error(msg);
+    },
+  });
+
+  // Reset Influencer Password Mutation (POST /api/admin/users/{user}/reset-password)
+  const resetPasswordMutation = useMutation({
+    mutationFn: (data: typeof passwordForm) => resetInfluencerPassword(userId, data),
+    onSuccess: (res) => {
+      toast.success(res.message || "Password reset successfully!");
+      setPasswordForm({ password: "", password_confirmation: "" });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      let msg = err.response?.data?.message || "Failed to reset password.";
+      if (err.response?.data?.errors) {
+        const firstKey = Object.keys(err.response.data.errors)[0];
+        if (firstKey && err.response.data.errors[firstKey]?.[0]) {
+          msg = err.response.data.errors[firstKey][0];
+        }
+      }
+      toast.error(msg);
     },
   });
 
@@ -1143,135 +1217,323 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
       {/* TAB 2: PROFILE EDIT & ACCOUNT CONTROL */}
       {activeTab === "profile" && (
-        <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-          <div className="border-b border-border pb-3">
-            <h2 className="text-base font-bold text-foreground">Influencer Profile Details</h2>
-            <p className="text-xs text-muted-foreground">Update profile information and storefront settings</p>
+        <div className="flex flex-col gap-6">
+          {/* 1. Main Profile & Storefront Customization Card */}
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <div className="border-b border-border pb-3 mb-6">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <LuUser className="size-5 text-primary" />
+                Influencer Profile Details
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Update avatar, cover banner, username, bio, category, and public storefront information
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateProfileMutation.mutate(profileForm);
+              }}
+              className="flex flex-col gap-5 max-w-3xl"
+            >
+              {/* Avatar & Cover Image Uploaders */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ImageUpload
+                  value={profileForm.avatar}
+                  onChange={(url) => setProfileForm((prev) => ({ ...prev, avatar: url }))}
+                  label="Avatar / Profile Photo"
+                  placeholder="https://example.com/avatar.jpg"
+                />
+                <ImageUpload
+                  value={profileForm.cover_image}
+                  onChange={(url) => setProfileForm((prev) => ({ ...prev, cover_image: url }))}
+                  label="Storefront Cover / Header Banner"
+                  placeholder="https://example.com/cover.jpg"
+                />
+              </div>
+
+              {/* Full Name & Username */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    value={profileForm.name}
+                    onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Username (Storefront Link) *</label>
+                  <input
+                    type="text"
+                    value={profileForm.username}
+                    onChange={(e) => setProfileForm((prev) => ({ ...prev, username: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Category & Contact Email */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Niche / Category</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Technology, Fashion, Gaming"
+                    value={profileForm.category}
+                    onChange={(e) => setProfileForm((prev) => ({ ...prev, category: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Business Contact Email</label>
+                  <input
+                    type="email"
+                    placeholder="contact@example.com"
+                    value={profileForm.contact_email}
+                    onChange={(e) => setProfileForm((prev) => ({ ...prev, contact_email: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Bio */}
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Bio (Max 500 characters)</label>
+                <textarea
+                  rows={3}
+                  maxLength={500}
+                  value={profileForm.bio}
+                  onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
+                  placeholder="Bio description visible on public storefront..."
+                />
+                <span className="text-[10px] text-muted-foreground block text-right mt-0.5">
+                  {profileForm.bio.length}/500
+                </span>
+              </div>
+
+              {/* Social Media Links Section */}
+              <div className="border-t border-border pt-4">
+                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <LuShare2 className="size-4 text-primary" />
+                  Social Media Links
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">Instagram URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://instagram.com/..."
+                      value={profileForm.social_links.instagram}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          social_links: { ...prev.social_links, instagram: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">YouTube URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://youtube.com/..."
+                      value={profileForm.social_links.youtube}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          social_links: { ...prev.social_links, youtube: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">Twitter / X URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://twitter.com/..."
+                      value={profileForm.social_links.twitter}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          social_links: { ...prev.social_links, twitter: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">TikTok URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://tiktok.com/@..."
+                      value={profileForm.social_links.tiktok}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          social_links: { ...prev.social_links, tiktok: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">Facebook URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://facebook.com/..."
+                      value={profileForm.social_links.facebook}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          social_links: { ...prev.social_links, facebook: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Save Profile Button */}
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={updateProfileMutation.isPending}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                >
+                  <LuSave className="size-4" />
+                  <span>{updateProfileMutation.isPending ? "Saving Profile..." : "Save Profile Changes"}</span>
+                </button>
+              </div>
+            </form>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              updateProfileMutation.mutate(profileForm);
-            }}
-            className="flex flex-col gap-4 max-w-2xl"
-          >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Full Name</label>
-                <input
-                  type="text"
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Username (Storefront Link)</label>
-                <input
-                  type="text"
-                  value={profileForm.username}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, username: e.target.value }))}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                  required
-                />
-              </div>
+          {/* 2. Admin Reset Password Card */}
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <div className="border-b border-border pb-3 mb-4">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <LuKey className="size-5 text-amber-500" />
+                Reset Influencer Password
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Set a new password for this user account as administrator
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Email</label>
-                <input
-                  type="email"
-                  value={profileForm.email}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                  required
-                />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!passwordForm.password) {
+                  toast.error("Please enter a new password.");
+                  return;
+                }
+                if (passwordForm.password.length < 8) {
+                  toast.error("Password must be at least 8 characters.");
+                  return;
+                }
+                if (passwordForm.password !== passwordForm.password_confirmation) {
+                  toast.error("Password confirmation does not match.");
+                  return;
+                }
+                resetPasswordMutation.mutate(passwordForm);
+              }}
+              className="flex flex-col gap-4 max-w-xl"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">New Password *</label>
+                  <input
+                    type="password"
+                    placeholder="Min 8 characters"
+                    value={passwordForm.password}
+                    onChange={(e) => setPasswordForm((p) => ({ ...p, password: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">Confirm New Password *</label>
+                  <input
+                    type="password"
+                    placeholder="Re-enter new password"
+                    value={passwordForm.password_confirmation}
+                    onChange={(e) => setPasswordForm((p) => ({ ...p, password_confirmation: e.target.value }))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Contact Email</label>
-                <input
-                  type="email"
-                  value={profileForm.contact_email}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, contact_email: e.target.value }))}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">Role Management</label>
-              <div className="flex items-center gap-3">
-                <select
-                  value={user.role}
-                  disabled={isSelf || updateRoleMutation.isPending}
-                  onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                <button
+                  type="submit"
+                  disabled={resetPasswordMutation.isPending}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
                 >
-                  <option value="influencer">Influencer</option>
-                  <option value="admin">Admin</option>
-                </select>
-                {isSelf && (
-                  <span className="text-[11px] font-medium text-amber-600">
-                    (You cannot change your own role)
+                  <LuLock className="size-4" />
+                  <span>{resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* 3. Role & Danger Zone Card */}
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <div className="border-b border-border pb-3 mb-4">
+              <h2 className="text-base font-bold text-foreground">Role & Account Security</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">Manage permissions and deletion</p>
+            </div>
+
+            <div className="flex flex-col gap-5 max-w-2xl">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Role Management</label>
+                <div className="flex items-center gap-3">
+                  <select
+                    value={user.role}
+                    disabled={isSelf || updateRoleMutation.isPending}
+                    onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                  >
+                    <option value="influencer">Influencer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  {isSelf && (
+                    <span className="text-[11px] font-medium text-amber-600">
+                      (You cannot change your own role)
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-4 flex flex-wrap items-center gap-3">
+                <button
+                  disabled={user.role === "admin" || deleteUserMutation.isPending}
+                  onClick={() => setIsDeletingUser(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title={user.role === "admin" ? "Admin accounts cannot be deleted" : undefined}
+                >
+                  <LuTrash2 className="size-3.5" />
+                  Delete Account
+                </button>
+
+                {user.role === "admin" && (
+                  <span className="text-xs font-medium text-muted-foreground italic">
+                    (Admin accounts cannot be deleted)
                   </span>
                 )}
               </div>
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">Category</label>
-              <input
-                type="text"
-                placeholder="e.g. Technology, Fashion, Gaming"
-                value={profileForm.category}
-                onChange={(e) => setProfileForm((prev) => ({ ...prev, category: e.target.value }))}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1">Bio</label>
-              <textarea
-                rows={3}
-                value={profileForm.bio}
-                onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
-                className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
-                placeholder="Bio text visible on public storefront..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={updateProfileMutation.isPending}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 w-fit cursor-pointer"
-            >
-              <LuSave className="size-4" />
-              <span>{updateProfileMutation.isPending ? "Saving..." : "Save Profile Changes"}</span>
-            </button>
-          </form>
-
-          {/* Account Actions */}
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-            <button
-              disabled={user.role === "admin" || deleteUserMutation.isPending}
-              onClick={() => setIsDeletingUser(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              title={user.role === "admin" ? "Admin accounts cannot be deleted" : undefined}
-            >
-              <LuTrash2 className="size-3.5" />
-              Delete Account
-            </button>
-
-            {user.role === "admin" && (
-              <span className="text-xs font-medium text-muted-foreground italic">
-                (Admin accounts cannot be suspended or deleted)
-              </span>
-            )}
           </div>
         </div>
       )}

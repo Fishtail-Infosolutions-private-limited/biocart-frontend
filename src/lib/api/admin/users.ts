@@ -57,7 +57,24 @@ export interface CreateInfluencerData {
   is_active?: boolean;
 }
 
-// ─── API ──────────────────────────────────────────────────────────
+export interface UpdateInfluencerProfileData {
+  name?: string;
+  username?: string;
+  avatar?: string | null;
+  bio?: string | null;
+  category?: string | null;
+  contact_email?: string | null;
+  social_links?: {
+    instagram?: string | null;
+    youtube?: string | null;
+    twitter?: string | null;
+    tiktok?: string | null;
+    facebook?: string | null;
+  } | Record<string, string | null>;
+  cover_image?: string | null;
+}
+
+// ─── API Functions ────────────────────────────────────────────────
 
 export interface GetUsersParams {
   page?: number;
@@ -105,5 +122,41 @@ export const updateUserRole = async (
   role: "admin" | "influencer"
 ): Promise<AdminUserDetailResponse> => {
   const response = await axiosInstance.put(`/admin/users/${id}/role`, { role });
+  return response.data;
+};
+
+/**
+ * 1. GET INFLUENCER PROFILE
+ * GET /api/admin/users/{user}/profile
+ */
+export const getInfluencerProfile = async (userId: number): Promise<AdminUserDetailResponse> => {
+  const response = await axiosInstance.get<AdminUserDetailResponse>(`/admin/users/${userId}/profile`);
+  return response.data;
+};
+
+/**
+ * 2. UPDATE INFLUENCER PROFILE
+ * PUT /api/admin/users/{user}/profile
+ */
+export const updateInfluencerProfile = async (
+  userId: number,
+  data: UpdateInfluencerProfileData
+): Promise<AdminUserDetailResponse> => {
+  const response = await axiosInstance.put<AdminUserDetailResponse>(`/admin/users/${userId}/profile`, data);
+  return response.data;
+};
+
+/**
+ * 3. RESET INFLUENCER PASSWORD
+ * POST /api/admin/users/{user}/reset-password
+ */
+export const resetInfluencerPassword = async (
+  userId: number,
+  data: { password: string; password_confirmation: string }
+): Promise<{ success: boolean; message: string; data?: null }> => {
+  const response = await axiosInstance.post<{ success: boolean; message: string; data?: null }>(
+    `/admin/users/${userId}/reset-password`,
+    data
+  );
   return response.data;
 };
