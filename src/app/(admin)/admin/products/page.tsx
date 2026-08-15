@@ -69,6 +69,7 @@ function AdminProductsContent() {
     coupon_code: "",
     short_description: "",
     full_description: "",
+    review: "",
     images: ["", ""],
     is_active: true,
     is_featured: false,
@@ -224,6 +225,7 @@ function AdminProductsContent() {
       coupon_code: prod.coupon_code || "",
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
+      review: prod.review || "",
       images: prod.images?.length ? [prod.images[0] || "", prod.images[1] || ""] : ["", ""],
       is_active: prod.is_active,
       is_featured: prod.is_featured,
@@ -238,13 +240,14 @@ function AdminProductsContent() {
     updateProductMutation.mutate({
       id: editingProduct.id,
       data: {
-        title: productForm.title,
+        title: productForm.title.trim(),
         category_id: productForm.category_id ? Number(productForm.category_id) : undefined,
         price: productForm.price,
         discount_price: productForm.discount_price || undefined,
         coupon_code: productForm.coupon_code || undefined,
         short_description: productForm.short_description || undefined,
         full_description: productForm.full_description || undefined,
+        review: productForm.review || undefined,
         images: productForm.images.filter((img) => Boolean(img.trim())),
         is_active: productForm.is_active,
         is_featured: productForm.is_featured,
@@ -674,9 +677,32 @@ function AdminProductsContent() {
                 <label className="block text-xs font-bold text-foreground mb-1">Short Description</label>
                 <input
                   type="text"
+                  placeholder="e.g. Premium sound with 30-hour battery"
                   value={productForm.short_description}
                   onChange={(e) => setProductForm((p) => ({ ...p, short_description: e.target.value }))}
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Influencer's Honest Review</label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. These are my top pick!"
+                  value={productForm.review}
+                  onChange={(e) => setProductForm((p) => ({ ...p, review: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Full Product Description</label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Noise cancelling, comfortable fit, long battery life."
+                  value={productForm.full_description}
+                  onChange={(e) => setProductForm((p) => ({ ...p, full_description: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 

@@ -22,19 +22,17 @@ import {
   LuLoader,
   LuPencil,
   LuTrash2,
-  LuCircleCheck,
-  LuCircleX,
   LuX,
   LuCheck,
   LuFolderKanban,
 } from "react-icons/lu";
 
-// Helper function to extract exact validation error message from Laravel response
+// Helper function to extract exact error message from Laravel response
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function extractErrorMessage(err: any, fallback: string): string {
   if (err?.response?.data?.errors) {
     const firstKey = Object.keys(err.response.data.errors)[0];
-    if (firstKey && err.response.data.errors[firstKey]?.[0]) {
+    if (firstKey && Array.isArray(err.response.data.errors[firstKey]) && err.response.data.errors[firstKey][0]) {
       return err.response.data.errors[firstKey][0];
     }
   }
@@ -57,7 +55,7 @@ export default function AdminCategoriesPage() {
   const [icon, setIcon] = useState("");
   const [isActive, setIsActive] = useState(true);
 
-  // Fetch Categories Query
+  // Fetch Categories Query (Admin gets all categories including inactive)
   const { data, isLoading } = useQuery({
     queryKey: ["admin-categories"],
     queryFn: getCategories,
@@ -69,7 +67,8 @@ export default function AdminCategoriesPage() {
   const filteredCategories = categories.filter(
     (cat) =>
       cat.name.toLowerCase().includes(search.toLowerCase()) ||
-      cat.slug.toLowerCase().includes(search.toLowerCase())
+      cat.slug.toLowerCase().includes(search.toLowerCase()) ||
+      (cat.description && cat.description.toLowerCase().includes(search.toLowerCase()))
   );
 
   // Create Mutation
@@ -83,7 +82,7 @@ export default function AdminCategoriesPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       const msg = extractErrorMessage(err, "Failed to create category.");
-      toast.error("Category Error", { description: msg });
+      toast.error(msg);
     },
   });
 
@@ -99,7 +98,25 @@ export default function AdminCategoriesPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       const msg = extractErrorMessage(err, "Failed to update category.");
-      toast.error("Category Error", { description: msg });
+      toast.error(msg);
+    },
+  });
+
+  // Quick Toggle Active/Inactive Mutation
+  const toggleActiveMutation = useMutation({
+    mutationFn: (cat: Category) =>
+      updateCategory(cat.id, {
+        name: cat.name,
+        is_active: !cat.is_active,
+      }),
+    onSuccess: (res) => {
+      toast.success(res.message || "Category status updated.");
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      const msg = extractErrorMessage(err, "Failed to update category status.");
+      toast.error(msg);
     },
   });
 
@@ -117,7 +134,7 @@ export default function AdminCategoriesPage() {
         err,
         "Cannot delete category because it has associated products."
       );
-      toast.error("Cannot Delete Category", { description: msg });
+      toast.error(msg);
       setDeletingCategory(null);
     },
   });
@@ -150,7 +167,7 @@ export default function AdminCategoriesPage() {
         setIsActive(res.data.is_active ?? true);
       }
     } catch {
-      // Fallback to cat initial values if request fails
+      // Fallback to initial values if request fails
     } finally {
       setIsLoadingDetails(false);
     }
@@ -171,13 +188,6 @@ export default function AdminCategoriesPage() {
 
     const trimmedIcon = icon.trim();
     const finalIcon = trimmedIcon ? trimmedIcon : null;
-
-    if (finalIcon && !finalIcon.startsWith("http://") && !finalIcon.startsWith("https://")) {
-      toast.error("Invalid Icon URL", {
-        description: "Category icon must be a valid URL starting with http:// or https://",
-      });
-      return;
-    }
 
     const payload = {
       name: name.trim(),
@@ -204,13 +214,13 @@ export default function AdminCategoriesPage() {
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">
             Category Management
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Create, update, and manage product categories across the platform
+          <p className="text-xs text-muted-foreground mt-1">
+            Create, update, and manage global product categories across the BioCart platform
           </p>
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
         >
           <LuPlus className="size-4" />
           <span>Add New Category</span>
@@ -222,7 +232,7 @@ export default function AdminCategoriesPage() {
         <LuSearch className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground z-10" />
         <Input
           type="text"
-          placeholder="Search categories..."
+          placeholder="Search categories by name, slug, or description..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -231,18 +241,18 @@ export default function AdminCategoriesPage() {
 
       {/* Categories Table / List */}
       {isLoading ? (
-        <TableSkeleton rows={6} cols={4} />
+        <TableSkeleton rows={6} cols={5} />
       ) : filteredCategories.length === 0 ? (
-        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-8">
           <LuLayers className="size-10 text-muted-foreground/50" />
           <p className="text-sm font-semibold text-muted-foreground">
-            No categories found
+            {search ? "No categories matching your search query." : "No categories found."}
           </p>
           <button
             onClick={openCreateModal}
-            className="text-xs font-semibold text-primary hover:underline"
+            className="text-xs font-bold text-primary hover:underline cursor-pointer"
           >
-            + Create a category
+            + Create First Category
           </button>
         </div>
       ) : (
@@ -262,7 +272,7 @@ export default function AdminCategoriesPage() {
                     Description
                   </th>
                   <th className="px-4 py-3 text-left font-bold text-muted-foreground">
-                    Status
+                    Status (Click to Toggle)
                   </th>
                   <th className="px-4 py-3 text-right font-bold text-muted-foreground">
                     Actions
@@ -307,25 +317,22 @@ export default function AdminCategoriesPage() {
                       {cat.description || "—"}
                     </td>
 
-                    {/* Status */}
+                    {/* Active / Inactive Toggle Button */}
                     <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      <button
+                        type="button"
+                        onClick={() => toggleActiveMutation.mutate(cat)}
+                        disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables?.id === cat.id}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold transition-all cursor-pointer active:scale-95 border ${
                           cat.is_active !== false
-                            ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                            : "bg-red-500/10 text-red-600 dark:text-red-400"
+                            ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/25"
+                            : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25"
                         }`}
+                        title={cat.is_active !== false ? "Click to set Inactive" : "Click to set Active"}
                       >
-                        {cat.is_active !== false ? (
-                          <>
-                            <LuCircleCheck className="size-3" /> Active
-                          </>
-                        ) : (
-                          <>
-                            <LuCircleX className="size-3" /> Inactive
-                          </>
-                        )}
-                      </span>
+                        <span className={`size-1.5 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`} />
+                        <span>{cat.is_active !== false ? "Active" : "Inactive"}</span>
+                      </button>
                     </td>
 
                     {/* Actions */}
@@ -333,14 +340,14 @@ export default function AdminCategoriesPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => openEditModal(cat)}
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
                           title="Edit Category"
                         >
                           <LuPencil className="size-3.5" />
                         </button>
                         <button
                           onClick={() => setDeletingCategory(cat)}
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
                           title="Delete Category"
                         >
                           <LuTrash2 className="size-3.5" />
@@ -376,22 +383,39 @@ export default function AdminCategoriesPage() {
                     <span className="truncate text-xs font-bold text-foreground">
                       {cat.name}
                     </span>
-                    <span className="truncate text-[10px] text-muted-foreground">
+                    <span className="truncate text-[10px] text-muted-foreground font-mono">
                       slug: {cat.slug}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
+                  {/* Toggle Active Button */}
+                  <button
+                    type="button"
+                    onClick={() => toggleActiveMutation.mutate(cat)}
+                    disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables?.id === cat.id}
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold transition-all cursor-pointer active:scale-95 border ${
+                      cat.is_active !== false
+                        ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30"
+                        : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30"
+                    }`}
+                  >
+                    <span className={`size-1 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`} />
+                    <span>{cat.is_active !== false ? "Active" : "Inactive"}</span>
+                  </button>
+
                   <button
                     onClick={() => openEditModal(cat)}
-                    className="flex size-8 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:text-foreground"
+                    className="flex size-8 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Edit"
                   >
                     <LuPencil className="size-4" />
                   </button>
                   <button
                     onClick={() => setDeletingCategory(cat)}
-                    className="flex size-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20"
+                    className="flex size-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 cursor-pointer"
+                    title="Delete"
                   >
                     <LuTrash2 className="size-4" />
                   </button>
@@ -404,13 +428,13 @@ export default function AdminCategoriesPage() {
 
       {/* CREATE / EDIT CATEGORY MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-foreground">
-                  {editingCategory ? "Edit Category" : "Create New Category"}
+                  {editingCategory ? `Edit Category: ${editingCategory.name}` : "Create New Category"}
                 </h2>
                 {isLoadingDetails && (
                   <LuLoader className="size-4 animate-spin text-primary" />
@@ -418,7 +442,7 @@ export default function AdminCategoriesPage() {
               </div>
               <button
                 onClick={closeModal}
-                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+                className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
               >
                 <LuX className="size-4" />
               </button>
@@ -458,10 +482,10 @@ export default function AdminCategoriesPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Gaming Gear"
+                    placeholder="e.g. Electronics & Gadgets"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -472,10 +496,10 @@ export default function AdminCategoriesPage() {
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Best gaming accessories and controllers..."
+                    placeholder="Gadgets, devices, and tech accessories..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -484,7 +508,7 @@ export default function AdminCategoriesPage() {
                   value={icon}
                   onChange={(url) => setIcon(url)}
                   label="Category Icon / Cover Image"
-                  placeholder="https://example.com/icon.png"
+                  placeholder="https://cdn.example.com/icon.png"
                 />
 
                 {/* Is Active Toggle */}
@@ -509,14 +533,14 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={createMutation.isPending || updateMutation.isPending}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                   >
                     {createMutation.isPending || updateMutation.isPending ? (
                       <>
@@ -540,17 +564,20 @@ export default function AdminCategoriesPage() {
       )}
 
       {/* Delete Category Modal */}
-      <ConfirmModal
-        isOpen={Boolean(deletingCategory)}
-        onClose={() => setDeletingCategory(null)}
-        onConfirm={() => {
-          if (deletingCategory) deleteMutation.mutate(deletingCategory.id);
-        }}
-        title={`Delete Category "${deletingCategory?.name}"?`}
-        description="Are you sure you want to delete this category? Note: Categories with associated products cannot be deleted."
-        confirmText="Delete Category"
-        isLoading={deleteMutation.isPending}
-      />
+      {deletingCategory && (
+        <ConfirmModal
+          isOpen={Boolean(deletingCategory)}
+          onClose={() => setDeletingCategory(null)}
+          onConfirm={() => {
+            if (deletingCategory) deleteMutation.mutate(deletingCategory.id);
+          }}
+          title={`Delete Category "${deletingCategory.name}"?`}
+          description="Are you sure you want to delete this category? Note: Categories with associated products cannot be deleted."
+          confirmText="Delete Category"
+          variant="destructive"
+          isLoading={deleteMutation.isPending}
+        />
+      )}
     </div>
   );
 }

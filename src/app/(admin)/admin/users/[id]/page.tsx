@@ -26,6 +26,7 @@ import {
   removeProductFromCollection,
   reorderCollectionProducts,
   getAdminCollectionDetail,
+  reorderAdminUserProducts,
   AdminProduct,
   AdminAffiliateLink,
   AdminCollection,
@@ -127,6 +128,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     coupon_code: "",
     short_description: "",
     full_description: "",
+    review: "",
     images: ["", ""],
     is_active: true,
     is_featured: false,
@@ -177,7 +179,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   const categoriesList: Category[] = categoriesData?.data || [];
 
   // 3. User Products Query
-  const { data: productsData, isLoading: isProductsLoading } = useQuery({
+  const { data: productsData, isLoading: isProductsLoading, refetch: refetchProducts } = useQuery({
     queryKey: [
       "admin-user-products",
       userId,
@@ -470,6 +472,23 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
   });
 
+  const toggleAdminCollectionActiveMutation = useMutation({
+    mutationFn: (col: AdminCollection) =>
+      updateAdminCollection(col.id, {
+        name: col.name,
+        description: col.description || "",
+        is_active: !col.is_active,
+      }),
+    onSuccess: (res) => {
+      toast.success(res.message || "Collection status updated.");
+      refetchCollections();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update collection status.");
+    },
+  });
+
   const addProductsToCollectionMutation = useMutation({
     mutationFn: ({ collectionId, productIds }: { collectionId: number; productIds: number[] }) =>
       addProductsToCollection(collectionId, productIds),
@@ -543,6 +562,45 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     });
   };
 
+  const reorderGlobalProductsMutation = useMutation({
+    mutationFn: ({
+      userId,
+      orders,
+    }: {
+      userId: number;
+      orders: { id: number; display_order: number }[];
+    }) => reorderAdminUserProducts(userId, orders),
+    onSuccess: (res) => {
+      toast.success(res.message || "Influencer products reordered successfully.");
+      refetchProducts();
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to reorder products.");
+    },
+  });
+
+  const handleMoveGlobalProduct = (index: number, direction: "up" | "down") => {
+    if (!userProducts || userProducts.length === 0) return;
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= userProducts.length) return;
+
+    const updated = [...userProducts];
+    const temp = updated[index];
+    updated[index] = updated[targetIndex];
+    updated[targetIndex] = temp;
+
+    const ordersPayload = updated.map((prod, idx) => ({
+      id: prod.id,
+      display_order: idx,
+    }));
+
+    reorderGlobalProductsMutation.mutate({
+      userId,
+      orders: ordersPayload,
+    });
+  };
+
   // ─── HELPERS ─────────────────────────────────────────────────────
 
   const resetProductForm = () => {
@@ -554,6 +612,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       coupon_code: "",
       short_description: "",
       full_description: "",
+      review: "",
       images: ["", ""],
       is_active: true,
       is_featured: false,
@@ -571,6 +630,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       coupon_code: prod.coupon_code || "",
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
+      review: prod.review || "",
       images: prod.images?.length ? [prod.images[0] || "", prod.images[1] || ""] : ["", ""],
       is_active: prod.is_active,
       is_featured: prod.is_featured,
@@ -586,13 +646,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     }
 
     const payload = {
-      title: productForm.title,
+      title: productForm.title.trim(),
       category_id: productForm.category_id ? Number(productForm.category_id) : undefined,
       price: productForm.price,
       discount_price: productForm.discount_price || undefined,
       coupon_code: productForm.coupon_code || undefined,
       short_description: productForm.short_description || undefined,
       full_description: productForm.full_description || undefined,
+      review: productForm.review || undefined,
       images: productForm.images.filter((img) => Boolean(img.trim())),
       is_active: productForm.is_active,
       is_featured: productForm.is_featured,
@@ -932,7 +993,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {userProducts.map((prod) => (
+                  {userProducts.map((prod, idx) => (
                     <tr
                       key={prod.id}
                       className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
@@ -940,6 +1001,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       {/* Product Thumbnail & Title */}
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                            {idx + 1}
+                          </span>
                           <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
                             {prod.images?.[0] ? (
                               <img src={prod.images[0]} alt={prod.title} className="h-full w-full object-cover" />
@@ -1010,6 +1074,22 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       {/* Actions */}
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => handleMoveGlobalProduct(idx, "up")}
+                            disabled={idx === 0 || reorderGlobalProductsMutation.isPending}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                            title="Move Up"
+                          >
+                            <LuArrowUp className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleMoveGlobalProduct(idx, "down")}
+                            disabled={idx === userProducts.length - 1 || reorderGlobalProductsMutation.isPending}
+                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                            title="Move Down"
+                          >
+                            <LuArrowDown className="size-3.5" />
+                          </button>
                           <a
                             href={`/products/${prod.id}`}
                             target="_blank"
@@ -1249,9 +1329,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-bold text-xs text-foreground truncate">{col.name}</h3>
-                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${col.is_active ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                        {col.is_active ? "Active" : "Hidden"}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleAdminCollectionActiveMutation.mutate(col)}
+                        disabled={toggleAdminCollectionActiveMutation.isPending}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold transition-all cursor-pointer active:scale-95 border ${
+                          col.is_active
+                            ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/25"
+                            : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25"
+                        }`}
+                        title={col.is_active ? "Click to set Inactive" : "Click to set Active"}
+                      >
+                        <span className={`size-1.5 rounded-full ${col.is_active ? "bg-green-600" : "bg-red-600"}`} />
+                        <span>{col.is_active ? "Active" : "Inactive"}</span>
+                      </button>
                     </div>
                     <p className="text-[10px] text-muted-foreground font-mono mt-0.5">slug: {col.slug}</p>
                     {col.description && (
@@ -1424,10 +1515,32 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <label className="block text-xs font-bold text-foreground mb-1">Short Description</label>
                 <input
                   type="text"
-                  placeholder="Brief summary..."
+                  placeholder="e.g. Premium sound with 30-hour battery"
                   value={productForm.short_description}
                   onChange={(e) => setProductForm((p) => ({ ...p, short_description: e.target.value }))}
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Influencer's Honest Review</label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. These are my top pick!"
+                  value={productForm.review}
+                  onChange={(e) => setProductForm((p) => ({ ...p, review: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">Full Product Description</label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Noise cancelling, comfortable fit, long battery life."
+                  value={productForm.full_description}
+                  onChange={(e) => setProductForm((p) => ({ ...p, full_description: e.target.value }))}
+                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 

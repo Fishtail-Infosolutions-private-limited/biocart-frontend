@@ -241,3 +241,13 @@ export const getAdminCollectionDetail = async (
   const response = await axiosInstance.get(`/collections/${collectionId}`);
   return response.data;
 };
+
+export const reorderAdminUserProducts = async (
+  userId: number,
+  orders: { id: number; display_order: number }[]
+): Promise<{ success: boolean; message: string }> => {
+  const response = await axiosInstance.post(`/admin/users/${userId}/products/reorder`, {
+    orders,
+  });
+  return response.data;
+};

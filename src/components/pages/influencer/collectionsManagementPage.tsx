@@ -120,6 +120,23 @@ function CollectionsManagementPage() {
     },
   });
 
+  const toggleCollectionActiveMutation = useMutation({
+    mutationFn: (col: Collection) =>
+      updateCollection(col.id, {
+        name: col.name,
+        description: col.description || "",
+        is_active: !col.is_active,
+      }),
+    onSuccess: (res) => {
+      toast.success(res.message || "Collection status updated.");
+      queryClient.invalidateQueries({ queryKey: ["my-collections"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update collection status.");
+    },
+  });
+
   // Collection Products Mutations
   const addProductsMutation = useMutation({
     mutationFn: ({ collectionId, productIds }: { collectionId: number; productIds: number[] }) =>
@@ -284,15 +301,20 @@ function CollectionsManagementPage() {
                   <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <LuFolderKanban className="size-5" />
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  <button
+                    type="button"
+                    onClick={() => toggleCollectionActiveMutation.mutate(col)}
+                    disabled={toggleCollectionActiveMutation.isPending}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold transition-all cursor-pointer active:scale-95 border ${
                       col.is_active
-                        ? "bg-green-500/10 text-green-600"
-                        : "bg-muted text-muted-foreground"
+                        ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/25"
+                        : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25"
                     }`}
+                    title={col.is_active ? "Click to set Inactive" : "Click to set Active"}
                   >
-                    {col.is_active ? "Active" : "Inactive"}
-                  </span>
+                    <span className={`size-1.5 rounded-full ${col.is_active ? "bg-green-600" : "bg-red-600"}`} />
+                    <span>{col.is_active ? "Active" : "Inactive"}</span>
+                  </button>
                 </div>
 
                 <h3 className="text-base font-bold text-foreground">{col.name}</h3>

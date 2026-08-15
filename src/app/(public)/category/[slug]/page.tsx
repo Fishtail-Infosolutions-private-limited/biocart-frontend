@@ -24,14 +24,6 @@ interface CategoryPageProps {
 export default function CategoryPage({ params }: CategoryPageProps) {
   const resolvedParams = use(params);
   const slug = resolvedParams.slug;
-  const router = useRouter();
-
-  // Redirect directly to the search page filtered by category
-  useEffect(() => {
-    if (slug) {
-      router.replace(`/search?category_id=${slug}&type=product`);
-    }
-  }, [slug, router]);
 
   // Category Details Query
   const { data: categoryData, isLoading: isCategoryLoading } = useQuery({

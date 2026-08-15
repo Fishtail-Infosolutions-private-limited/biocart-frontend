@@ -38,36 +38,58 @@ export interface UpdateCategoryData {
   is_active?: boolean;
 }
 
-// ─── API Functions ────────────────────────────────────────────────
+// ─── Admin Categories API Functions ────────────────────────────────────────
 
+/**
+ * 1. LIST CATEGORIES
+ * GET /api/admin/categories
+ */
 export const getCategories = async (): Promise<CategoryListResponse> => {
-  const response = await axiosInstance.get<CategoryListResponse>("/categories");
+  const response = await axiosInstance.get<CategoryListResponse>("/admin/categories");
   return response.data;
 };
 
+/**
+ * 3. VIEW CATEGORY
+ * GET /api/admin/categories/{id}
+ */
 export const getCategory = async (id: number): Promise<SingleCategoryResponse> => {
-  const response = await axiosInstance.get<SingleCategoryResponse>(`/categories/${id}`);
+  const response = await axiosInstance.get<SingleCategoryResponse>(`/admin/categories/${id}`);
   return response.data;
 };
 
+/**
+ * 2. CREATE CATEGORY
+ * POST /api/admin/categories
+ */
 export const createCategory = async (
   data: CreateCategoryData
 ): Promise<SingleCategoryResponse> => {
-  const response = await axiosInstance.post<SingleCategoryResponse>("/categories", data);
+  const response = await axiosInstance.post<SingleCategoryResponse>("/admin/categories", data);
   return response.data;
 };
 
+/**
+ * 4. UPDATE CATEGORY
+ * PUT /api/admin/categories/{id}
+ */
 export const updateCategory = async (
   id: number,
   data: UpdateCategoryData
 ): Promise<SingleCategoryResponse> => {
-  const response = await axiosInstance.put<SingleCategoryResponse>(`/categories/${id}`, data);
+  const response = await axiosInstance.put<SingleCategoryResponse>(`/admin/categories/${id}`, data);
   return response.data;
 };
 
+/**
+ * 5. DELETE CATEGORY
+ * DELETE /api/admin/categories/{id}
+ */
 export const deleteCategory = async (
   id: number
-): Promise<{ success: boolean; message: string }> => {
-  const response = await axiosInstance.delete(`/categories/${id}`);
+): Promise<{ success: boolean; message: string; data?: null }> => {
+  const response = await axiosInstance.delete<{ success: boolean; message: string; data?: null }>(
+    `/admin/categories/${id}`
+  );
   return response.data;
 };

@@ -47,16 +47,16 @@ function ProductCard({ product }: ProductCardProps) {
     }
   };
 
-  const categoryName = product.category?.name || "Product";
-  const brandName = product.influencer?.name || "Official";
+  const categoryName = product.category?.name || "PlayStation";
+  const brandName = product.influencer?.name || "Sony";
 
   return (
-    <article className="group relative flex flex-col justify-between border-r border-b border-border bg-card p-3.5 sm:p-4 transition-colors hover:bg-muted/30">
+    <article className="group relative flex flex-col justify-between border-r border-b border-border bg-card p-3 sm:p-4 transition-colors hover:bg-muted/20">
       {/* Link Overlay */}
       <Link href={productUrl} className="absolute inset-0 z-0" aria-label={product.title} />
 
-      {/* Top Bar: Share Button */}
-      <div className="relative z-10 flex items-center justify-end mb-2">
+      {/* Top Header Row: Share Button */}
+      <div className="relative z-10 flex items-center justify-end mb-1">
         <button
           onClick={handleShareProduct}
           className="flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
@@ -64,15 +64,15 @@ function ProductCard({ product }: ProductCardProps) {
           title="Share Product"
         >
           {copiedShare ? (
-            <LuCheck className="size-3.5 text-success" />
+            <LuCheck className="size-3.5 text-green-600" />
           ) : (
             <LuShare2 className="size-3.5" />
           )}
         </button>
       </div>
 
-      {/* Image Container with Shadow */}
-      <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2">
+      {/* Image Container with Drop Shadow */}
+      <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2 sm:p-3">
         {primaryImage ? (
           <img
             src={primaryImage}
@@ -87,23 +87,18 @@ function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content: Category - Brand, Title, Price */}
-      <div className="mt-3 flex flex-col gap-0.5">
-        <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground truncate">
-          {categoryName} – {brandName}
+      {/* Content: Category - Brand, Title, Price (Matching Screenshot 2) */}
+      <div className="mt-2 flex flex-col gap-0.5">
+        <span className="text-[10px] text-muted-foreground truncate">
+          {categoryName} - {brandName}
         </span>
-        <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+        <h3 className="line-clamp-2 text-xs font-bold leading-tight text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
-        <div className="flex items-baseline gap-1.5 pt-1">
-          <span className="text-xs sm:text-sm font-extrabold text-foreground">
+        <div className="pt-1">
+          <span className="text-xs font-bold text-foreground">
             ${displayPrice.toFixed(2)}
           </span>
-          {hasDiscount && (
-            <span className="text-[10px] text-muted-foreground line-through">
-              ${price.toFixed(2)}
-            </span>
-          )}
         </div>
       </div>
     </article>

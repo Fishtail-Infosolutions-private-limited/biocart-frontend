@@ -3,9 +3,11 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getHomepageData } from "@/lib/api/public/home";
+import { getPublicCategories } from "@/lib/api/public";
 import {
   HeroSection,
   BannerCarousel,
+  CategoriesSection,
   TopInfluencers,
   TrendingProductsSection,
   HomeFeaturedProducts,
@@ -21,7 +23,15 @@ export default function HomePage() {
     staleTime: 60 * 1000,
   });
 
+  // Query Public Categories for Explore Categories Section
+  const { data: categoriesData } = useQuery({
+    queryKey: ["public-categories"],
+    queryFn: getPublicCategories,
+    staleTime: 60 * 1000,
+  });
+
   const homeData = data?.data;
+  const categories = categoriesData?.data || homeData?.categories || [];
 
   // Banners sorted by display_order (ascending)
   const sortedBanners = useMemo(() => {
@@ -75,27 +85,32 @@ export default function HomePage() {
             <BannerCarousel banners={sortedBanners} />
           )}
 
-          {/* 3. Top Influencers */}
+          {/* 3. Explore Categories Section */}
+          {categories.length > 0 && (
+            <CategoriesSection categories={categories} />
+          )}
+
+          {/* 4. Top Influencers */}
           {homeData.top_influencers && homeData.top_influencers.length > 0 && (
             <TopInfluencers influencers={homeData.top_influencers} />
           )}
 
-          {/* 4. Trending Products */}
+          {/* 5. Trending Products */}
           {homeData.trending_products && homeData.trending_products.length > 0 && (
             <TrendingProductsSection products={homeData.trending_products} />
           )}
 
-          {/* 5. Featured Products */}
+          {/* 6. Featured Products */}
           {homeData.featured_products && homeData.featured_products.length > 0 && (
             <HomeFeaturedProducts products={homeData.featured_products} />
           )}
 
-          {/* 6. Stats */}
+          {/* 7. Stats */}
           {homeData.stats && <StatsSection stats={homeData.stats} />}
         </>
       )}
 
-      {/* 7. CTA Section */}
+      {/* 8. CTA Section */}
       <CTASection />
     </div>
   );
