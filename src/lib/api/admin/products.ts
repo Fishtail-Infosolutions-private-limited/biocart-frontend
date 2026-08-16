@@ -238,7 +238,7 @@ export const reorderCollectionProducts = async (
 export const getAdminCollectionDetail = async (
   collectionId: number
 ): Promise<{ success: boolean; message: string; data: AdminCollection }> => {
-  const response = await axiosInstance.get(`/collections/${collectionId}`);
+  const response = await axiosInstance.get(`/public/collections/${collectionId}`);
   return response.data;
 };
 

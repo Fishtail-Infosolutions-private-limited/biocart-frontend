@@ -46,26 +46,29 @@ export const influencerHome = async (data: {
 
 /**
  * Public: Get collections for an influencer
- * GET /api/collections?username={username}
+ * GET /api/public/collections?username={username}
  */
 export const getPublicCollections = async (
   username: string
 ): Promise<PublicCollectionsResponse> => {
-  const response = await axiosInstance.get<PublicCollectionsResponse>("/collections", {
-    params: { username },
-  });
+  const response = await axiosInstance.get<PublicCollectionsResponse>(
+    "/public/collections",
+    {
+      params: { username },
+    }
+  );
   return response.data;
 };
 
 /**
  * Public: Get single collection with its products
- * GET /api/collections/{id}
+ * GET /api/public/collections/{id}
  */
 export const getPublicCollection = async (
   id: number | string
 ): Promise<SinglePublicCollectionResponse> => {
   const response = await axiosInstance.get<SinglePublicCollectionResponse>(
-    `/collections/${id}`
+    `/public/collections/${id}`
   );
   return response.data;
 };
