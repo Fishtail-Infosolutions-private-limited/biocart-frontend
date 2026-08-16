@@ -15,7 +15,7 @@ export function HeroSection() {
           {/* Main Headline */}
           <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl leading-[1.1]">
             Curate, Share & Monetize Your{" "}
-            <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
+            <span className="text-primary">
               Favorite Products
             </span>
           </h1>

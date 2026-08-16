@@ -32,8 +32,8 @@ export function CTASection() {
                 href="/register"
                 className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-xs font-bold text-foreground shadow-md transition-all hover:bg-white/90 active:scale-[0.98] cursor-pointer"
               >
-                <span>Create Your Storefront</span>
-                <LuArrowRight className="size-4" />
+                <span className="text-primary">Create Your Storefront</span>
+                <LuArrowRight className="size-4 text-primary" />
               </Link>
               <Link
                 href="/login"
