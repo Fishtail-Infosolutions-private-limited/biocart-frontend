@@ -27,7 +27,7 @@ function LoginPage() {
       <LoginForm />
 
       {/* Google OAuth */}
-      <GoogleAuthButton label="Sign in with Google" />
+      {/* <GoogleAuthButton label="Sign in with Google" /> */}
 
       {/* Register Link */}
       <div className="mt-6 border-t border-border pt-4 text-center">
