@@ -16,6 +16,9 @@ import {
   LuArrowLeft,
   LuTriangleAlert,
   LuTag,
+  LuQuote,
+  LuInfo,
+  LuUser,
 } from "react-icons/lu";
 
 interface SingleProductPageProps {
@@ -42,14 +45,14 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
         <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10 mb-4">
           <LuTriangleAlert className="size-8 text-destructive" />
         </div>
-        <h2 className="text-xl font-bold text-foreground">Product Not Found</h2>
+        <h2 className="text-xl font-semibold text-foreground">Product Not Found</h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
           {error?.message ||
             "The product you are looking for does not exist or has been removed."}
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
         >
           <LuArrowLeft className="size-4" />
           <span>Back to Storefront</span>
@@ -171,7 +174,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
           {/* ─── LEFT COLUMN: IMAGE GALLERY (Left Aligned Main Image + Horizontal Thumbnails) ─── */}
           <div className="lg:col-span-6 flex flex-col items-start gap-3.5">
             {/* Main Product Image Container */}
-            <div className="relative aspect-square w-full max-w-[360px] sm:max-w-[420px] overflow-hidden rounded-2xl bg-card flex items-center justify-center p-4 sm:p-6 shadow-xs border border-border/40">
+            <div className="relative aspect-square w-full max-w-[360px] sm:max-w-[420px] overflow-hidden rounded-2xl bg-card flex items-center justify-center p-4 sm:p-6 shadow-xs">
               {currentImage ? (
                 <img
                   src={currentImage}
@@ -193,10 +196,10 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl border p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
+                    className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
                       selectedImageIndex === idx
-                        ? "border-primary shadow-xs ring-2 ring-primary/40"
-                        : "border-border/60 opacity-70 hover:opacity-100 hover:border-border"
+                        ? "ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xs"
+                        : "opacity-70 hover:opacity-100"
                     }`}
                   >
                     <img
@@ -232,7 +235,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
               {hasDiscount && (
                 <>
-                  <span className="text-base sm:text-lg font-bold text-red-500 line-through">
+                  <span className="text-base sm:text-lg font-semibold text-red-500 line-through">
                     ${price.toFixed(2)}
                   </span>
                   <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold text-white uppercase tracking-wider">
@@ -265,7 +268,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
             {/* ─── SECONDARY BUY LINKS (Smaller pills on next line if multiple) ─── */}
             {secondaryAffiliates.length > 0 && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Also available on:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -275,7 +278,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                       href={getClickTrackingUrl(link.id)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-2xs hover:border-blue-600 hover:text-blue-600 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs hover:border-blue-600 hover:text-blue-600 transition-colors"
                     >
                       {link.store_logo && (
                         <img
@@ -292,36 +295,34 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               </div>
             )}
 
-            {/* ─── CLEAN DETAILS & REVIEW SECTION (No harsh unnecessary borders) ─── */}
+            {/* ─── DISTINCT SECTIONS: PROMO CODE, CREATOR REVIEW, AND SPECIFICATIONS ─── */}
             <div className="flex flex-col gap-4 pt-2">
-              {/* Exclusive Promo Code Box */}
+              {/* 1. Promo Code */}
               {product.coupon_code && (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-primary/5 px-4 py-3 border border-primary/15">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                      <LuTag className="size-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                        Promo Code
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-primary/5 px-4 py-2.5 border border-primary/10">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <LuTag className="size-3.5 text-primary shrink-0" />
+                    <div className="min-w-0 flex items-center gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Promo Code:
                       </span>
-                      <p className="font-mono text-sm font-bold tracking-wider text-primary truncate">
+                      <span className="font-mono text-xs font-semibold text-primary truncate">
                         {product.coupon_code}
-                      </p>
+                      </span>
                     </div>
                   </div>
                   <button
                     onClick={handleCopyCoupon}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 active:scale-95 transition-all cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground active:scale-95 transition-all cursor-pointer shrink-0"
                   >
                     {copiedCoupon ? (
                       <>
-                        <LuCheck className="size-3.5" />
+                        <LuCheck className="size-3" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <LuCopy className="size-3.5" />
+                        <LuCopy className="size-3" />
                         <span>Copy</span>
                       </>
                     )}
@@ -329,24 +330,34 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                 </div>
               )}
 
-              {/* Creator Review */}
+              {/* 2. Distinct Creator Review Testimonial Card */}
               {product.review && (
-                <div className="rounded-xl bg-muted/40 p-4 sm:p-5 flex flex-col gap-1.5 border-l-2 border-primary">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Creator Review
-                  </span>
-                  <p className="text-xs sm:text-sm italic text-foreground leading-relaxed">
+                <div className="relative rounded-2xl bg-muted/40 p-4 sm:p-5">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                      Creator Review
+                    </span>
+                    {product.influencer?.name && (
+                      <span className="text-[11px] text-muted-foreground">
+                        • {product.influencer.name}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm italic text-foreground/90 leading-relaxed pl-1 font-serif sm:font-sans">
                     "{product.review}"
                   </p>
                 </div>
               )}
 
-              {/* Full Details & Long Description */}
+              {/* 3. Distinct Full Details & Specifications Section */}
               {product.full_description && (
-                <div className="flex flex-col gap-1.5 pt-1">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Full Details & Specifications
-                  </h3>
+                <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <LuInfo className="size-3.5" />
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                      About This Product
+                    </h3>
+                  </div>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                     {product.full_description}
                   </p>
@@ -379,14 +390,14 @@ function ProductDetailSkeleton() {
           {/* Left Column: Image Gallery Skeleton */}
           <div className="lg:col-span-6 flex flex-col items-start gap-3.5">
             {/* Main Image Box */}
-            <div className="aspect-square w-full max-w-[360px] sm:max-w-[420px] rounded-2xl bg-muted/70 border border-border/40" />
+            <div className="aspect-square w-full max-w-[360px] sm:max-w-[420px] rounded-2xl bg-muted/70" />
 
             {/* Horizontal Thumbnails Row Below */}
             <div className="flex items-center justify-start gap-2.5 overflow-x-auto pb-1 max-w-[360px] sm:max-w-[420px]">
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="size-14 sm:size-16 shrink-0 rounded-xl bg-muted/60 border border-border/40"
+                  className="size-14 sm:size-16 shrink-0 rounded-xl bg-muted/60"
                 />
               ))}
             </div>
@@ -426,10 +437,16 @@ function ProductDetailSkeleton() {
             </div>
 
             {/* Details Box Skeleton */}
-            <div className="rounded-xl bg-muted/30 p-4 space-y-2 mt-2">
-              <div className="h-4 w-32 rounded bg-muted/80" />
-              <div className="h-3.5 w-full rounded bg-muted/60" />
-              <div className="h-3.5 w-4/5 rounded bg-muted/60" />
+            <div className="space-y-3 pt-2">
+              <div className="rounded-2xl bg-muted/30 p-4 space-y-2">
+                <div className="h-4 w-28 rounded bg-muted/80" />
+                <div className="h-3.5 w-full rounded bg-muted/60" />
+              </div>
+              <div className="space-y-2 pt-2">
+                <div className="h-4 w-36 rounded bg-muted/80" />
+                <div className="h-3.5 w-full rounded bg-muted/60" />
+                <div className="h-3.5 w-4/5 rounded bg-muted/60" />
+              </div>
             </div>
           </div>
         </div>
