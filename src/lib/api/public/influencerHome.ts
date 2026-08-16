@@ -1,5 +1,35 @@
-import { StorefrontResponse } from "@/lib/types";
+import { StorefrontResponse, Product } from "@/lib/types";
 import { axiosInstance } from "../config";
+
+export interface PublicCollectionItem {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  display_order?: number;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+  influencer?: {
+    id: number;
+    name: string;
+    username: string;
+    avatar: string | null;
+  };
+  products?: Product[];
+}
+
+export interface PublicCollectionsResponse {
+  success: boolean;
+  message: string;
+  data: PublicCollectionItem[] | { data: PublicCollectionItem[] };
+}
+
+export interface SinglePublicCollectionResponse {
+  success: boolean;
+  message: string;
+  data: PublicCollectionItem;
+}
 
 export const influencerHome = async (data: {
   username: string;
@@ -14,11 +44,28 @@ export const influencerHome = async (data: {
   return response.data;
 };
 
-export const getInfluencerPublicCollections = async (username: string) => {
-  try {
-    const response = await axiosInstance.get(`/influencers/${username}/collections`);
-    return response.data;
-  } catch {
-    return { success: false, data: [] };
-  }
+/**
+ * Public: Get collections for an influencer
+ * GET /api/collections?username={username}
+ */
+export const getPublicCollections = async (
+  username: string
+): Promise<PublicCollectionsResponse> => {
+  const response = await axiosInstance.get<PublicCollectionsResponse>("/collections", {
+    params: { username },
+  });
+  return response.data;
+};
+
+/**
+ * Public: Get single collection with its products
+ * GET /api/collections/{id}
+ */
+export const getPublicCollection = async (
+  id: number | string
+): Promise<SinglePublicCollectionResponse> => {
+  const response = await axiosInstance.get<SinglePublicCollectionResponse>(
+    `/collections/${id}`
+  );
+  return response.data;
 };

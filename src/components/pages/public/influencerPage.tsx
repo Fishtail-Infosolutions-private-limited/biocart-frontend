@@ -2,11 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { influencerHome, getInfluencerPublicCollections } from "@/lib/api/public";
-import { StorefrontResponse, Product, StorefrontCollection } from "@/lib/types";
+import {
+  influencerHome,
+  getPublicCollections,
+  getPublicCollection,
+} from "@/lib/api/public";
+import { StorefrontResponse, Product } from "@/lib/types";
 import {
   InfluencerHero,
   ProductGrid,
+  ProductCard,
   StorefrontSkeleton,
 } from "@/components/features/public";
 import { Pagination } from "@/components/ui/pagination";
@@ -17,6 +22,9 @@ import {
   LuArrowLeft,
   LuPackage,
   LuLayers,
+  LuX,
+  LuLoader,
+  LuChevronRight,
 } from "react-icons/lu";
 
 type TabType = "all" | "trending" | "featured";
@@ -28,6 +36,7 @@ export default function InfluencerPage({ username }: { username: string }) {
   const urlPage = parseInt(searchParams.get("page") || "1", 10);
   const [page, setPage] = useState<number>(urlPage > 0 ? urlPage : 1);
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(null);
 
   // Sync state if URL query param changes
   useEffect(() => {
@@ -43,11 +52,21 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryFn: () => influencerHome({ username, page }),
   });
 
-  // 2. Fetch Influencer Collections for bottom section
-  const { data: collectionsData } = useQuery({
-    queryKey: ["influencer-collections", username],
-    queryFn: () => getInfluencerPublicCollections(username),
+  // 2. Fetch Influencer Collections for bottom section (GET /api/collections?username={username})
+  const { data: collectionsData, isLoading: isCollectionsLoading } = useQuery({
+    queryKey: ["public-collections", username],
+    queryFn: () => getPublicCollections(username),
     staleTime: 60 * 1000,
+  });
+
+  // 3. Fetch Single Collection Detail when user clicks a collection (GET /api/collections/{id})
+  const {
+    data: collectionDetailData,
+    isLoading: isLoadingCollectionDetail,
+  } = useQuery({
+    queryKey: ["public-collection-detail", selectedCollectionId],
+    queryFn: () => getPublicCollection(selectedCollectionId!),
+    enabled: Boolean(selectedCollectionId),
   });
 
   const handlePageChange = (newPage: number) => {
@@ -150,16 +169,22 @@ export default function InfluencerPage({ username }: { username: string }) {
     showPagination = false;
   }
 
-  // Collections list
-  const rawCollections = collectionsData?.data || storefront.collections || [];
-  const collectionsList = Array.isArray(rawCollections) ? rawCollections : [];
+  // Extract Collections list safely
+  const rawCollectionsData = collectionsData?.data;
+  const collectionsList = Array.isArray(rawCollectionsData)
+    ? rawCollectionsData
+    : Array.isArray((rawCollectionsData as any)?.data)
+    ? (rawCollectionsData as any).data
+    : storefront.collections || [];
+
+  const activeCollectionDetail = collectionDetailData?.data;
 
   return (
     <main className="min-h-screen bg-background text-foreground pb-16">
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
-      {/* 2. Navigation Tab Pills: All, Trending, Featured (Exact to Image 1) */}
+      {/* 2. Navigation Tab Pills: All, Trending, Featured (Text Only) */}
       <div id="storefront-tabs-section" className="bg-background pt-3 pb-2 border-b border-border/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
@@ -243,7 +268,7 @@ export default function InfluencerPage({ username }: { username: string }) {
         )}
       </section>
 
-      {/* 4. Curated Collections Section at the bottom (User requested) */}
+      {/* 4. Curated Collections Section at the bottom of the page (GET /api/collections?username=...) */}
       {collectionsList.length > 0 && (
         <section className="border-t border-border bg-muted/20 py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -251,73 +276,110 @@ export default function InfluencerPage({ username }: { username: string }) {
               <div>
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
                   <LuLayers className="size-5 text-primary" />
-                  Curated Collections
+                  Collections
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Hand-picked sets and themed recommendations by {influencer.name}
+                  Themed sets and hand-picked gear by {influencer.name}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {collectionsList.map((collection: any) => {
-                const colProducts: Product[] = Array.isArray(collection.products)
-                  ? collection.products
-                  : [];
-                return (
-                  <div
-                    key={collection.id}
-                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
-                          Collection
-                        </span>
-                        {colProducts.length > 0 && (
-                          <span className="text-[10px] font-semibold text-muted-foreground">
-                            {colProducts.length} items
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="text-sm font-bold text-foreground line-clamp-1">
-                        {collection.name}
-                      </h3>
-                      {collection.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                          {collection.description}
-                        </p>
-                      )}
-
-                      {/* Product Preview Thumbs */}
-                      {colProducts.length > 0 && (
-                        <div className="mt-3 flex items-center gap-1.5 overflow-hidden">
-                          {colProducts.slice(0, 4).map((p, idx) => (
-                            <div
-                              key={idx}
-                              className="size-10 shrink-0 overflow-hidden rounded-lg border border-border bg-muted p-1"
-                            >
-                              {p.images?.[0] ? (
-                                <img
-                                  src={p.images[0]}
-                                  alt={p.title}
-                                  className="h-full w-full object-contain"
-                                />
-                              ) : (
-                                <LuPackage className="size-full text-muted-foreground/40" />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
+              {collectionsList.map((collection: any) => (
+                <div
+                  key={collection.id}
+                  onClick={() => setSelectedCollectionId(collection.id)}
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                        Collection
+                      </span>
                     </div>
+
+                    <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                      {collection.name}
+                    </h3>
+                    {collection.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                        {collection.description}
+                      </p>
+                    )}
                   </div>
-                );
-              })}
+
+                  <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-bold text-primary">
+                    <span>View Products</span>
+                    <LuChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
+      )}
+
+      {/* 5. Collection Products Modal View */}
+      {selectedCollectionId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
+          onClick={() => setSelectedCollectionId(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 bg-card sticky top-0 z-10">
+              <div className="min-w-0 flex-1 pr-3">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                    Collection
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+                    {activeCollectionDetail?.name || "Collection"}
+                  </h3>
+                </div>
+                {activeCollectionDetail?.description && (
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    {activeCollectionDetail.description}
+                  </p>
+                )}
+              </div>
+
+              <button
+                onClick={() => setSelectedCollectionId(null)}
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
+                aria-label="Close"
+              >
+                <LuX className="size-5" />
+              </button>
+            </div>
+
+            {/* Modal Body: Collection Products */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+              {isLoadingCollectionDetail ? (
+                <div className="flex min-h-[30vh] items-center justify-center gap-2 text-xs font-semibold text-muted-foreground">
+                  <LuLoader className="size-6 animate-spin text-primary" />
+                  <span>Loading collection items...</span>
+                </div>
+              ) : activeCollectionDetail?.products && activeCollectionDetail.products.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {activeCollectionDetail.products.map((product: Product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex min-h-[30vh] flex-col items-center justify-center text-center p-6">
+                  <LuPackage className="size-10 text-muted-foreground/50 mb-2" />
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    No products found in this collection.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );
