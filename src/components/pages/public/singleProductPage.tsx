@@ -188,18 +188,18 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               )}
             </div>
 
-            {/* Horizontal Thumbnail Previews Below Main Image (Left Aligned) */}
+            {/* Horizontal Thumbnail Previews Below Main Image (Left Aligned with gap from top) */}
             {validImages.length > 1 && (
-              <div className="flex items-center justify-start gap-2.5 overflow-x-auto pb-1 max-w-[360px] sm:max-w-[420px] scrollbar-thin">
+              <div className="mt-2 flex items-center justify-start gap-2.5 overflow-x-auto pb-1 max-w-[360px] sm:max-w-[420px] scrollbar-thin">
                 {validImages.map((imgUrl, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
+                    className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl border p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
                       selectedImageIndex === idx
-                        ? "ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xs"
-                        : "opacity-70 hover:opacity-100"
+                        ? "border-foreground shadow-xs"
+                        : "border-border/50 opacity-60 hover:opacity-100 hover:border-border"
                     }`}
                   >
                     <img
