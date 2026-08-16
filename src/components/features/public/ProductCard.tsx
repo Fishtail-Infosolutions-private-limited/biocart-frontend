@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "@/lib/types";
-import { LuCheck, LuShare2, LuShoppingCart, LuStar, LuFlame } from "react-icons/lu";
+import { LuCheck, LuShare2, LuShoppingCart } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -63,22 +63,8 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={product.title}
       />
 
-      {/* Top Header: Badges + Share Button */}
-      <div className="relative z-10 flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1">
-          {product.is_trending && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 px-2 py-0.5 text-[9px] font-bold">
-              <LuFlame className="size-2.5" /> Trending
-            </span>
-          )}
-          {product.is_featured && !product.is_trending && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 text-[9px] font-bold">
-              <LuStar className="size-2.5 fill-amber-500 text-amber-500" /> Featured
-            </span>
-          )}
-        </div>
-
-        {/* Share Button (Top Right) */}
+      {/* Top Header: Share Button (Top Right) */}
+      <div className="relative z-10 flex items-center justify-end mb-1">
         <button
           onClick={handleShareProduct}
           className="flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground cursor-pointer shrink-0 ml-auto"

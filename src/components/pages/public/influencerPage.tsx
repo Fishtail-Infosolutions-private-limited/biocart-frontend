@@ -17,9 +17,6 @@ import {
   LuArrowLeft,
   LuPackage,
   LuLayers,
-  LuFlame,
-  LuStar,
-  LuArrowRight,
 } from "react-icons/lu";
 
 type TabType = "all" | "trending" | "featured";
@@ -181,37 +178,25 @@ export default function InfluencerPage({ username }: { username: string }) {
             {/* Trending Tab */}
             <button
               onClick={() => handleTabChange("trending")}
-              className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "trending"
                   ? "border border-foreground bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
-              <LuFlame className="size-3.5 text-orange-500" />
-              <span>Trending</span>
-              {trending_products.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">
-                  ({trending_products.length})
-                </span>
-              )}
+              Trending
             </button>
 
             {/* Featured Tab */}
             <button
               onClick={() => handleTabChange("featured")}
-              className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "featured"
                   ? "border border-foreground bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
-              <LuStar className="size-3.5 text-amber-500 fill-amber-500" />
-              <span>Featured</span>
-              {featured_products.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">
-                  ({featured_products.length})
-                </span>
-              )}
+              Featured
             </button>
           </div>
         </div>

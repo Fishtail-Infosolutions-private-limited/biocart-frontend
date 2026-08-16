@@ -10,16 +10,13 @@ import {
   LuChevronLeft,
   LuChevronDown,
   LuShare2,
-  LuStar,
   LuShoppingCart,
   LuCheck,
   LuCopy,
   LuExternalLink,
   LuArrowLeft,
   LuTriangleAlert,
-  LuUser,
   LuBadgeCheck,
-  LuTag,
 } from "react-icons/lu";
 
 interface SingleProductPageProps {
@@ -211,28 +208,6 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
           {/* ─── RIGHT COLUMN: PRODUCT INFO & PURCHASE CONTROLS ─── */}
           <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
-            
-            {/* Recommending Influencer Tag on Desktop */}
-            {product.influencer && (
-              <Link
-                href={storefrontUrl}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted/40 transition-all w-fit"
-              >
-                <div className="size-5 rounded-full overflow-hidden bg-muted">
-                  {product.influencer.avatar ? (
-                    <img
-                      src={product.influencer.avatar}
-                      alt={product.influencer.name}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <LuUser className="size-3 text-muted-foreground m-auto" />
-                  )}
-                </div>
-                <span>Recommended by <strong>{product.influencer.name}</strong></span>
-              </Link>
-            )}
-
             {/* Product Title */}
             <h2 className="text-2xl sm:text-3xl lg:text-3xl font-black tracking-tight text-foreground leading-tight">
               {product.title}
@@ -244,21 +219,6 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                 {product.short_description}
               </p>
             )}
-
-            {/* Influencers Review / Rating Row (Exact to Image 2) */}
-            <div className="flex items-center justify-between py-1 border-y border-border/40">
-              <span className="text-xs sm:text-sm font-bold text-foreground">
-                Influencers Review
-              </span>
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <LuStar
-                    key={i}
-                    className="size-3.5 sm:size-4 fill-amber-400 text-amber-400"
-                  />
-                ))}
-              </div>
-            </div>
 
             {/* Price & Discount Badge Row (Exact to Image 2) */}
             <div className="flex items-center gap-3 py-1">
