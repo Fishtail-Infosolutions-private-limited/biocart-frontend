@@ -238,7 +238,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                   <span className="text-base sm:text-lg font-semibold text-red-500 line-through">
                     ${price.toFixed(2)}
                   </span>
-                  <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold text-white uppercase tracking-wider">
+                  <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold text-white uppercase tracking-wider mb-4">
                     {discountPercent}% OFF
                   </span>
                 </>
