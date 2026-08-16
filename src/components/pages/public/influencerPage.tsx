@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { influencerHome } from "@/lib/api/public";
-import { StorefrontResponse, Product } from "@/lib/types";
+import { influencerHome, getInfluencerPublicCollections } from "@/lib/api/public";
+import { StorefrontResponse, Product, StorefrontCollection } from "@/lib/types";
 import {
   InfluencerHero,
   ProductGrid,
@@ -16,10 +16,13 @@ import {
   LuUserX,
   LuArrowLeft,
   LuPackage,
+  LuLayers,
+  LuFlame,
+  LuStar,
+  LuArrowRight,
 } from "react-icons/lu";
-import { FaFacebookF, FaTwitter, FaYoutube } from "react-icons/fa";
 
-type TabType = "all" | "trending";
+type TabType = "all" | "trending" | "featured";
 
 export default function InfluencerPage({ username }: { username: string }) {
   const searchParams = useSearchParams();
@@ -37,9 +40,17 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }, [searchParams]);
 
+  // 1. Fetch Storefront Data
   const { data, isLoading, isError, error } = useQuery<StorefrontResponse>({
     queryKey: ["influencer-home", username, page],
     queryFn: () => influencerHome({ username, page }),
+  });
+
+  // 2. Fetch Influencer Collections for bottom section
+  const { data: collectionsData } = useQuery({
+    queryKey: ["influencer-collections", username],
+    queryFn: () => getInfluencerPublicCollections(username),
+    staleTime: 60 * 1000,
   });
 
   const handlePageChange = (newPage: number) => {
@@ -77,7 +88,7 @@ export default function InfluencerPage({ username }: { username: string }) {
         </p>
         <Link
           href="/search"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
         >
           <LuArrowLeft className="size-4" />
           <span>Explore All Storefronts</span>
@@ -91,6 +102,7 @@ export default function InfluencerPage({ username }: { username: string }) {
 
   const {
     influencer,
+    featured_products = [],
     trending_products = [],
     products,
   } = storefront;
@@ -120,7 +132,7 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }
 
-  // Determine items & pagination per active tab
+  // Determine active products list per active tab (All, Trending, Featured)
   let activeProducts: Product[] = [];
   let showPagination = false;
 
@@ -128,26 +140,39 @@ export default function InfluencerPage({ username }: { username: string }) {
     activeProducts = productsList;
     showPagination = Boolean(meta && meta.last_page > 1);
   } else if (activeTab === "trending") {
-    activeProducts = trending_products;
+    activeProducts =
+      trending_products.length > 0
+        ? trending_products
+        : productsList.filter((p) => Boolean(p.is_trending));
+    showPagination = false;
+  } else if (activeTab === "featured") {
+    activeProducts =
+      featured_products.length > 0
+        ? featured_products
+        : productsList.filter((p) => Boolean(p.is_featured));
     showPagination = false;
   }
 
-  return (
-    <main className="min-h-screen bg-background flex flex-col justify-between">
-      <div>
-        {/* 1. Influencer Hero Header (Matching Screenshot 2) */}
-        <InfluencerHero influencer={influencer} />
+  // Collections list
+  const rawCollections = collectionsData?.data || storefront.collections || [];
+  const collectionsList = Array.isArray(rawCollections) ? rawCollections : [];
 
-        {/* 2. Clean Navigation Tab Pills (Matching Screenshot 2) */}
-        <div id="storefront-tabs-section" className="bg-background pt-3 pb-2 px-4 sm:px-6">
-          <div className="mx-auto max-w-lg md:max-w-2xl lg:max-w-4xl flex items-center gap-4">
+  return (
+    <main className="min-h-screen bg-background text-foreground pb-16">
+      {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
+      <InfluencerHero influencer={influencer} />
+
+      {/* 2. Navigation Tab Pills: All, Trending, Featured (Exact to Image 1) */}
+      <div id="storefront-tabs-section" className="bg-background pt-3 pb-2 border-b border-border/40">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
             {/* All Tab */}
             <button
               onClick={() => handleTabChange("all")}
-              className={`rounded-full px-4 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "all"
-                  ? "border border-foreground bg-background text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border border-foreground bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
               All
@@ -156,83 +181,159 @@ export default function InfluencerPage({ username }: { username: string }) {
             {/* Trending Tab */}
             <button
               onClick={() => handleTabChange("trending")}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "trending"
-                  ? "border border-foreground bg-background text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border border-foreground bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
-              Trending
+              <LuFlame className="size-3.5 text-orange-500" />
+              <span>Trending</span>
+              {trending_products.length > 0 && (
+                <span className="ml-1 text-[10px] text-muted-foreground">
+                  ({trending_products.length})
+                </span>
+              )}
+            </button>
+
+            {/* Featured Tab */}
+            <button
+              onClick={() => handleTabChange("featured")}
+              className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === "featured"
+                  ? "border border-foreground bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+              }`}
+            >
+              <LuStar className="size-3.5 text-amber-500 fill-amber-500" />
+              <span>Featured</span>
+              {featured_products.length > 0 && (
+                <span className="ml-1 text-[10px] text-muted-foreground">
+                  ({featured_products.length})
+                </span>
+              )}
             </button>
           </div>
         </div>
-
-        {/* 3. Product Catalog Grid (Matching Screenshot 2) */}
-        <section className="mx-auto max-w-lg md:max-w-2xl lg:max-w-4xl pt-2 pb-8">
-          {activeProducts.length > 0 ? (
-            <>
-              <ProductGrid products={activeProducts} hideHeader />
-
-              {/* Pagination Controls - ONLY for All Products tab */}
-              {activeTab === "all" && showPagination && meta && (
-                <div className="mt-8 px-4">
-                  <Pagination
-                    currentPage={meta.current_page}
-                    totalPages={meta.last_page}
-                    totalItems={meta.total}
-                    onPageChange={handlePageChange}
-                  />
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="flex min-h-[35vh] flex-col items-center justify-center px-4 text-center">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
-                <LuPackage className="size-7" />
-              </div>
-              <h3 className="text-base font-bold text-foreground">
-                {activeTab === "all" ? "No Products Found" : "No Trending Products"}
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground max-w-xs leading-relaxed">
-                {activeTab === "all"
-                  ? "No product items are currently available."
-                  : "This creator hasn't marked any items as trending yet."}
-              </p>
-            </div>
-          )}
-        </section>
       </div>
 
-      {/* 4. Blue Footer (Ditto matching Screenshot 2) */}
-      <footer className="bg-[#2b6be8] text-white py-8 px-4 text-center flex flex-col items-center gap-3 mt-8">
-        {/* Social Icons */}
-        <div className="flex items-center justify-center gap-6 text-white text-lg">
-          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="Facebook">
-            <FaFacebookF className="size-4" />
-          </a>
-          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="Twitter">
-            <FaTwitter className="size-4.5" />
-          </a>
-          <a href="#" className="hover:opacity-80 transition-opacity" aria-label="YouTube">
-            <FaYoutube className="size-5" />
-          </a>
-        </div>
+      {/* 3. Product Catalog Grid */}
+      <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-12">
+        {activeProducts.length > 0 ? (
+          <>
+            <ProductGrid products={activeProducts} hideHeader />
 
-        {/* Copyright */}
-        <p className="text-xs font-semibold text-white/95 mt-1">
-          @2014 Where Works etc
-        </p>
+            {/* Pagination Controls - ONLY for All Products tab */}
+            {activeTab === "all" && showPagination && meta && (
+              <div className="mt-8 px-4 sm:px-0">
+                <Pagination
+                  currentPage={meta.current_page}
+                  totalPages={meta.last_page}
+                  totalItems={meta.total}
+                  onPageChange={handlePageChange}
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex min-h-[35vh] flex-col items-center justify-center px-4 py-12 text-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
+              <LuPackage className="size-7" />
+            </div>
+            <h3 className="text-base font-bold text-foreground">
+              {activeTab === "all"
+                ? "No Products Found"
+                : activeTab === "trending"
+                ? "No Trending Products"
+                : "No Featured Products"}
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground max-w-xs leading-relaxed">
+              {activeTab === "all"
+                ? "No product items are currently available on this storefront."
+                : activeTab === "trending"
+                ? "This creator hasn't marked any items as trending yet."
+                : "This creator hasn't marked any items as featured yet."}
+            </p>
+          </div>
+        )}
+      </section>
 
-        {/* Legal & Policy Links */}
-        <div className="flex items-center justify-center gap-6 text-xs font-semibold text-white/95">
-          <Link href="#" className="hover:underline">
-            Privacy & terms
-          </Link>
-          <Link href="#" className="hover:underline">
-            Samples
-          </Link>
-        </div>
-      </footer>
+      {/* 4. Curated Collections Section at the bottom (User requested) */}
+      {collectionsList.length > 0 && (
+        <section className="border-t border-border bg-muted/20 py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                  <LuLayers className="size-5 text-primary" />
+                  Curated Collections
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Hand-picked sets and themed recommendations by {influencer.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {collectionsList.map((collection: any) => {
+                const colProducts: Product[] = Array.isArray(collection.products)
+                  ? collection.products
+                  : [];
+                return (
+                  <div
+                    key={collection.id}
+                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                          Collection
+                        </span>
+                        {colProducts.length > 0 && (
+                          <span className="text-[10px] font-semibold text-muted-foreground">
+                            {colProducts.length} items
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-sm font-bold text-foreground line-clamp-1">
+                        {collection.name}
+                      </h3>
+                      {collection.description && (
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                          {collection.description}
+                        </p>
+                      )}
+
+                      {/* Product Preview Thumbs */}
+                      {colProducts.length > 0 && (
+                        <div className="mt-3 flex items-center gap-1.5 overflow-hidden">
+                          {colProducts.slice(0, 4).map((p, idx) => (
+                            <div
+                              key={idx}
+                              className="size-10 shrink-0 overflow-hidden rounded-lg border border-border bg-muted p-1"
+                            >
+                              {p.images?.[0] ? (
+                                <img
+                                  src={p.images[0]}
+                                  alt={p.title}
+                                  className="h-full w-full object-contain"
+                                />
+                              ) : (
+                                <LuPackage className="size-full text-muted-foreground/40" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

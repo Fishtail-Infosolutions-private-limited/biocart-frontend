@@ -13,3 +13,12 @@ export const influencerHome = async (data: {
   );
   return response.data;
 };
+
+export const getInfluencerPublicCollections = async (username: string) => {
+  try {
+    const response = await axiosInstance.get(`/influencers/${username}/collections`);
+    return response.data;
+  } catch {
+    return { success: false, data: [] };
+  }
+};
