@@ -374,15 +374,75 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
 function ProductDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 animate-pulse">
-      <div className="h-8 w-40 mx-auto rounded bg-muted mb-8" />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 aspect-square w-full rounded-2xl bg-muted" />
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="h-8 w-3/4 rounded bg-muted" />
-          <div className="h-16 w-full rounded bg-muted" />
-          <div className="h-10 w-1/3 rounded bg-muted" />
-          <div className="h-14 w-full rounded-xl bg-muted" />
+    <div className="min-h-screen bg-background text-foreground animate-pulse pb-20">
+      {/* Top Header Bar Skeleton */}
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border/40 px-4 sm:px-6 lg:px-8 py-3.5">
+        <div className="mx-auto max-w-7xl flex items-center justify-between">
+          <div className="size-9 rounded-full bg-muted" />
+          <div className="h-6 w-32 rounded-lg bg-muted" />
+          <div className="size-9 rounded-full bg-muted" />
+        </div>
+      </header>
+
+      {/* Main Content Skeleton */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Image Gallery Skeleton (Main Image + Vertical Thumbnails) */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            <div className="grid grid-cols-12 gap-3 sm:gap-4 items-start">
+              {/* Main Image Box */}
+              <div className="col-span-9 aspect-square w-full rounded-2xl bg-muted/70 border border-border/40" />
+
+              {/* Right Vertical Thumbnails Stack */}
+              <div className="col-span-3 flex flex-col gap-2">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="aspect-square w-full rounded-xl bg-muted/60 border border-border/40"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Info & Purchase Controls Skeleton */}
+          <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
+            {/* Title */}
+            <div className="space-y-2">
+              <div className="h-8 sm:h-9 w-4/5 rounded-lg bg-muted" />
+              <div className="h-8 sm:h-9 w-2/3 rounded-lg bg-muted" />
+            </div>
+
+            {/* Short Description */}
+            <div className="space-y-1.5 pt-1">
+              <div className="h-3.5 w-full rounded bg-muted/70" />
+              <div className="h-3.5 w-5/6 rounded bg-muted/70" />
+              <div className="h-3.5 w-3/4 rounded bg-muted/70" />
+            </div>
+
+            {/* Price Row */}
+            <div className="flex items-center gap-3 py-2">
+              <div className="h-10 w-28 rounded-lg bg-muted" />
+              <div className="h-6 w-20 rounded-full bg-muted/80" />
+            </div>
+
+            {/* Primary Buy Button */}
+            <div className="h-14 w-full rounded-xl bg-muted" />
+
+            {/* Secondary Retailers */}
+            <div className="space-y-2 pt-2">
+              <div className="h-3 w-28 rounded bg-muted/70" />
+              <div className="flex gap-2">
+                <div className="h-8 w-24 rounded-xl bg-muted/70" />
+                <div className="h-8 w-24 rounded-xl bg-muted/70" />
+              </div>
+            </div>
+
+            {/* Read More Trigger */}
+            <div className="flex justify-center pt-3">
+              <div className="h-4 w-24 rounded bg-muted/70" />
+            </div>
+          </div>
         </div>
       </div>
     </div>

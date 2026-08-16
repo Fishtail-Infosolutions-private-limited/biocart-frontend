@@ -1,82 +1,135 @@
 "use client";
 
-function StorefrontSkeleton() {
+export function StorefrontSkeleton() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Skeleton */}
-      <div className="relative overflow-hidden bg-card border-b border-border">
-        {/* Cover Shimmer */}
-        <div className="h-36 sm:h-52 md:h-64 w-full animate-pulse bg-muted" />
+    <div className="min-h-screen bg-background text-foreground animate-pulse pb-16">
+      {/* ─────────────────────────────────────────────────────────────
+          1. HEADER SKELETON (Mobile & Desktop Responsive)
+         ───────────────────────────────────────────────────────────── */}
+      
+      {/* Mobile Header Skeleton (sm:hidden) */}
+      <div className="sm:hidden pt-4 pb-3 px-4 flex items-start justify-between gap-3 border-b border-border/40">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          {/* Avatar */}
+          <div className="size-16 shrink-0 rounded-full bg-muted" />
+          {/* Info */}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="h-4.5 w-32 rounded bg-muted" />
+            <div className="h-3 w-48 rounded bg-muted/70" />
+          </div>
+        </div>
+        {/* Share Button */}
+        <div className="size-9 shrink-0 rounded-full bg-muted" />
+      </div>
 
-        <div className="relative mx-auto max-w-4xl px-4 pb-6 pt-0">
-          <div className="flex flex-col items-center text-center">
-            {/* Avatar Shimmer */}
-            <div className="-mt-12 sm:-mt-16 mb-3 relative">
-              <div className="size-24 sm:size-28 md:size-32 animate-pulse rounded-full border-4 border-background bg-muted shadow-md" />
+      {/* Desktop Header Skeleton (hidden sm:block) */}
+      <div className="hidden sm:block border-b border-border/40">
+        {/* Compact Cover Banner */}
+        <div className="h-32 md:h-40 lg:h-44 w-full bg-muted/60" />
+
+        {/* Creator Info Container */}
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="relative flex flex-col md:flex-row md:items-start justify-between gap-6 pt-3 pb-6">
+            {/* Left: Overlapping Avatar + Text Details */}
+            <div className="flex items-start gap-5 lg:gap-6 min-w-0 flex-1">
+              {/* Overlapping Avatar */}
+              <div className="relative -mt-14 md:-mt-16 lg:-mt-18 size-24 md:size-28 lg:size-32 shrink-0 rounded-full border-4 border-background bg-muted shadow-lg" />
+
+              {/* Text Info */}
+              <div className="min-w-0 flex-1 pt-2 sm:pt-2.5 space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-48 rounded-lg bg-muted" />
+                  <div className="h-5 w-20 rounded-full bg-muted/80" />
+                </div>
+                <div className="h-3.5 w-24 rounded bg-muted/70" />
+                <div className="h-4 w-full max-w-md rounded bg-muted/60 pt-1" />
+              </div>
             </div>
 
-            {/* Name */}
-            <div className="mb-2 h-7 w-48 animate-pulse rounded-lg bg-muted" />
-            {/* Username */}
-            <div className="h-4 w-28 animate-pulse rounded-md bg-muted" />
-
-            {/* Category Badge */}
-            <div className="mt-3 h-7 w-24 animate-pulse rounded-full bg-muted" />
-
-            {/* Bio */}
-            <div className="mt-3 flex flex-col items-center gap-1.5 w-full max-w-md">
-              <div className="h-3.5 w-3/4 animate-pulse rounded-md bg-muted" />
-              <div className="h-3.5 w-1/2 animate-pulse rounded-md bg-muted" />
-            </div>
-
-            {/* Meta Info */}
-            <div className="mt-4 flex items-center gap-4">
-              <div className="h-4 w-32 animate-pulse rounded-md bg-muted" />
-              <div className="h-4 w-24 animate-pulse rounded-md bg-muted" />
+            {/* Right: Social Icons + Share Button */}
+            <div className="flex items-center gap-3 shrink-0 pt-2 sm:pt-3">
+              <div className="flex items-center gap-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="size-8.5 rounded-xl bg-muted/70" />
+                ))}
+              </div>
+              <div className="h-9 w-28 rounded-xl bg-muted" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Tabs Bar Skeleton */}
-      <div className="sticky top-0 z-20 border-b border-border bg-background py-2.5">
+      {/* ─────────────────────────────────────────────────────────────
+          2. TABS BAR SKELETON
+         ───────────────────────────────────────────────────────────── */}
+      <div className="border-b border-border/40 py-3">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 overflow-x-auto">
-            <div className="h-9 w-28 animate-pulse rounded-xl bg-muted" />
-            <div className="h-9 w-24 animate-pulse rounded-xl bg-muted" />
-            <div className="h-9 w-24 animate-pulse rounded-xl bg-muted" />
+          <div className="flex items-center gap-2">
+            <div className="h-7.5 w-14 rounded-full bg-muted" />
+            <div className="h-7.5 w-22 rounded-full bg-muted/80" />
+            <div className="h-7.5 w-22 rounded-full bg-muted/80" />
           </div>
         </div>
       </div>
 
-      {/* Product Grid Skeleton */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:gap-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+      {/* ─────────────────────────────────────────────────────────────
+          3. PRODUCTS GRID SKELETON
+         ───────────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6">
+        {/* Responsive Grid matching ProductGrid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4 lg:gap-5 border-t border-l sm:border-0 border-border/80">
+          {Array.from({ length: 10 }).map((_, i) => (
             <div
               key={i}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
-              style={{ animationDelay: `${i * 80}ms` }}
+              className="flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3.5 sm:p-4 sm:rounded-2xl space-y-3"
             >
-              <div className="aspect-[4/3] w-full animate-pulse bg-muted" />
-              <div className="space-y-2.5 p-3 sm:p-4">
-                <div className="h-4 w-3/4 animate-pulse rounded-md bg-muted" />
-                <div className="h-3 w-full animate-pulse rounded-md bg-muted" />
-                <div className="flex items-baseline gap-2 pt-1">
-                  <div className="h-5 w-16 animate-pulse rounded-md bg-muted" />
-                </div>
+              {/* Share Icon Placeholder */}
+              <div className="flex justify-end">
+                <div className="size-6 rounded-full bg-muted/70" />
+              </div>
+
+              {/* Square Image Placeholder */}
+              <div className="aspect-square w-full rounded-xl bg-muted/60" />
+
+              {/* Product Info Shimmer */}
+              <div className="space-y-2 pt-1">
+                <div className="h-2.5 w-20 rounded bg-muted/60" />
+                <div className="h-4 w-4/5 rounded bg-muted" />
+                <div className="h-4 w-16 rounded bg-muted/80 pt-1" />
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Footer Skeleton */}
-      <div className="border-t border-border py-8">
-        <div className="mx-auto flex justify-center">
-          <div className="h-4 w-32 animate-pulse rounded-md bg-muted" />
+      {/* ─────────────────────────────────────────────────────────────
+          4. COLLECTIONS SKELETON AT BOTTOM
+         ───────────────────────────────────────────────────────────── */}
+      <section className="mt-12 border-t border-border bg-muted/10 py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="space-y-1.5 mb-6">
+            <div className="h-6 w-36 rounded bg-muted" />
+            <div className="h-3.5 w-60 rounded bg-muted/60" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3"
+              >
+                <div className="h-4 w-16 rounded-full bg-muted/80" />
+                <div className="h-5 w-3/4 rounded bg-muted" />
+                <div className="h-3.5 w-full rounded bg-muted/60" />
+                <div className="pt-2 border-t border-border/40 flex justify-between">
+                  <div className="h-3.5 w-20 rounded bg-muted/70" />
+                  <div className="size-4 rounded bg-muted/60" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
