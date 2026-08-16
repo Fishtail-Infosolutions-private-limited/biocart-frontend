@@ -8,7 +8,6 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
   LuChevronLeft,
-  LuChevronDown,
   LuShare2,
   LuShoppingCart,
   LuCheck,
@@ -16,7 +15,7 @@ import {
   LuExternalLink,
   LuArrowLeft,
   LuTriangleAlert,
-  LuBadgeCheck,
+  LuTag,
 } from "react-icons/lu";
 
 interface SingleProductPageProps {
@@ -32,7 +31,6 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [copiedCoupon, setCopiedCoupon] = useState<boolean>(false);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
-  const [isReadMoreOpen, setIsReadMoreOpen] = useState<boolean>(false);
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
@@ -46,7 +44,8 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
         </div>
         <h2 className="text-xl font-bold text-foreground">Product Not Found</h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          {error?.message || "The product you are looking for does not exist or has been removed."}
+          {error?.message ||
+            "The product you are looking for does not exist or has been removed."}
         </p>
         <Link
           href="/"
@@ -62,7 +61,8 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
   const product = data.data;
   const rawImages = Array.isArray(product.images) ? product.images : [];
   const validImages = rawImages.filter((img): img is string => Boolean(img));
-  const currentImage = validImages[selectedImageIndex] || validImages[0] || null;
+  const currentImage =
+    validImages[selectedImageIndex] || validImages[0] || null;
 
   const price = parseFloat(product.price || "0");
   const discountPrice = product.discount_price
@@ -110,13 +110,17 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
   };
 
   const affiliateLinks = product.affiliate_links || [];
-  const primaryAffiliate = affiliateLinks.find((link) => link.is_primary) || affiliateLinks[0];
+  const primaryAffiliate =
+    affiliateLinks.find((link) => link.is_primary) || affiliateLinks[0];
   const secondaryAffiliates = affiliateLinks.filter(
     (link) => link.id !== primaryAffiliate?.id
   );
 
-  const brandName = product.category?.name || product.influencer?.name || "PRODUCT";
-  const storefrontUrl = product.influencer ? `/${product.influencer.username}` : "/";
+  const brandName =
+    product.category?.name || product.influencer?.name || "PRODUCT";
+  const storefrontUrl = product.influencer
+    ? `/${product.influencer.username}`
+    : "/";
   const primaryStoreName = primaryAffiliate?.store_name
     ? primaryAffiliate.store_name.toUpperCase()
     : "OFFICIAL WEBSITE";
@@ -159,40 +163,40 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
       </header>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. MAIN CONTENT (Responsive Mobile matching Image 2 & Rich Desktop)
+          2. MAIN CONTENT (Responsive Mobile & Desktop)
          ───────────────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* ─── LEFT COLUMN: IMAGE GALLERY (Big Left Preview + Vertical Thumbnails on Right) ─── */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            <div className="grid grid-cols-12 gap-3 sm:gap-4 items-start">
-              {/* Main Image Container (~78% on mobile, responsive on desktop) */}
-              <div className="col-span-9 relative aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-card flex items-center justify-center p-4 sm:p-8 shadow-xs">
-                {currentImage ? (
-                  <img
-                    src={currentImage}
-                    alt={product.title}
-                    className="max-h-full max-w-full object-contain filter drop-shadow-xl transition-all duration-300 hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-muted-foreground/30">
-                    <LuShoppingCart className="size-20" />
-                  </div>
-                )}
-              </div>
+          {/* ─── LEFT COLUMN: IMAGE GALLERY (Left Aligned Main Image + Horizontal Thumbnails) ─── */}
+          <div className="lg:col-span-6 flex flex-col items-start gap-3.5">
+            {/* Main Product Image Container */}
+            <div className="relative aspect-square w-full max-w-[360px] sm:max-w-[420px] overflow-hidden rounded-2xl bg-card flex items-center justify-center p-4 sm:p-6 shadow-xs border border-border/40">
+              {currentImage ? (
+                <img
+                  src={currentImage}
+                  alt={product.title}
+                  className="max-h-full max-w-full object-contain filter drop-shadow-md transition-all duration-300 hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-muted-foreground/30">
+                  <LuShoppingCart className="size-16" />
+                </div>
+              )}
+            </div>
 
-              {/* Right Vertical Thumbnails Stack (~22% on mobile) with scroll overflow */}
-              <div className="col-span-3 flex flex-col gap-2 max-h-[360px] sm:max-h-[440px] overflow-y-auto pr-1 scrollbar-thin">
+            {/* Horizontal Thumbnail Previews Below Main Image (Left Aligned) */}
+            {validImages.length > 1 && (
+              <div className="flex items-center justify-start gap-2.5 overflow-x-auto pb-1 max-w-[360px] sm:max-w-[420px] scrollbar-thin">
                 {validImages.map((imgUrl, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`relative aspect-square w-full overflow-hidden rounded-xl border p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
+                    className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl border p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
                       selectedImageIndex === idx
-                        ? "border-foreground shadow-xs ring-2 ring-foreground"
-                        : "border-border/70 opacity-70 hover:opacity-100 hover:border-border"
+                        ? "border-primary shadow-xs ring-2 ring-primary/40"
+                        : "border-border/60 opacity-70 hover:opacity-100 hover:border-border"
                     }`}
                   >
                     <img
@@ -203,13 +207,13 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                   </button>
                 ))}
               </div>
-            </div>
+            )}
           </div>
 
           {/* ─── RIGHT COLUMN: PRODUCT INFO & PURCHASE CONTROLS ─── */}
-          <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
+          <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
             {/* Product Title */}
-            <h2 className="text-2xl sm:text-3xl lg:text-3xl font-black tracking-tight text-foreground leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground leading-tight">
               {product.title}
             </h2>
 
@@ -220,7 +224,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               </p>
             )}
 
-            {/* Price & Discount Badge Row (Exact to Image 2) */}
+            {/* Price & Discount Badge Row */}
             <div className="flex items-center gap-3 py-1">
               <span className="text-3xl sm:text-4xl font-black text-foreground">
                 ${displayPrice.toFixed(2)}
@@ -238,13 +242,13 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               )}
             </div>
 
-            {/* ─── PRIMARY BUY BUTTON (Big Blue Button matching Image 2) ─── */}
+            {/* ─── PRIMARY BUY BUTTON (Linear Gradient Top Left to Bottom Right) ─── */}
             {primaryAffiliate ? (
               <a
                 href={getClickTrackingUrl(primaryAffiliate.id)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full rounded-xl bg-[#1a66ff] hover:bg-[#1555d4] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider py-4 text-center shadow-md active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full rounded-xl bg-gradient-to-br from-[#2563eb] via-[#1d4ed8] to-[#1e40af] hover:from-[#1d4ed8] hover:to-[#172554] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider py-4 text-center shadow-lg shadow-blue-500/20 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <span>SHOP NOW AT {primaryStoreName}</span>
                 <LuExternalLink className="size-4" />
@@ -252,7 +256,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
             ) : (
               <button
                 disabled
-                className="w-full rounded-xl bg-[#1a66ff]/60 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider py-4 text-center opacity-70 cursor-not-allowed"
+                className="w-full rounded-xl bg-gradient-to-br from-blue-600/60 to-blue-800/60 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider py-4 text-center opacity-70 cursor-not-allowed"
               >
                 SHOP NOW AT OFFICIAL WEBSITE
               </button>
@@ -260,7 +264,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
             {/* ─── SECONDARY BUY LINKS (Smaller pills on next line if multiple) ─── */}
             {secondaryAffiliates.length > 0 && (
-              <div className="flex flex-col gap-1.5 pt-1">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                   Also available on:
                 </span>
@@ -271,7 +275,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
                       href={getClickTrackingUrl(link.id)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-2xs hover:border-blue-600 hover:text-blue-600 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-2xs hover:border-blue-600 hover:text-blue-600 transition-colors"
                     >
                       {link.store_logo && (
                         <img
@@ -288,82 +292,67 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
               </div>
             )}
 
-            {/* ─── READ MORE ⌵ TOGGLE (Matching Image 2) ─── */}
-            <div className="flex flex-col items-center justify-center pt-2">
-              <button
-                onClick={() => setIsReadMoreOpen(!isReadMoreOpen)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-2"
-              >
-                <span>{isReadMoreOpen ? "Show Less" : "Read More"}</span>
-                <LuChevronDown
-                  className={`size-4 transition-transform duration-300 ${
-                    isReadMoreOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+            {/* ─── CLEAN DETAILS & REVIEW SECTION (No harsh unnecessary borders) ─── */}
+            <div className="flex flex-col gap-4 pt-2">
+              {/* Exclusive Promo Code Box */}
+              {product.coupon_code && (
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-primary/5 px-4 py-3 border border-primary/15">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                      <LuTag className="size-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        Promo Code
+                      </span>
+                      <p className="font-mono text-sm font-bold tracking-wider text-primary truncate">
+                        {product.coupon_code}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleCopyCoupon}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 active:scale-95 transition-all cursor-pointer shrink-0"
+                  >
+                    {copiedCoupon ? (
+                      <>
+                        <LuCheck className="size-3.5" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <LuCopy className="size-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {/* Creator Review */}
+              {product.review && (
+                <div className="rounded-xl bg-muted/40 p-4 sm:p-5 flex flex-col gap-1.5 border-l-2 border-primary">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Creator Review
+                  </span>
+                  <p className="text-xs sm:text-sm italic text-foreground leading-relaxed">
+                    "{product.review}"
+                  </p>
+                </div>
+              )}
+
+              {/* Full Details & Long Description */}
+              {product.full_description && (
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Full Details & Specifications
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                    {product.full_description}
+                  </p>
+                </div>
+              )}
             </div>
-
-            {/* ─── EXPANDABLE SECTION (Promo Code, Review, Long Description) ─── */}
-            {isReadMoreOpen && (
-              <div className="flex flex-col gap-4 border-t border-border pt-4 transition-all animate-fadeIn">
-                {/* Exclusive Promo Code Box */}
-                {product.coupon_code && (
-                  <div className="rounded-2xl border border-dashed border-primary/40 bg-gradient-to-r from-primary/5 via-accent/5 to-secondary/5 p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Exclusive Promo Code
-                        </span>
-                        <p className="font-mono text-base font-bold tracking-widest text-primary">
-                          {product.coupon_code}
-                        </p>
-                      </div>
-                      <button
-                        onClick={handleCopyCoupon}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
-                      >
-                        {copiedCoupon ? (
-                          <>
-                            <LuCheck className="size-3.5" />
-                            <span>Copied!</span>
-                          </>
-                        ) : (
-                          <>
-                            <LuCopy className="size-3.5" />
-                            <span>Copy Code</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Honest Influencer Review */}
-                {product.review && (
-                  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-                      <LuBadgeCheck className="size-4" />
-                      <span>Creator's Honest Review</span>
-                    </div>
-                    <p className="text-xs sm:text-sm italic text-foreground leading-relaxed">
-                      "{product.review}"
-                    </p>
-                  </div>
-                )}
-
-                {/* Full Details & Long Description */}
-                {product.full_description && (
-                  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 flex flex-col gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Full Details & Specifications
-                    </h3>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                      {product.full_description}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
 
           </div>
         </div>
@@ -385,28 +374,26 @@ function ProductDetailSkeleton() {
       </header>
 
       {/* Main Content Skeleton */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Image Gallery Skeleton (Main Image + Vertical Thumbnails) */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            <div className="grid grid-cols-12 gap-3 sm:gap-4 items-start">
-              {/* Main Image Box */}
-              <div className="col-span-9 aspect-square w-full rounded-2xl bg-muted/70 border border-border/40" />
+          {/* Left Column: Image Gallery Skeleton */}
+          <div className="lg:col-span-6 flex flex-col items-start gap-3.5">
+            {/* Main Image Box */}
+            <div className="aspect-square w-full max-w-[360px] sm:max-w-[420px] rounded-2xl bg-muted/70 border border-border/40" />
 
-              {/* Right Vertical Thumbnails Stack */}
-              <div className="col-span-3 flex flex-col gap-2">
-                {Array.from({ length: 4 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="aspect-square w-full rounded-xl bg-muted/60 border border-border/40"
-                  />
-                ))}
-              </div>
+            {/* Horizontal Thumbnails Row Below */}
+            <div className="flex items-center justify-start gap-2.5 overflow-x-auto pb-1 max-w-[360px] sm:max-w-[420px]">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="size-14 sm:size-16 shrink-0 rounded-xl bg-muted/60 border border-border/40"
+                />
+              ))}
             </div>
           </div>
 
           {/* Right Column: Info & Purchase Controls Skeleton */}
-          <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
+          <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
             {/* Title */}
             <div className="space-y-2">
               <div className="h-8 sm:h-9 w-4/5 rounded-lg bg-muted" />
@@ -438,9 +425,11 @@ function ProductDetailSkeleton() {
               </div>
             </div>
 
-            {/* Read More Trigger */}
-            <div className="flex justify-center pt-3">
-              <div className="h-4 w-24 rounded bg-muted/70" />
+            {/* Details Box Skeleton */}
+            <div className="rounded-xl bg-muted/30 p-4 space-y-2 mt-2">
+              <div className="h-4 w-32 rounded bg-muted/80" />
+              <div className="h-3.5 w-full rounded bg-muted/60" />
+              <div className="h-3.5 w-4/5 rounded bg-muted/60" />
             </div>
           </div>
         </div>
