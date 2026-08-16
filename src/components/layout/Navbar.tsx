@@ -57,7 +57,6 @@ function Navbar() {
   const publicLinks = [
     { name: "Home", href: "/" },
     { name: "Browse", href: "/search" },
-    { name: "Categories", href: "/search?type=category" },
   ];
 
   // Authenticated nav links

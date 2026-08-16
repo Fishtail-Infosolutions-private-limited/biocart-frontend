@@ -156,25 +156,8 @@ function SearchContent() {
         }
       : undefined);
 
-  const displayedCategories =
-    searchType === "category"
-      ? query
-        ? categoriesList.filter(
-            (cat: { name: string; slug: string }) =>
-              cat.name.toLowerCase().includes(query.toLowerCase()) ||
-              cat.slug.toLowerCase().includes(query.toLowerCase()),
-          )
-        : categoriesList
-      : categoriesResults.length > 0
-        ? categoriesResults
-        : categoriesList;
-
   const hasAnyResults =
-    searchType === "category"
-      ? displayedCategories.length > 0
-      : influencersList.length > 0 ||
-        displayedCategories.length > 0 ||
-        productsList.length > 0;
+    influencersList.length > 0 || productsList.length > 0;
 
   const handleSearchSubmit = (newQuery: string) => {
     setQuery(newQuery);
@@ -232,13 +215,12 @@ function SearchContent() {
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         {/* Top Filter Controls Toolbar */}
         <div className="flex flex-col gap-4 border-b border-border pb-6 mb-8">
-          {/* Type Tabs: Products, Creators, Categories */}
+          {/* Type Tabs: Products & Creators */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
               {[
                 { id: "product", label: "Products" },
                 { id: "influencer", label: "Creators" },
-                { id: "category", label: "Categories" },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -401,70 +383,8 @@ function SearchContent() {
           </div>
         ) : (
           <div className="flex flex-col gap-10">
-            {/* 1. Categories Results Row (if type=category or type=all) */}
-            {(searchType === "all" || searchType === "category") &&
-              displayedCategories.length > 0 && (
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between border-b border-border pb-2">
-                    <div className="flex items-center gap-2">
-                      <LuLayers className="size-4 text-primary" />
-                      <h2 className="text-base font-bold text-foreground">
-                        Categories ({displayedCategories.length})
-                      </h2>
-                    </div>
-                    <span className="text-xs text-muted-foreground font-medium">
-                      Click any category to view its products
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                    {displayedCategories.map(
-                      (cat: {
-                        id: number;
-                        name: string;
-                        slug: string;
-                        icon?: string | null;
-                      }) => (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedCategory(String(cat.id));
-                            setSearchType("product");
-                            setPage(1);
-                            router.push(
-                              `/search?category_id=${cat.id}&type=product`,
-                            );
-                          }}
-                          className="group flex items-center gap-3.5 rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-all hover:border-primary/40 hover:bg-muted/40 hover:shadow-md text-left cursor-pointer"
-                        >
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform group-hover:scale-105">
-                            {cat.icon ? (
-                              <img
-                                src={cat.icon}
-                                alt={cat.name}
-                                className="size-5 object-contain"
-                              />
-                            ) : (
-                              <LuTag className="size-5" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                              {cat.name}
-                            </span>
-                            <span className="block truncate text-[10px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">
-                              View Products &rarr;
-                            </span>
-                          </div>
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </div>
-              )}
-
-            {/* 2. Influencers / Creators Results (if type=all or type=influencer) */}
-            {(searchType === "all" || searchType === "influencer") &&
+            {/* 1. Influencers / Creators Results (if type=influencer) */}
+            {searchType === "influencer" &&
               influencersList.length > 0 && (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2 border-b border-border pb-2">
