@@ -27,7 +27,7 @@ function RegisterPage() {
       <RegisterForm />
 
       {/* Google OAuth */}
-      <GoogleAuthButton label="Sign up with Google" />
+      {/* <GoogleAuthButton label="Sign up with Google" /> */}
 
       {/* Login Link */}
       <div className="mt-6 border-t border-border pt-4 text-center">
