@@ -51,7 +51,6 @@ function DashboardOverviewPage() {
 
   const totalClicks = summary?.total_clicks ?? 0;
   const uniqueVisitors = summary?.unique_visitors ?? 0;
-  const ctr = summary?.click_through_rate || "0.0%";
   const avgDaily = summary?.average_clicks_per_day
     ? Number(summary.average_clicks_per_day).toFixed(1)
     : "0.0";
@@ -70,13 +69,6 @@ function DashboardOverviewPage() {
       sub: `In last ${days} days`,
       icon: LuUsers,
       color: "text-secondary bg-secondary/10",
-    },
-    {
-      title: "Click-Through Rate",
-      value: ctr,
-      sub: "Average CTR",
-      icon: LuTrendingUp,
-      color: "text-accent bg-accent/10",
     },
     {
       title: "Avg Clicks / Day",
@@ -139,8 +131,8 @@ function DashboardOverviewPage() {
         </div>
       </div>
 
-      {/* 4 Stat Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 3 Stat Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (

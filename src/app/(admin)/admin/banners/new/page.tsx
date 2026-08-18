@@ -104,6 +104,11 @@ export default function NewBannerPage() {
           onChange={(url) => setImageUrl(url)}
           label="Banner Image *"
           placeholder="https://example.com/banner.jpg"
+          minAspectRatio={1.8}
+          maxAspectRatio={3.6}
+          minWidth={800}
+          recommendedDimensions="1920 × 720px or 1600 × 600px (~2.4:1 to 2.67:1 wide banner)"
+          aspectRatioMessage="Square or portrait images cannot be uploaded for hero banners. Please upload a wide landscape banner (1920×720px or 1600×600px, ~2.4:1 ratio)."
         />
 
         {/* Target Link */}

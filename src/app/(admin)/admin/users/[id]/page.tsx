@@ -1383,6 +1383,34 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const u = userData?.data;
+                const isProfileDirty =
+                  profileForm.name.trim() !== (u?.name || "").trim() ||
+                  profileForm.username.trim() !== (u?.username || "").trim() ||
+                  profileForm.avatar.trim() !== (u?.avatar || "").trim() ||
+                  profileForm.cover_image.trim() !==
+                    (u?.profile?.cover_image || "").trim() ||
+                  profileForm.bio.trim() !== (u?.profile?.bio || "").trim() ||
+                  profileForm.category.trim() !==
+                    (u?.profile?.category || "").trim() ||
+                  profileForm.contact_email.trim() !==
+                    (u?.profile?.contact_email || "").trim() ||
+                  profileForm.social_links.instagram.trim() !==
+                    (u?.profile?.social_links?.instagram || "").trim() ||
+                  profileForm.social_links.youtube.trim() !==
+                    (u?.profile?.social_links?.youtube || "").trim() ||
+                  profileForm.social_links.twitter.trim() !==
+                    (u?.profile?.social_links?.twitter || "").trim() ||
+                  profileForm.social_links.tiktok.trim() !==
+                    (u?.profile?.social_links?.tiktok || "").trim() ||
+                  profileForm.social_links.facebook.trim() !==
+                    (u?.profile?.social_links?.facebook || "").trim();
+
+                if (!isProfileDirty) {
+                  toast.info("No changes were made to update.");
+                  return;
+                }
+
                 updateProfileMutation.mutate(profileForm);
               }}
               className="flex flex-col gap-5 max-w-3xl"
@@ -1396,6 +1424,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   }
                   label="Avatar / Profile Photo"
                   placeholder="https://example.com/avatar.jpg"
+                  recommendedDimensions="400 × 400px (1:1 Square)"
                 />
                 <ImageUpload
                   value={profileForm.cover_image}
@@ -1404,6 +1433,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   }
                   label="Storefront Cover / Header Banner"
                   placeholder="https://example.com/cover.jpg"
+                  minAspectRatio={1.8}
+                  maxAspectRatio={4.5}
+                  minWidth={800}
+                  recommendedDimensions="1500 × 500px or 1200 × 400px (~3:1 wide cover)"
+                  aspectRatioMessage="Square or portrait images cannot be uploaded for storefront covers. Please upload a wide cover banner (~3:1 ratio)."
                 />
               </div>
 

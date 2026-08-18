@@ -130,12 +130,34 @@ function ProfileSettingsPage() {
       return;
     }
 
+    const currentName = (user?.name || "").trim();
+    const currentUsername = (user?.username || "").trim();
+    const currentAvatar = (user?.avatar || "").trim();
+    const currentBio = (user?.profile?.bio || "").trim();
+    const currentCategory = (user?.profile?.category || "Technology").trim();
+    const currentContactEmail = (user?.profile?.contact_email || "").trim();
+    const currentCoverImage = (user?.profile?.cover_image || "").trim();
+
+    const isGeneralDirty =
+      name.trim() !== currentName ||
+      username.trim() !== currentUsername ||
+      avatar.trim() !== currentAvatar ||
+      bio.trim() !== currentBio ||
+      category.trim() !== currentCategory ||
+      contactEmail.trim() !== currentContactEmail ||
+      coverImage.trim() !== currentCoverImage;
+
+    if (!isGeneralDirty) {
+      toast.info("No changes were made to update.");
+      return;
+    }
+
     updateMutation.mutate({
       name: name.trim(),
       username: username.trim(),
       avatar: avatar.trim() || null,
       bio: bio.trim() || null,
-      category,
+      category: category.trim() || null,
       contact_email: contactEmail.trim() || null,
       cover_image: coverImage.trim() || null,
     });
@@ -143,6 +165,31 @@ function ProfileSettingsPage() {
 
   const handleSaveSocial = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const currentInstagram = (
+      user?.profile?.social_links?.instagram || ""
+    ).trim();
+    const currentYoutube = (
+      user?.profile?.social_links?.youtube || ""
+    ).trim();
+    const currentTwitter = (
+      user?.profile?.social_links?.twitter || ""
+    ).trim();
+    const currentTiktok = (
+      user?.profile?.social_links?.tiktok || ""
+    ).trim();
+
+    const isSocialDirty =
+      instagram.trim() !== currentInstagram ||
+      youtube.trim() !== currentYoutube ||
+      twitter.trim() !== currentTwitter ||
+      tiktok.trim() !== currentTiktok;
+
+    if (!isSocialDirty) {
+      toast.info("No changes were made to update.");
+      return;
+    }
+
     updateMutation.mutate({
       social_links: {
         ...(instagram ? { instagram: instagram.trim() } : {}),
@@ -273,6 +320,7 @@ function ProfileSettingsPage() {
             onChange={(url) => setAvatar(url)}
             label="Avatar Image"
             placeholder="https://example.com/avatar.jpg"
+            recommendedDimensions="400 × 400px (1:1 Square)"
           />
 
           {/* Cover Image Upload */}
@@ -281,6 +329,11 @@ function ProfileSettingsPage() {
             onChange={(url) => setCoverImage(url)}
             label="Cover / Header Image"
             placeholder="https://example.com/cover.jpg"
+            minAspectRatio={1.8}
+            maxAspectRatio={4.5}
+            minWidth={800}
+            recommendedDimensions="1500 × 500px or 1200 × 400px (~3:1 wide cover)"
+            aspectRatioMessage="Square or portrait images cannot be uploaded for storefront covers. Please upload a wide cover banner (~3:1 ratio)."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
