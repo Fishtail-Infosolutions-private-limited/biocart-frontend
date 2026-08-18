@@ -21,6 +21,8 @@ import {
   LuUser,
 } from "react-icons/lu";
 
+import { copyToClipboard, shareOrCopyUrl } from "@/lib/utils";
+
 interface SingleProductPageProps {
   idOrSlug: string;
 }
@@ -81,34 +83,32 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
 
   const handleCopyCoupon = async () => {
     if (!product.coupon_code) return;
-    try {
-      await navigator.clipboard.writeText(product.coupon_code);
+    const success = await copyToClipboard(product.coupon_code);
+    if (success) {
       setCopiedCoupon(true);
       toast.success("Promo code copied!");
       setTimeout(() => setCopiedCoupon(false), 2200);
-    } catch {
-      /* ignore */
+    } else {
+      toast.error("Failed to copy promo code");
     }
   };
 
   const handleShare = async () => {
-    try {
-      if (typeof window !== "undefined") {
-        if (navigator.share) {
-          await navigator.share({
-            title: product.title,
-            text: product.short_description || product.title,
-            url: window.location.href,
-          });
-        } else {
-          await navigator.clipboard.writeText(window.location.href);
-          setCopiedShare(true);
-          toast.success("Product link copied to clipboard!");
-          setTimeout(() => setCopiedShare(false), 2000);
-        }
-      }
-    } catch {
-      /* ignore */
+    if (typeof window === "undefined") return;
+    const result = await shareOrCopyUrl({
+      title: product.title,
+      text: product.short_description || product.title,
+      url: window.location.href,
+    });
+
+    if (result === "copied") {
+      setCopiedShare(true);
+      toast.success("Product link copied to clipboard!");
+      setTimeout(() => setCopiedShare(false), 2000);
+    } else if (result === "shared") {
+      // Native share completed
+    } else {
+      toast.error("Failed to copy link");
     }
   };
 
