@@ -32,7 +32,11 @@ import {
 function extractErrorMessage(err: any, fallback: string): string {
   if (err?.response?.data?.errors) {
     const firstKey = Object.keys(err.response.data.errors)[0];
-    if (firstKey && Array.isArray(err.response.data.errors[firstKey]) && err.response.data.errors[firstKey][0]) {
+    if (
+      firstKey &&
+      Array.isArray(err.response.data.errors[firstKey]) &&
+      err.response.data.errors[firstKey][0]
+    ) {
       return err.response.data.errors[firstKey][0];
     }
   }
@@ -46,7 +50,9 @@ export default function AdminCategoriesPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(
+    null,
+  );
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   // Form State
@@ -65,17 +71,18 @@ export default function AdminCategoriesPage() {
   const categories: Category[] = Array.isArray(rawCategories)
     ? rawCategories
     : Array.isArray((rawCategories as unknown as { data: Category[] })?.data)
-    ? (rawCategories as unknown as { data: Category[] }).data
-    : Array.isArray(data)
-    ? (data as unknown as Category[])
-    : [];
+      ? (rawCategories as unknown as { data: Category[] }).data
+      : Array.isArray(data)
+        ? (data as unknown as Category[])
+        : [];
 
   // Filtered categories
   const filteredCategories = categories.filter(
     (cat) =>
       cat?.name?.toLowerCase().includes(search.toLowerCase()) ||
       cat?.slug?.toLowerCase().includes(search.toLowerCase()) ||
-      (cat?.description && cat.description.toLowerCase().includes(search.toLowerCase()))
+      (cat?.description &&
+        cat.description.toLowerCase().includes(search.toLowerCase())),
   );
 
   // Create Mutation
@@ -95,8 +102,13 @@ export default function AdminCategoriesPage() {
 
   // Update Mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateCategory>[1] }) =>
-      updateCategory(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: Parameters<typeof updateCategory>[1];
+    }) => updateCategory(id, data),
     onSuccess: (res) => {
       toast.success(res.message || "Category updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
@@ -139,7 +151,7 @@ export default function AdminCategoriesPage() {
     onError: (err: any) => {
       const msg = extractErrorMessage(
         err,
-        "Cannot delete category because it has associated products."
+        "Cannot delete category because it has associated products.",
       );
       toast.error(msg);
       setDeletingCategory(null);
@@ -218,16 +230,17 @@ export default function AdminCategoriesPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Category Management
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Create, update, and manage global product categories across the BioCart platform
+            Create, update, and manage global product categories across the
+            BioCart platform
           </p>
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
         >
           <LuPlus className="size-4" />
           <span>Add New Category</span>
@@ -249,12 +262,15 @@ export default function AdminCategoriesPage() {
       {/* Error State */}
       {isError && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-8 text-center">
-          <p className="text-sm font-bold text-destructive">
-            Failed to load categories: {(error as any)?.response?.data?.message || (error as any)?.message || "Network Error"}
+          <p className="text-sm font-semibold text-destructive">
+            Failed to load categories:{" "}
+            {(error as any)?.response?.data?.message ||
+              (error as any)?.message ||
+              "Network Error"}
           </p>
           <button
             onClick={() => refetch()}
-            className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 cursor-pointer"
+            className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer"
           >
             Retry Loading Categories
           </button>
@@ -268,11 +284,13 @@ export default function AdminCategoriesPage() {
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-8">
           <LuLayers className="size-10 text-muted-foreground/50" />
           <p className="text-sm font-semibold text-muted-foreground">
-            {search ? "No categories matching your search query." : "No categories found."}
+            {search
+              ? "No categories matching your search query."
+              : "No categories found."}
           </p>
           <button
             onClick={openCreateModal}
-            className="text-xs font-bold text-primary hover:underline cursor-pointer"
+            className="text-xs font-semibold text-primary hover:underline cursor-pointer"
           >
             + Create First Category
           </button>
@@ -284,19 +302,19 @@ export default function AdminCategoriesPage() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                     Icon & Name
                   </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                     Slug
                   </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                     Description
                   </th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                     Status (Click to Toggle)
                   </th>
-                  <th className="px-4 py-3 text-right font-bold text-muted-foreground">
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground">
                     Actions
                   </th>
                 </tr>
@@ -321,7 +339,7 @@ export default function AdminCategoriesPage() {
                             <LuFolderKanban className="size-4 text-primary" />
                           )}
                         </div>
-                        <span className="font-bold text-foreground">
+                        <span className="font-semibold text-foreground">
                           {cat.name}
                         </span>
                       </div>
@@ -344,16 +362,27 @@ export default function AdminCategoriesPage() {
                       <button
                         type="button"
                         onClick={() => toggleActiveMutation.mutate(cat)}
-                        disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables?.id === cat.id}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold transition-all cursor-pointer active:scale-95 border ${
+                        disabled={
+                          toggleActiveMutation.isPending &&
+                          toggleActiveMutation.variables?.id === cat.id
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-all cursor-pointer active:scale-95 border ${
                           cat.is_active !== false
                             ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/25"
                             : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25"
                         }`}
-                        title={cat.is_active !== false ? "Click to set Inactive" : "Click to set Active"}
+                        title={
+                          cat.is_active !== false
+                            ? "Click to set Inactive"
+                            : "Click to set Active"
+                        }
                       >
-                        <span className={`size-1.5 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`} />
-                        <span>{cat.is_active !== false ? "Active" : "Inactive"}</span>
+                        <span
+                          className={`size-1.5 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`}
+                        />
+                        <span>
+                          {cat.is_active !== false ? "Active" : "Inactive"}
+                        </span>
                       </button>
                     </td>
 
@@ -402,7 +431,7 @@ export default function AdminCategoriesPage() {
                     )}
                   </div>
                   <div className="flex flex-col overflow-hidden">
-                    <span className="truncate text-xs font-bold text-foreground">
+                    <span className="truncate text-xs font-semibold text-foreground">
                       {cat.name}
                     </span>
                     <span className="truncate text-[10px] text-muted-foreground font-mono">
@@ -416,15 +445,22 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={() => toggleActiveMutation.mutate(cat)}
-                    disabled={toggleActiveMutation.isPending && toggleActiveMutation.variables?.id === cat.id}
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold transition-all cursor-pointer active:scale-95 border ${
+                    disabled={
+                      toggleActiveMutation.isPending &&
+                      toggleActiveMutation.variables?.id === cat.id
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold transition-all cursor-pointer active:scale-95 border ${
                       cat.is_active !== false
                         ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30"
                         : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30"
                     }`}
                   >
-                    <span className={`size-1 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`} />
-                    <span>{cat.is_active !== false ? "Active" : "Inactive"}</span>
+                    <span
+                      className={`size-1 rounded-full ${cat.is_active !== false ? "bg-green-600" : "bg-red-600"}`}
+                    />
+                    <span>
+                      {cat.is_active !== false ? "Active" : "Inactive"}
+                    </span>
                   </button>
 
                   <button
@@ -455,8 +491,10 @@ export default function AdminCategoriesPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-foreground">
-                  {editingCategory ? `Edit Category: ${editingCategory.name}` : "Create New Category"}
+                <h2 className="text-base font-semibold text-foreground">
+                  {editingCategory
+                    ? `Edit Category: ${editingCategory.name}`
+                    : "Create New Category"}
                 </h2>
                 {isLoadingDetails && (
                   <LuLoader className="size-4 animate-spin text-primary" />
@@ -538,14 +576,16 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    disabled={createMutation.isPending || updateMutation.isPending}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                    disabled={
+                      createMutation.isPending || updateMutation.isPending
+                    }
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                   >
                     {createMutation.isPending || updateMutation.isPending ? (
                       <>

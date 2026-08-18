@@ -36,7 +36,9 @@ export default function InfluencerPage({ username }: { username: string }) {
   const urlPage = parseInt(searchParams.get("page") || "1", 10);
   const [page, setPage] = useState<number>(urlPage > 0 ? urlPage : 1);
   const [activeTab, setActiveTab] = useState<TabType>("all");
-  const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(null);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<
+    number | null
+  >(null);
 
   // Sync state if URL query param changes
   useEffect(() => {
@@ -60,14 +62,12 @@ export default function InfluencerPage({ username }: { username: string }) {
   });
 
   // 3. Fetch Single Collection Detail when user clicks a collection (GET /api/collections/{id})
-  const {
-    data: collectionDetailData,
-    isLoading: isLoadingCollectionDetail,
-  } = useQuery({
-    queryKey: ["public-collection-detail", selectedCollectionId],
-    queryFn: () => getPublicCollection(selectedCollectionId!),
-    enabled: Boolean(selectedCollectionId),
-  });
+  const { data: collectionDetailData, isLoading: isLoadingCollectionDetail } =
+    useQuery({
+      queryKey: ["public-collection-detail", selectedCollectionId],
+      queryFn: () => getPublicCollection(selectedCollectionId!),
+      enabled: Boolean(selectedCollectionId),
+    });
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -92,19 +92,24 @@ export default function InfluencerPage({ username }: { username: string }) {
   // Error State / 404
   if (isError || !data?.success) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorMsg = (error as any)?.response?.data?.message || "Influencer not found.";
+    const errorMsg =
+      (error as any)?.response?.data?.message || "Influencer not found.";
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
         <div className="flex size-16 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-4">
           <LuUserX className="size-8" />
         </div>
-        <h2 className="text-xl font-bold text-foreground">Influencer Not Found</h2>
+        <h2 className="text-xl font-semibold text-foreground">
+          Influencer Not Found
+        </h2>
         <p className="mt-1.5 max-w-sm text-xs text-muted-foreground leading-relaxed">
-          {errorMsg} The handle <strong className="text-foreground">@{username}</strong> does not exist or has been deactivated.
+          {errorMsg} The handle{" "}
+          <strong className="text-foreground">@{username}</strong> does not
+          exist or has been deactivated.
         </p>
         <Link
           href="/search"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
         >
           <LuArrowLeft className="size-4" />
           <span>Explore All Storefronts</span>
@@ -125,13 +130,17 @@ export default function InfluencerPage({ username }: { username: string }) {
 
   // Extract products list & pagination metadata safely
   let productsList: Product[] = [];
-  let meta: { current_page: number; last_page: number; total: number } | undefined = undefined;
+  let meta:
+    | { current_page: number; last_page: number; total: number }
+    | undefined = undefined;
 
   if (Array.isArray(products)) {
     productsList = products;
   } else if (products && typeof products === "object") {
     const rawProducts = products as Record<string, unknown>;
-    productsList = Array.isArray(rawProducts.data) ? (rawProducts.data as Product[]) : [];
+    productsList = Array.isArray(rawProducts.data)
+      ? (rawProducts.data as Product[])
+      : [];
     if (rawProducts.meta && typeof rawProducts.meta === "object") {
       const rawMeta = rawProducts.meta as Record<string, number>;
       meta = {
@@ -174,8 +183,8 @@ export default function InfluencerPage({ username }: { username: string }) {
   const collectionsList = Array.isArray(rawCollectionsData)
     ? rawCollectionsData
     : Array.isArray((rawCollectionsData as any)?.data)
-    ? (rawCollectionsData as any).data
-    : storefront.collections || [];
+      ? (rawCollectionsData as any).data
+      : storefront.collections || [];
 
   const activeCollectionDetail = collectionDetailData?.data;
 
@@ -185,13 +194,16 @@ export default function InfluencerPage({ username }: { username: string }) {
       <InfluencerHero influencer={influencer} />
 
       {/* 2. Navigation Tab Pills: All, Trending, Featured (Text Only) */}
-      <div id="storefront-tabs-section" className="bg-background pt-3 pb-2 border-b border-border/40">
+      <div
+        id="storefront-tabs-section"
+        className="bg-background pt-3 pb-2 border-b border-border/40"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
             {/* All Tab */}
             <button
               onClick={() => handleTabChange("all")}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "all"
                   ? "border border-foreground bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
@@ -203,7 +215,7 @@ export default function InfluencerPage({ username }: { username: string }) {
             {/* Trending Tab */}
             <button
               onClick={() => handleTabChange("trending")}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "trending"
                   ? "border border-foreground bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
@@ -215,7 +227,7 @@ export default function InfluencerPage({ username }: { username: string }) {
             {/* Featured Tab */}
             <button
               onClick={() => handleTabChange("featured")}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "featured"
                   ? "border border-foreground bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
@@ -250,19 +262,19 @@ export default function InfluencerPage({ username }: { username: string }) {
             <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
               <LuPackage className="size-7" />
             </div>
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="text-base font-semibold text-foreground">
               {activeTab === "all"
                 ? "No Products Found"
                 : activeTab === "trending"
-                ? "No Trending Products"
-                : "No Featured Products"}
+                  ? "No Trending Products"
+                  : "No Featured Products"}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground max-w-xs leading-relaxed">
               {activeTab === "all"
                 ? "No product items are currently available on this storefront."
                 : activeTab === "trending"
-                ? "This creator hasn't marked any items as trending yet."
-                : "This creator hasn't marked any items as featured yet."}
+                  ? "This creator hasn't marked any items as trending yet."
+                  : "This creator hasn't marked any items as featured yet."}
             </p>
           </div>
         )}
@@ -274,7 +286,7 @@ export default function InfluencerPage({ username }: { username: string }) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
               <div>
-                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                   <LuLayers className="size-5 text-primary" />
                   Collections
                 </h2>
@@ -293,12 +305,12 @@ export default function InfluencerPage({ username }: { username: string }) {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
                         Collection
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                       {collection.name}
                     </h3>
                     {collection.description && (
@@ -308,7 +320,7 @@ export default function InfluencerPage({ username }: { username: string }) {
                     )}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-bold text-primary">
+                  <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-semibold text-primary">
                     <span>View Products</span>
                     <LuChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -333,10 +345,10 @@ export default function InfluencerPage({ username }: { username: string }) {
             <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 bg-card sticky top-0 z-10">
               <div className="min-w-0 flex-1 pr-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                     Collection
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
                     {activeCollectionDetail?.name || "Collection"}
                   </h3>
                 </div>
@@ -363,7 +375,8 @@ export default function InfluencerPage({ username }: { username: string }) {
                   <LuLoader className="size-6 animate-spin text-primary" />
                   <span>Loading collection items...</span>
                 </div>
-              ) : activeCollectionDetail?.products && activeCollectionDetail.products.length > 0 ? (
+              ) : activeCollectionDetail?.products &&
+                activeCollectionDetail.products.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {activeCollectionDetail.products.map((product: Product) => (
                     <ProductCard key={product.id} product={product} />

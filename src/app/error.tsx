@@ -44,7 +44,7 @@ export default function RootError({ error, reset }: ErrorProps) {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
           >
             <LuRefreshCw className="size-3.5" />
             <span>Try Again</span>
@@ -52,7 +52,7 @@ export default function RootError({ error, reset }: ErrorProps) {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground shadow-2xs hover:bg-muted/40 active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted/40 active:scale-95 transition-all"
           >
             <LuArrowLeft className="size-3.5" />
             <span>Go to Home</span>

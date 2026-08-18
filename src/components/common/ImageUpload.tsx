@@ -115,7 +115,7 @@ export function ImageUpload({
           <button
             type="button"
             onClick={handleUrlSubmit}
-            className="flex items-center gap-1 rounded-xl bg-primary px-3 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+            className="flex items-center gap-1 rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             <LuCheck className="size-3.5" />
             <span>Apply</span>
@@ -139,7 +139,7 @@ export function ImageUpload({
                 />
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">
-                <span className="truncate text-xs font-bold text-foreground">
+                <span className="truncate text-xs font-semibold text-foreground">
                   Uploaded Image
                 </span>
               </div>
@@ -165,7 +165,7 @@ export function ImageUpload({
               {isUploading ? (
                 <div className="flex flex-col items-center gap-2 py-2">
                   <LuLoader className="size-7 animate-spin text-primary" />
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-xs font-semibold text-foreground">
                     Uploading image... {uploadProgress}%
                   </span>
                   <div className="h-1.5 w-36 overflow-hidden rounded-full bg-muted">
@@ -181,7 +181,7 @@ export function ImageUpload({
                     <LuUpload className="size-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-foreground">
+                    <p className="text-xs font-semibold text-foreground">
                       Click to upload image
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">

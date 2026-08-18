@@ -112,7 +112,9 @@ function SortableProductCard({
   };
 
   const price = parseFloat(product.price);
-  const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
+  const discountPrice = product.discount_price
+    ? parseFloat(product.discount_price)
+    : null;
   const hasDiscount = discountPrice !== null && discountPrice < price;
   const mainImage = product.images?.[0] || null;
 
@@ -124,8 +126,8 @@ function SortableProductCard({
         isDragging
           ? "border-primary ring-2 ring-primary/40 shadow-xl"
           : product.is_active === false
-          ? "border-border/80 bg-muted/20 opacity-75"
-          : "border-border hover:border-primary/40"
+            ? "border-border/80 bg-muted/20 opacity-75"
+            : "border-border hover:border-primary/40"
       }`}
     >
       {/* Top Section: Image & Quick Badges */}
@@ -150,7 +152,7 @@ function SortableProductCard({
               {...listeners}
               className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/60 backdrop-blur-xs cursor-grab active:cursor-grabbing text-white"
             >
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/20 px-3.5 py-2 backdrop-blur-md text-xs font-bold text-white shadow-lg border border-white/30 hover:bg-white/30 transition-all">
+              <div className="flex items-center gap-1.5 rounded-xl bg-white/20 px-3.5 py-2 backdrop-blur-md text-xs font-semibold text-white shadow-lg border border-white/30 hover:bg-white/30 transition-all">
                 <LuGripVertical className="size-4 text-amber-400" />
                 <span>Drag to Reorder</span>
               </div>
@@ -170,17 +172,17 @@ function SortableProductCard({
           {/* Top Status Badges */}
           <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
             {product.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs backdrop-blur-md">
                 <LuStar className="size-3 fill-white" /> Featured
               </span>
             )}
             {product.is_trending && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground shadow-xs backdrop-blur-md">
                 <LuFlame className="size-3 fill-primary-foreground" /> Trending
               </span>
             )}
             {product.is_active === false && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-md">
                 <LuEyeOff className="size-3" /> Hidden
               </span>
             )}
@@ -221,18 +223,20 @@ function SortableProductCard({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             {product.category ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                 <LuTag className="size-3" /> {product.category.name}
               </span>
             ) : (
-              <span className="text-[10px] text-muted-foreground font-medium">Uncategorized</span>
+              <span className="text-[10px] text-muted-foreground font-medium">
+                Uncategorized
+              </span>
             )}
             <span className="text-[10px] text-muted-foreground font-mono">
               #{product.display_order ?? idx}
             </span>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="text-sm font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
             {product.title}
           </h3>
 
@@ -264,14 +268,20 @@ function SortableProductCard({
             type="button"
             onClick={() => onToggleFeatured(product.id)}
             disabled={isFeaturedPending}
-            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-semibold transition-all border active:scale-95 cursor-pointer ${
               product.is_featured
                 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
                 : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30"
             }`}
-            title={product.is_featured ? "Featured on storefront" : "Click to feature"}
+            title={
+              product.is_featured
+                ? "Featured on storefront"
+                : "Click to feature"
+            }
           >
-            <LuStar className={`size-3.5 ${product.is_featured ? "fill-amber-500 text-amber-500" : ""}`} />
+            <LuStar
+              className={`size-3.5 ${product.is_featured ? "fill-amber-500 text-amber-500" : ""}`}
+            />
             <span>{product.is_featured ? "Featured" : "Feature"}</span>
           </button>
 
@@ -280,14 +290,20 @@ function SortableProductCard({
             type="button"
             onClick={() => onToggleTrending(product.id)}
             disabled={isTrendingPending}
-            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-semibold transition-all border active:scale-95 cursor-pointer ${
               product.is_trending
                 ? "bg-primary/15 text-primary border-primary/30"
                 : "bg-muted/40 text-muted-foreground border-border/80 hover:bg-primary/10 hover:text-primary hover:border-primary/30"
             }`}
-            title={product.is_trending ? "Trending product" : "Click to mark trending"}
+            title={
+              product.is_trending
+                ? "Trending product"
+                : "Click to mark trending"
+            }
           >
-            <LuFlame className={`size-3.5 ${product.is_trending ? "fill-primary text-primary" : ""}`} />
+            <LuFlame
+              className={`size-3.5 ${product.is_trending ? "fill-primary text-primary" : ""}`}
+            />
             <span>{product.is_trending ? "Trending" : "Trend"}</span>
           </button>
 
@@ -296,12 +312,16 @@ function SortableProductCard({
             type="button"
             onClick={() => onToggleActive(product.id)}
             disabled={isActivePending}
-            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-bold transition-all border active:scale-95 cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-[10px] font-semibold transition-all border active:scale-95 cursor-pointer ${
               product.is_active !== false
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
                 : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
             }`}
-            title={product.is_active !== false ? "Visible on storefront" : "Hidden from storefront"}
+            title={
+              product.is_active !== false
+                ? "Visible on storefront"
+                : "Hidden from storefront"
+            }
           >
             {product.is_active !== false ? (
               <>
@@ -321,7 +341,7 @@ function SortableProductCard({
         <button
           type="button"
           onClick={() => onManageAffiliates(product)}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-1.5 text-xs font-bold text-muted-foreground hover:border-blue-600 hover:text-blue-600 transition-colors cursor-pointer"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-1.5 text-xs font-semibold text-muted-foreground hover:border-blue-600 hover:text-blue-600 transition-colors cursor-pointer"
         >
           <LuLink className="size-3.5" />
           <span>Manage Affiliate Links</span>
@@ -334,7 +354,9 @@ function SortableProductCard({
 export function ProductManagementPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "hidden" | "featured" | "trending">("all");
+  const [filterStatus, setFilterStatus] = useState<
+    "all" | "active" | "hidden" | "featured" | "trending"
+  >("all");
   const [isReordering, setIsReordering] = useState(false);
 
   // Local state for products list to enable smooth local DnD before saving
@@ -345,7 +367,8 @@ export function ProductManagementPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
-  const [managingAffiliateProduct, setManagingAffiliateProduct] = useState<Product | null>(null);
+  const [managingAffiliateProduct, setManagingAffiliateProduct] =
+    useState<Product | null>(null);
 
   // Product Form State (Cleaned - without affiliate link inputs)
   const [formData, setFormData] = useState({
@@ -380,7 +403,7 @@ export function ProductManagementPage() {
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   // Fetch Categories
@@ -399,8 +422,8 @@ export function ProductManagementPage() {
   const productsList: Product[] = Array.isArray(data?.data)
     ? data.data
     : Array.isArray((data?.data as unknown as { data: Product[] })?.data)
-    ? (data?.data as unknown as { data: Product[] }).data
-    : [];
+      ? (data?.data as unknown as { data: Product[] }).data
+      : [];
 
   // Synchronize items when productsList changes (unless user is actively dragging/modifying order)
   useEffect(() => {
@@ -428,11 +451,18 @@ export function ProductManagementPage() {
     onSuccess: (res) => {
       toast.success(res.message || "Affiliate link added successfully!");
       refetchAffiliateLinks();
-      setAffiliateForm({ store_name: "", store_logo: "", affiliate_url: "", is_primary: false });
+      setAffiliateForm({
+        store_name: "",
+        store_logo: "",
+        affiliate_url: "",
+        is_primary: false,
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to add affiliate link.");
+      toast.error(
+        err.response?.data?.message || "Failed to add affiliate link.",
+      );
     },
   });
 
@@ -469,7 +499,9 @@ export function ProductManagementPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update featured status");
+      toast.error(
+        err.response?.data?.message || "Failed to update featured status",
+      );
     },
   });
 
@@ -481,7 +513,9 @@ export function ProductManagementPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update trending status");
+      toast.error(
+        err.response?.data?.message || "Failed to update trending status",
+      );
     },
   });
 
@@ -519,7 +553,8 @@ export function ProductManagementPage() {
   });
 
   const reorderMutation = useMutation({
-    mutationFn: (orders: { id: number; display_order: number }[]) => reorderProducts(orders),
+    mutationFn: (orders: { id: number; display_order: number }[]) =>
+      reorderProducts(orders),
     onSuccess: (res) => {
       toast.success(res.message || "Product display order saved!");
       setHasPendingOrderChanges(false);
@@ -528,7 +563,9 @@ export function ProductManagementPage() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to save product order.");
+      toast.error(
+        err.response?.data?.message || "Failed to save product order.",
+      );
     },
   });
 
@@ -555,12 +592,17 @@ export function ProductManagementPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleOpenEditModal = (prod: any) => {
     setEditingProduct(prod);
-    const imageList = (prod.images || [])
-      .filter((img: string | null): img is string => Boolean(img && img.trim()));
+    const imageList = (prod.images || []).filter(
+      (img: string | null): img is string => Boolean(img && img.trim()),
+    );
 
     setFormData({
       title: prod.title || "",
-      category_id: prod.category_id ? String(prod.category_id) : prod.category?.id ? String(prod.category.id) : "",
+      category_id: prod.category_id
+        ? String(prod.category_id)
+        : prod.category?.id
+          ? String(prod.category.id)
+          : "",
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
       review: prod.review || "",
@@ -594,7 +636,9 @@ export function ProductManagementPage() {
       review: formData.review.trim() || null,
       images: formData.images.filter((img) => Boolean(img && img.trim())),
       price: Number(formData.price),
-      discount_price: formData.discount_price ? Number(formData.discount_price) : null,
+      discount_price: formData.discount_price
+        ? Number(formData.discount_price)
+        : null,
       coupon_code: formData.coupon_code.trim() || null,
       is_featured: formData.is_featured,
       is_trending: formData.is_trending,
@@ -659,11 +703,12 @@ export function ProductManagementPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             My Products Catalog
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Manage your curated products, prices, reviews, descriptions, and storefront display order
+            Manage your curated products, prices, reviews, descriptions, and
+            storefront display order
           </p>
         </div>
 
@@ -671,7 +716,7 @@ export function ProductManagementPage() {
           {/* Toggle Reordering Mode Button */}
           <button
             onClick={() => setIsReordering(!isReordering)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
               isReordering || hasPendingOrderChanges
                 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40"
                 : "border border-border bg-card text-foreground hover:bg-muted"
@@ -684,7 +729,7 @@ export function ProductManagementPage() {
           {/* Add Product Button */}
           <button
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
           >
             <LuPlus className="size-4" />
             <span>Add New Product</span>
@@ -696,28 +741,34 @@ export function ProductManagementPage() {
       {hasPendingOrderChanges && (
         <div className="sticky top-4 z-30 flex items-center justify-between rounded-2xl border border-amber-500/40 bg-amber-500/10 backdrop-blur-md p-4 shadow-lg animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500 text-white font-bold">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500 text-white font-semibold">
               <LuArrowUpDown className="size-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-foreground">You have unsaved display order changes!</p>
-              <p className="text-[11px] text-muted-foreground">Click save order to apply changes to your live storefront.</p>
+              <p className="text-xs font-semibold text-foreground">
+                You have unsaved display order changes!
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Click save order to apply changes to your live storefront.
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleDiscardOrderChanges}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
             >
               <LuRotateCcw className="size-3.5" /> Discard
             </button>
             <button
               onClick={handleSaveOrder}
               disabled={reorderMutation.isPending}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-700 active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <LuSave className="size-3.5" />
-              <span>{reorderMutation.isPending ? "Saving..." : "Save Order"}</span>
+              <span>
+                {reorderMutation.isPending ? "Saving..." : "Save Order"}
+              </span>
             </button>
           </div>
         </div>
@@ -749,7 +800,7 @@ export function ProductManagementPage() {
             <button
               key={tab.id}
               onClick={() => setFilterStatus(tab.id as typeof filterStatus)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 filterStatus === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -767,7 +818,9 @@ export function ProductManagementPage() {
       ) : filteredProducts.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border p-8 text-center bg-card">
           <LuShoppingCart className="size-12 text-muted-foreground/30" />
-          <h3 className="text-base font-bold text-foreground">No Products Found</h3>
+          <h3 className="text-base font-semibold text-foreground">
+            No Products Found
+          </h3>
           <p className="text-xs text-muted-foreground max-w-sm">
             {searchTerm
               ? "No products match your search query."
@@ -775,7 +828,7 @@ export function ProductManagementPage() {
           </p>
           <button
             onClick={handleOpenAddModal}
-            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground cursor-pointer"
+            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground cursor-pointer"
           >
             <LuPlus className="size-4" /> Add Your First Product
           </button>
@@ -799,7 +852,9 @@ export function ProductManagementPage() {
                   isReordering={isReordering || hasPendingOrderChanges}
                   onEdit={handleOpenEditModal}
                   onDelete={(prod) => setDeletingProduct(prod)}
-                  onManageAffiliates={(prod) => setManagingAffiliateProduct(prod)}
+                  onManageAffiliates={(prod) =>
+                    setManagingAffiliateProduct(prod)
+                  }
                   onToggleFeatured={(id) => toggleFeaturedMutation.mutate(id)}
                   onToggleTrending={(id) => toggleTrendingMutation.mutate(id)}
                   onToggleActive={(id) => toggleActiveMutation.mutate(id)}
@@ -830,8 +885,10 @@ export function ProductManagementPage() {
           <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <h2 className="text-base font-bold text-foreground">
-                {editingProduct ? `Edit Product: ${editingProduct.title}` : "Add New Product"}
+              <h2 className="text-base font-semibold text-foreground">
+                {editingProduct
+                  ? `Edit Product: ${editingProduct.title}`
+                  : "Add New Product"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -842,7 +899,10 @@ export function ProductManagementPage() {
             </div>
 
             {/* Modal Body / Form */}
-            <form onSubmit={handleSubmitForm} className="flex-1 overflow-y-auto p-6 space-y-4">
+            <form
+              onSubmit={handleSubmitForm}
+              className="flex-1 overflow-y-auto p-6 space-y-4"
+            >
               {/* Product Title */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-foreground">
@@ -852,7 +912,9 @@ export function ProductManagementPage() {
                   type="text"
                   placeholder="e.g. Wireless Headphones Pro"
                   value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, title: e.target.value })
+                  }
                   required
                 />
               </div>
@@ -864,7 +926,9 @@ export function ProductManagementPage() {
                 </label>
                 <select
                   value={formData.category_id}
-                  onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, category_id: e.target.value })
+                  }
                   className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
                 >
                   <option value="">Select a Category (Optional)</option>
@@ -887,7 +951,9 @@ export function ProductManagementPage() {
                     step="0.01"
                     placeholder="99.99"
                     value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, price: e.target.value })
+                    }
                     required
                   />
                 </div>
@@ -900,7 +966,12 @@ export function ProductManagementPage() {
                     step="0.01"
                     placeholder="79.99 (Optional)"
                     value={formData.discount_price}
-                    onChange={(e) => setFormData({ ...formData, discount_price: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        discount_price: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -915,7 +986,9 @@ export function ProductManagementPage() {
                     type="text"
                     placeholder="e.g. SAVE20"
                     value={formData.coupon_code}
-                    onChange={(e) => setFormData({ ...formData, coupon_code: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, coupon_code: e.target.value })
+                    }
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -926,7 +999,12 @@ export function ProductManagementPage() {
                     type="text"
                     placeholder="e.g. Premium sound with 30-hour battery"
                     value={formData.short_description}
-                    onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        short_description: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -941,7 +1019,9 @@ export function ProductManagementPage() {
                   rows={2}
                   placeholder="e.g. These are my top pick for gaming and music!"
                   value={formData.review}
-                  onChange={(e) => setFormData({ ...formData, review: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, review: e.target.value })
+                  }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
               </div>
@@ -956,7 +1036,12 @@ export function ProductManagementPage() {
                   rows={3}
                   placeholder="Noise cancelling, comfortable fit, long battery life, premium sound..."
                   value={formData.full_description}
-                  onChange={(e) => setFormData({ ...formData, full_description: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      full_description: e.target.value,
+                    })
+                  }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
               </div>
@@ -974,7 +1059,9 @@ export function ProductManagementPage() {
                   <input
                     type="checkbox"
                     checked={formData.is_active}
-                    onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, is_active: e.target.checked })
+                    }
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Active (Visible on Storefront)</span>
@@ -984,7 +1071,12 @@ export function ProductManagementPage() {
                   <input
                     type="checkbox"
                     checked={formData.is_featured}
-                    onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        is_featured: e.target.checked,
+                      })
+                    }
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Feature Product</span>
@@ -994,7 +1086,12 @@ export function ProductManagementPage() {
                   <input
                     type="checkbox"
                     checked={formData.is_trending}
-                    onChange={(e) => setFormData({ ...formData, is_trending: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        is_trending: e.target.checked,
+                      })
+                    }
                     className="size-4 rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Mark as Trending</span>
@@ -1006,22 +1103,22 @@ export function ProductManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                  className="rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   <LuCheck className="size-4" />
                   <span>
                     {saveMutation.isPending
                       ? "Saving..."
                       : editingProduct
-                      ? "Update Product"
-                      : "Create Product"}
+                        ? "Update Product"
+                        : "Create Product"}
                   </span>
                 </button>
               </div>
@@ -1039,7 +1136,7 @@ export function ProductManagementPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 className="text-base font-semibold text-foreground">
                   Manage Affiliate Links
                 </h3>
                 <p className="text-xs text-muted-foreground truncate max-w-sm">
@@ -1057,7 +1154,7 @@ export function ProductManagementPage() {
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {/* Existing Links List */}
               <div>
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3">
+                <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3">
                   Current Stores & Links ({affiliateLinksList.length})
                 </h4>
 
@@ -1067,7 +1164,8 @@ export function ProductManagementPage() {
                   </div>
                 ) : affiliateLinksList.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                    No affiliate links added yet. Add your primary store link below!
+                    No affiliate links added yet. Add your primary store link
+                    below!
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5">
@@ -1090,7 +1188,7 @@ export function ProductManagementPage() {
                           )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-foreground truncate">
+                              <span className="text-xs font-semibold text-foreground truncate">
                                 {link.store_name}
                               </span>
                               {link.is_primary && (
@@ -1122,7 +1220,9 @@ export function ProductManagementPage() {
                           </a>
                           <button
                             type="button"
-                            onClick={() => deleteAffiliateMutation.mutate(link.id)}
+                            onClick={() =>
+                              deleteAffiliateMutation.mutate(link.id)
+                            }
                             disabled={deleteAffiliateMutation.isPending}
                             className="flex size-7 items-center justify-center rounded-lg text-destructive hover:bg-destructive/10 cursor-pointer disabled:opacity-50"
                             title="Delete Link"
@@ -1138,14 +1238,17 @@ export function ProductManagementPage() {
 
               {/* Add New Affiliate Link Form */}
               <div className="rounded-2xl border border-border bg-muted/20 p-4 space-y-3">
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
                   Add New Store Link
                 </h4>
 
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    if (!affiliateForm.store_name.trim() || !affiliateForm.affiliate_url.trim()) {
+                    if (
+                      !affiliateForm.store_name.trim() ||
+                      !affiliateForm.affiliate_url.trim()
+                    ) {
                       toast.error("Store name and affiliate URL are required.");
                       return;
                     }
@@ -1163,7 +1266,10 @@ export function ProductManagementPage() {
                         placeholder="e.g. Amazon, BestBuy"
                         value={affiliateForm.store_name}
                         onChange={(e) =>
-                          setAffiliateForm({ ...affiliateForm, store_name: e.target.value })
+                          setAffiliateForm({
+                            ...affiliateForm,
+                            store_name: e.target.value,
+                          })
                         }
                         required
                       />
@@ -1176,7 +1282,10 @@ export function ProductManagementPage() {
                       <ImageUpload
                         value={affiliateForm.store_logo}
                         onChange={(url) =>
-                          setAffiliateForm({ ...affiliateForm, store_logo: url })
+                          setAffiliateForm({
+                            ...affiliateForm,
+                            store_logo: url,
+                          })
                         }
                       />
                     </div>
@@ -1191,7 +1300,10 @@ export function ProductManagementPage() {
                       placeholder="https://..."
                       value={affiliateForm.affiliate_url}
                       onChange={(e) =>
-                        setAffiliateForm({ ...affiliateForm, affiliate_url: e.target.value })
+                        setAffiliateForm({
+                          ...affiliateForm,
+                          affiliate_url: e.target.value,
+                        })
                       }
                       required
                     />
@@ -1203,7 +1315,10 @@ export function ProductManagementPage() {
                         type="checkbox"
                         checked={affiliateForm.is_primary}
                         onChange={(e) =>
-                          setAffiliateForm({ ...affiliateForm, is_primary: e.target.checked })
+                          setAffiliateForm({
+                            ...affiliateForm,
+                            is_primary: e.target.checked,
+                          })
                         }
                         className="rounded border-border text-primary focus:ring-primary"
                       />
@@ -1213,10 +1328,14 @@ export function ProductManagementPage() {
                     <button
                       type="submit"
                       disabled={createAffiliateMutation.isPending}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                     >
                       <LuPlus className="size-3.5" />
-                      <span>{createAffiliateMutation.isPending ? "Adding..." : "Add Link"}</span>
+                      <span>
+                        {createAffiliateMutation.isPending
+                          ? "Adding..."
+                          : "Add Link"}
+                      </span>
                     </button>
                   </div>
                 </form>
@@ -1244,4 +1363,3 @@ export function ProductManagementPage() {
 }
 
 export default ProductManagementPage;
-

@@ -46,25 +46,37 @@ function FeaturedProducts({ products }: FeaturedProductsProps) {
         });
       }
     },
-    [totalPages]
+    [totalPages],
   );
 
   // Generate page numbers with ellipsis
   const getPageNumbers = (): (number | "...")[] => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    if (totalPages <= 5)
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
     const pages: (number | "...")[] = [];
     if (currentPage <= 3) {
       pages.push(1, 2, 3, "...", totalPages);
     } else if (currentPage >= totalPages - 2) {
       pages.push(1, "...", totalPages - 2, totalPages - 1, totalPages);
     } else {
-      pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
+      pages.push(
+        1,
+        "...",
+        currentPage - 1,
+        currentPage,
+        currentPage + 1,
+        "...",
+        totalPages,
+      );
     }
     return pages;
   };
 
   return (
-    <section id="featured-products-section" className="mx-auto max-w-7xl px-4 py-10 scroll-mt-4">
+    <section
+      id="featured-products-section"
+      className="mx-auto max-w-7xl px-4 py-10 scroll-mt-4"
+    >
       {/* Section Header */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -72,7 +84,7 @@ function FeaturedProducts({ products }: FeaturedProductsProps) {
             <LuStar className="size-4.5 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">
+            <h2 className="text-lg font-semibold text-foreground sm:text-xl">
               Featured Picks
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -146,7 +158,7 @@ function FeaturedProducts({ products }: FeaturedProductsProps) {
                 <button
                   key={pageNum}
                   onClick={() => goToPage(pageNum)}
-                  className={`flex size-9 items-center justify-center rounded-xl text-xs font-bold transition-all ${
+                  className={`flex size-9 items-center justify-center rounded-xl text-xs font-semibold transition-all ${
                     currentPage === pageNum
                       ? "bg-primary text-primary-foreground shadow-md"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -154,7 +166,7 @@ function FeaturedProducts({ products }: FeaturedProductsProps) {
                 >
                   {pageNum}
                 </button>
-              )
+              ),
             )}
 
             {/* Next */}
@@ -170,7 +182,8 @@ function FeaturedProducts({ products }: FeaturedProductsProps) {
 
           {/* Info Text */}
           <p className="text-[11px] text-muted-foreground">
-            Showing {startIdx + 1}–{Math.min(startIdx + pageSize, products.length)} of{" "}
+            Showing {startIdx + 1}–
+            {Math.min(startIdx + pageSize, products.length)} of{" "}
             {products.length} featured products
           </p>
         </div>

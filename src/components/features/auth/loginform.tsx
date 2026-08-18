@@ -79,7 +79,7 @@ function LoginForm() {
         setRequiresVerification(true);
         setUnverifiedEmail(emailToVerify);
         setErrorMessage(
-          respData?.message || "Please verify your email address first."
+          respData?.message || "Please verify your email address first.",
         );
         return;
       }
@@ -116,15 +116,19 @@ function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="mt-6 flex flex-col gap-4"
+    >
       {/* Registration Success Banner */}
       {registeredSuccess && !requiresVerification && !errorMessage && (
         <div className="flex items-start gap-2.5 rounded-xl border border-green-500/30 bg-green-500/10 p-3.5 text-xs font-medium text-green-800 dark:text-green-200">
           <LuCircleCheck className="mt-0.5 size-4 shrink-0 text-green-600 dark:text-green-400" />
           <div>
-            <p className="font-bold">Registration Successful!</p>
+            <p className="font-semibold">Registration Successful!</p>
             <p className="mt-0.5 text-muted-foreground">
-              Please check your email inbox to verify your account before logging in.
+              Please check your email inbox to verify your account before
+              logging in.
             </p>
           </div>
         </div>
@@ -137,7 +141,7 @@ function LoginForm() {
             <LuMailWarning className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div className="flex flex-col gap-2">
               <div>
-                <p className="font-bold text-amber-900 dark:text-amber-200">
+                <p className="font-semibold text-amber-900 dark:text-amber-200">
                   Please verify your email address first
                 </p>
                 <p className="mt-1 text-muted-foreground">
@@ -153,7 +157,7 @@ function LoginForm() {
                   type="button"
                   onClick={() => resendMutation.mutate(unverifiedEmail)}
                   disabled={resendMutation.isPending}
-                  className="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50"
                 >
                   {resendMutation.isPending ? (
                     <>
@@ -185,7 +189,10 @@ function LoginForm() {
 
       {/* Email Field */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-xs font-semibold text-foreground">
+        <label
+          htmlFor="email"
+          className="text-xs font-semibold text-foreground"
+        >
           Email Address
         </label>
         <div className="relative">
@@ -261,7 +268,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loginMutation.isPending}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
       >
         {loginMutation.isPending ? (
           <>

@@ -14,11 +14,10 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
   return (
     <section className="py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Trending Products
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -38,7 +37,9 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
           {products.map((product) => {
             const firstImage =
-              product.images && product.images.length > 0 ? product.images[0] : null;
+              product.images && product.images.length > 0
+                ? product.images[0]
+                : null;
 
             return (
               <Link
@@ -72,12 +73,15 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
                 {/* Info Content */}
                 <div className="flex flex-1 flex-col p-4 justify-between">
                   <div>
-                    <h3 className="line-clamp-1 text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h3 className="line-clamp-1 text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                       {product.title}
                     </h3>
                     {product.influencer && (
                       <p className="mt-1 text-[11px] text-muted-foreground truncate">
-                        by <span className="font-semibold text-foreground">@{product.influencer.username}</span>
+                        by{" "}
+                        <span className="font-semibold text-foreground">
+                          @{product.influencer.username}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -92,7 +96,6 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
             );
           })}
         </div>
-
       </div>
     </section>
   );

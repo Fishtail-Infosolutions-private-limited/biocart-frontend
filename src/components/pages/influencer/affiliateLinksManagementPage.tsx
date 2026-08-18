@@ -30,7 +30,9 @@ import {
 
 function AffiliateLinksManagementPage() {
   const queryClient = useQueryClient();
-  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<number | null>(
+    null,
+  );
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -56,8 +58,8 @@ function AffiliateLinksManagementPage() {
   const products: Product[] = Array.isArray(rawProductsData)
     ? rawProductsData
     : Array.isArray((rawProductsData as { data?: Product[] })?.data)
-    ? ((rawProductsData as { data: Product[] }).data || [])
-    : [];
+      ? (rawProductsData as { data: Product[] }).data || []
+      : [];
 
   const currentProductId = selectedProductId || products[0]?.id || 0;
 
@@ -84,12 +86,16 @@ function AffiliateLinksManagementPage() {
       toast.success(res.message || "Affiliate link saved successfully!");
       setIsModalOpen(false);
       setEditingLink(null);
-      queryClient.invalidateQueries({ queryKey: ["affiliate-links", currentProductId] });
+      queryClient.invalidateQueries({
+        queryKey: ["affiliate-links", currentProductId],
+      });
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to save affiliate link.");
+      toast.error(
+        err.response?.data?.message || "Failed to save affiliate link.",
+      );
     },
   });
 
@@ -98,11 +104,15 @@ function AffiliateLinksManagementPage() {
     onSuccess: (res) => {
       toast.success(res.message || "Affiliate link deleted.");
       setDeletingLink(null);
-      queryClient.invalidateQueries({ queryKey: ["affiliate-links", currentProductId] });
+      queryClient.invalidateQueries({
+        queryKey: ["affiliate-links", currentProductId],
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to delete affiliate link.");
+      toast.error(
+        err.response?.data?.message || "Failed to delete affiliate link.",
+      );
       setDeletingLink(null);
     },
   });
@@ -164,7 +174,7 @@ function AffiliateLinksManagementPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Affiliate Links
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -183,9 +193,13 @@ function AffiliateLinksManagementPage() {
 
       {/* Select Product Selector */}
       <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <label className="text-xs font-bold text-foreground">Select Product:</label>
+        <label className="text-xs font-semibold text-foreground">
+          Select Product:
+        </label>
         {products.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No products available. Please create a product first.</p>
+          <p className="text-xs text-muted-foreground">
+            No products available. Please create a product first.
+          </p>
         ) : (
           <Select
             value={currentProductId}
@@ -208,9 +222,12 @@ function AffiliateLinksManagementPage() {
           <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 mb-3">
             <LuLink className="size-7 text-primary" />
           </div>
-          <h3 className="text-base font-bold text-foreground">No affiliate links added</h3>
+          <h3 className="text-base font-semibold text-foreground">
+            No affiliate links added
+          </h3>
           <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Add store affiliate links (Amazon, Walmart, Target, Daraz, etc.) to start earning commission!
+            Add store affiliate links (Amazon, Walmart, Target, Daraz, etc.) to
+            start earning commission!
           </p>
           <button
             onClick={handleOpenAddModal}
@@ -230,18 +247,22 @@ function AffiliateLinksManagementPage() {
               <div className="flex items-center gap-3">
                 <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
                   {link.store_logo ? (
-                    <img src={link.store_logo} alt={link.store_name} className="h-full w-full object-contain p-1" />
+                    <img
+                      src={link.store_logo}
+                      alt={link.store_name}
+                      className="h-full w-full object-contain p-1"
+                    />
                   ) : (
                     <LuShoppingBag className="size-6 text-primary" />
                   )}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground">
+                    <span className="text-sm font-semibold text-foreground">
                       {link.store_name}
                     </span>
                     {link.is_primary && (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                         Primary Store Button
                       </span>
                     )}
@@ -252,7 +273,9 @@ function AffiliateLinksManagementPage() {
                     rel="noopener noreferrer"
                     className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
                   >
-                    <span className="line-clamp-1 max-w-xs">{link.affiliate_url}</span>
+                    <span className="line-clamp-1 max-w-xs">
+                      {link.affiliate_url}
+                    </span>
                     <LuExternalLink className="size-3 shrink-0" />
                   </a>
                 </div>
@@ -291,7 +314,7 @@ function AffiliateLinksManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="flex w-full max-w-md flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 {editingLink ? "Edit Store Link" : "Add Store Link"}
               </h2>
               <button
@@ -306,15 +329,23 @@ function AffiliateLinksManagementPage() {
               {/* Product Selector */}
               {!editingLink && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-foreground">Target Product *</label>
+                  <label className="text-xs font-semibold text-foreground">
+                    Target Product *
+                  </label>
                   <select
                     value={formData.product_id}
-                    onChange={(e) => setFormData({ ...formData, product_id: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        product_id: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
                   >
                     {products.map((prod: Product) => (
                       <option key={prod.id} value={prod.id}>
-                        {prod.title} (${parseFloat(String(prod.price)).toFixed(2)})
+                        {prod.title} ($
+                        {parseFloat(String(prod.price)).toFixed(2)})
                       </option>
                     ))}
                   </select>
@@ -323,12 +354,16 @@ function AffiliateLinksManagementPage() {
 
               {/* Store Name Input */}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-foreground">Store Name *</label>
+                <label className="text-xs font-semibold text-foreground">
+                  Store Name *
+                </label>
                 <input
                   type="text"
                   required
                   value={formData.store_name}
-                  onChange={(e) => setFormData({ ...formData, store_name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, store_name: e.target.value })
+                  }
                   placeholder="e.g. Amazon, Walmart, Daraz, Best Buy"
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
@@ -336,22 +371,30 @@ function AffiliateLinksManagementPage() {
 
               {/* Store Logo Uploader */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-foreground">Store Logo</label>
+                <label className="text-xs font-semibold text-foreground">
+                  Store Logo
+                </label>
                 <ImageUpload
                   value={formData.store_logo}
-                  onChange={(url) => setFormData({ ...formData, store_logo: url })}
+                  onChange={(url) =>
+                    setFormData({ ...formData, store_logo: url })
+                  }
                   placeholder="https://example.com/logo.png"
                 />
               </div>
 
               {/* Affiliate URL Input */}
               <div>
-                <label className="text-xs font-semibold text-foreground">Affiliate URL *</label>
+                <label className="text-xs font-semibold text-foreground">
+                  Affiliate URL *
+                </label>
                 <input
                   type="url"
                   required
                   value={formData.affiliate_url}
-                  onChange={(e) => setFormData({ ...formData, affiliate_url: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, affiliate_url: e.target.value })
+                  }
                   placeholder="https://amazon.com/dp/B00XXX?tag=yourtag"
                   className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
@@ -362,7 +405,9 @@ function AffiliateLinksManagementPage() {
                 <input
                   type="checkbox"
                   checked={formData.is_primary}
-                  onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, is_primary: e.target.checked })
+                  }
                   className="rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>Set as Primary Buy Store Button</span>

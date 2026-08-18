@@ -20,7 +20,8 @@ export default function EmailVerificationBanner() {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (error: any) => {
-      const message = error.response?.data?.message || "Failed to resend. Try again.";
+      const message =
+        error.response?.data?.message || "Failed to resend. Try again.";
       toast.error("Error", { description: message });
     },
   });
@@ -38,7 +39,7 @@ export default function EmailVerificationBanner() {
             <button
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending}
-              className="font-bold underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-100 disabled:opacity-50"
+              className="font-semibold underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-100 disabled:opacity-50"
             >
               {mutation.isPending ? (
                 <span className="inline-flex items-center gap-1">

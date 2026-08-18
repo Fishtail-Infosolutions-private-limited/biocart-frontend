@@ -10,13 +10,15 @@ interface InfluencerHeaderProps {
   pageTitle?: string;
 }
 
-function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: InfluencerHeaderProps) {
+function InfluencerHeader({
+  onToggleSidebar,
+  pageTitle = "Dashboard",
+}: InfluencerHeaderProps) {
   const { theme, setTheme } = useTheme();
   const user = useAuthStore((state) => state.user);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 sm:h-16 w-full items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-md transition-colors sm:px-6">
-      
       {/* Left: Mobile Toggle & Page Title */}
       <div className="flex items-center gap-3">
         <button
@@ -27,14 +29,13 @@ function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: Influenc
           <LuMenu className="size-5" />
         </button>
 
-        <h1 className="text-base font-bold text-foreground sm:text-lg">
+        <h1 className="text-base font-semibold text-foreground sm:text-lg">
           {pageTitle}
         </h1>
       </div>
 
       {/* Right: Notifications, Theme & Profile */}
       <div className="flex items-center gap-2.5">
-
         {/* Notifications */}
         <button
           className="relative flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -61,12 +62,15 @@ function InfluencerHeader({ onToggleSidebar, pageTitle = "Dashboard" }: Influenc
           title={user?.name || "Profile Settings"}
         >
           {user?.avatar ? (
-            <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+            <img
+              src={user.avatar}
+              alt={user.name}
+              className="h-full w-full object-cover"
+            />
           ) : (
             <LuUser className="size-4.5 text-muted-foreground" />
           )}
         </Link>
-
       </div>
     </header>
   );

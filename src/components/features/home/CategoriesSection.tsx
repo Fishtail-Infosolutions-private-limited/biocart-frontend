@@ -14,11 +14,10 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
   return (
     <section className="py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Explore Categories
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -54,7 +53,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                <h3 className="truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                   {category.name}
                 </h3>
                 <span className="text-[10px] font-medium text-muted-foreground group-hover:text-primary transition-colors">
@@ -64,7 +63,6 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
             </Link>
           ))}
         </div>
-
       </div>
     </section>
   );

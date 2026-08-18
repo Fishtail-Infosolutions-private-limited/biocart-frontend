@@ -156,8 +156,7 @@ function SearchContent() {
         }
       : undefined);
 
-  const hasAnyResults =
-    influencersList.length > 0 || productsList.length > 0;
+  const hasAnyResults = influencersList.length > 0 || productsList.length > 0;
 
   const handleSearchSubmit = (newQuery: string) => {
     setQuery(newQuery);
@@ -228,7 +227,7 @@ function SearchContent() {
                     setSearchType(tab.id as SearchParams["type"]);
                     setPage(1);
                   }}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     searchType === tab.id
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -310,7 +309,7 @@ function SearchContent() {
                 setIsFeaturedOnly(!isFeaturedOnly);
                 setPage(1);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 isFeaturedOnly
                   ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40"
                   : "border-border bg-card text-muted-foreground hover:bg-muted"
@@ -328,7 +327,7 @@ function SearchContent() {
                 setIsTrendingOnly(!isTrendingOnly);
                 setPage(1);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 isTrendingOnly
                   ? "bg-primary/15 text-primary border-primary/40"
                   : "border-border bg-card text-muted-foreground hover:bg-muted"
@@ -352,7 +351,7 @@ function SearchContent() {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="inline-flex items-center gap-1 text-xs font-bold text-destructive hover:underline ml-auto cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-destructive hover:underline ml-auto cursor-pointer"
               >
                 <LuX className="size-3.5" />
                 <span>Reset Filters</span>
@@ -367,7 +366,7 @@ function SearchContent() {
         ) : !hasAnyResults ? (
           <div className="flex min-h-[45vh] flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border p-8 bg-card">
             <LuSearch className="size-12 text-muted-foreground/30" />
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="text-base font-semibold text-foreground">
               No matching search results
             </h3>
             <p className="text-xs text-muted-foreground max-w-sm">
@@ -376,7 +375,7 @@ function SearchContent() {
             </p>
             <button
               onClick={clearAllFilters}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground cursor-pointer"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground cursor-pointer"
             >
               Clear All Filters
             </button>
@@ -384,48 +383,47 @@ function SearchContent() {
         ) : (
           <div className="flex flex-col gap-10">
             {/* 1. Influencers / Creators Results (if type=influencer) */}
-            {searchType === "influencer" &&
-              influencersList.length > 0 && (
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2 border-b border-border pb-2">
-                    <LuUser className="size-4 text-primary" />
-                    <h2 className="text-base font-bold text-foreground">
-                      Creators ({influencersList.length})
-                    </h2>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {influencersList.map((influencer) => (
-                      <Link
-                        key={influencer.id}
-                        href={`/${influencer.username}`}
-                        className="group flex flex-col items-center rounded-2xl border border-border bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
-                      >
-                        <div className="relative size-16 mb-3 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs">
-                          <div className="size-full rounded-full bg-background p-0.5">
-                            <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-bold text-foreground">
-                              {influencer.avatar ? (
-                                <img
-                                  src={influencer.avatar}
-                                  alt={influencer.name}
-                                  className="size-full object-cover"
-                                />
-                              ) : (
-                                influencer.name?.charAt(0)?.toUpperCase() || "I"
-                              )}
-                            </div>
+            {searchType === "influencer" && influencersList.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
+                  <LuUser className="size-4 text-primary" />
+                  <h2 className="text-base font-semibold text-foreground">
+                    Creators ({influencersList.length})
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  {influencersList.map((influencer) => (
+                    <Link
+                      key={influencer.id}
+                      href={`/${influencer.username}`}
+                      className="group flex flex-col items-center rounded-2xl border border-border bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+                    >
+                      <div className="relative size-16 mb-3 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs">
+                        <div className="size-full rounded-full bg-background p-0.5">
+                          <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-semibold text-foreground">
+                            {influencer.avatar ? (
+                              <img
+                                src={influencer.avatar}
+                                alt={influencer.name}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              influencer.name?.charAt(0)?.toUpperCase() || "I"
+                            )}
                           </div>
                         </div>
-                        <h3 className="w-full truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                          {influencer.name}
-                        </h3>
-                        <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
-                          @{influencer.username}
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
+                      </div>
+                      <h3 className="w-full truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {influencer.name}
+                      </h3>
+                      <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
+                        @{influencer.username}
+                      </p>
+                    </Link>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
             {/* 3. Products Results (if type=all or type=product) */}
             {(searchType === "all" || searchType === "product") &&
@@ -434,7 +432,7 @@ function SearchContent() {
                   <div className="flex items-center justify-between border-b border-border pb-2">
                     <div className="flex items-center gap-2">
                       <LuShoppingCart className="size-4 text-primary" />
-                      <h2 className="text-base font-bold text-foreground">
+                      <h2 className="text-base font-semibold text-foreground">
                         Products{" "}
                         {meta
                           ? `(${meta.product_total})`
@@ -480,18 +478,18 @@ function SearchContent() {
                             {/* Top Badges */}
                             <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
                               {hasDiscount && (
-                                <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-bold text-destructive-foreground shadow-xs">
+                                <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-semibold text-destructive-foreground shadow-xs">
                                   SALE
                                 </span>
                               )}
                               {product.is_featured && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs backdrop-blur-md">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-semibold text-white shadow-xs backdrop-blur-md">
                                   <LuStar className="size-2.5 fill-white" />{" "}
                                   Featured
                                 </span>
                               )}
                               {product.is_trending && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-primary-foreground shadow-xs backdrop-blur-md">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold text-primary-foreground shadow-xs backdrop-blur-md">
                                   <LuFlame className="size-2.5 fill-primary-foreground" />{" "}
                                   Trending
                                 </span>
@@ -515,7 +513,7 @@ function SearchContent() {
 
                               {/* Title */}
                               <Link href={`/products/${product.id}`}>
-                                <h3 className="font-bold text-foreground text-xs line-clamp-1 hover:text-primary transition-colors">
+                                <h3 className="font-semibold text-foreground text-xs line-clamp-1 hover:text-primary transition-colors">
                                   {product.title}
                                 </h3>
                               </Link>
@@ -556,7 +554,7 @@ function SearchContent() {
                                   )}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-95 shrink-0"
+                                  className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-95 shrink-0"
                                 >
                                   <span>Buy Now</span>
                                   <LuExternalLink className="size-3" />

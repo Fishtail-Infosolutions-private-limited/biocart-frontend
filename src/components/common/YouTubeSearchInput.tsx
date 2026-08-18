@@ -91,9 +91,11 @@ export default function YouTubeSearchInput({
   const rawProducts = searchData?.products;
   const productsList: Product[] = Array.isArray(rawProducts)
     ? rawProducts
-    : rawProducts && typeof rawProducts === "object" && Array.isArray((rawProducts as any).data)
-    ? (rawProducts as any).data
-    : [];
+    : rawProducts &&
+        typeof rawProducts === "object" &&
+        Array.isArray((rawProducts as any).data)
+      ? (rawProducts as any).data
+      : [];
 
   const hasResults =
     searchData &&
@@ -151,18 +153,20 @@ export default function YouTubeSearchInput({
       {/* Non-intrusive Search Recommendations & Keyword Search Dropdown */}
       {isOpen && debouncedQuery.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-2 z-50 overflow-hidden rounded-2xl border border-border bg-card/95 shadow-2xl backdrop-blur-md animate-fadeIn max-h-[380px] flex flex-col">
-          
           {/* 1. Keyword Search Option (Always visible at the top) */}
           <div className="p-2 border-b border-border/70 bg-muted/40 shrink-0">
             <button
               type="button"
               onClick={() => handleKeywordSearchSubmit(query)}
-              className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer text-left"
+              className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer text-left"
             >
               <div className="flex items-center gap-2 truncate">
                 <LuSearch className="size-4 shrink-0 text-primary" />
                 <span className="truncate">
-                  Search keyword: <strong className="underline text-foreground">&ldquo;{query}&rdquo;</strong>
+                  Search keyword:{" "}
+                  <strong className="underline text-foreground">
+                    &ldquo;{query}&rdquo;
+                  </strong>
                 </span>
               </div>
               <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-semibold shrink-0">
@@ -181,14 +185,15 @@ export default function YouTubeSearchInput({
               </div>
             ) : !hasResults ? (
               <div className="p-4 text-center text-xs text-muted-foreground">
-                No specific recommendations found. Press Enter to search keyword &ldquo;{debouncedQuery}&rdquo;.
+                No specific recommendations found. Press Enter to search keyword
+                &ldquo;{debouncedQuery}&rdquo;.
               </div>
             ) : (
               <>
                 {/* Categories */}
                 {searchData?.categories && searchData.categories.length > 0 && (
                   <div className="p-3">
-                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       <LuLayers className="size-3 text-primary" />
                       <span>Categories</span>
                     </div>
@@ -217,49 +222,50 @@ export default function YouTubeSearchInput({
                 )}
 
                 {/* Creators */}
-                {searchData?.influencers && searchData.influencers.length > 0 && (
-                  <div className="p-3">
-                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      <LuUser className="size-3 text-primary" />
-                      <span>Creators</span>
+                {searchData?.influencers &&
+                  searchData.influencers.length > 0 && (
+                    <div className="p-3">
+                      <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <LuUser className="size-3 text-primary" />
+                        <span>Creators</span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        {searchData.influencers.map((influencer) => (
+                          <Link
+                            key={influencer.id}
+                            href={`/${influencer.username}`}
+                            onClick={() => setIsOpen(false)}
+                            className="flex items-center gap-3 rounded-xl px-2.5 py-1.5 hover:bg-muted/60 transition-colors"
+                          >
+                            <div className="size-7 shrink-0 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center text-xs font-semibold text-foreground">
+                              {influencer.avatar ? (
+                                <img
+                                  src={influencer.avatar}
+                                  alt={influencer.name}
+                                  className="size-full object-cover"
+                                />
+                              ) : (
+                                influencer.name?.charAt(0)?.toUpperCase() || "I"
+                              )}
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <span className="truncate text-xs font-semibold text-foreground">
+                                {influencer.name}
+                              </span>
+                              <span className="truncate text-[10px] text-muted-foreground">
+                                @{influencer.username}
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      {searchData.influencers.map((influencer) => (
-                        <Link
-                          key={influencer.id}
-                          href={`/${influencer.username}`}
-                          onClick={() => setIsOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-2.5 py-1.5 hover:bg-muted/60 transition-colors"
-                        >
-                          <div className="size-7 shrink-0 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center text-xs font-bold text-foreground">
-                            {influencer.avatar ? (
-                              <img
-                                src={influencer.avatar}
-                                alt={influencer.name}
-                                className="size-full object-cover"
-                              />
-                            ) : (
-                              influencer.name?.charAt(0)?.toUpperCase() || "I"
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span className="truncate text-xs font-bold text-foreground">
-                              {influencer.name}
-                            </span>
-                            <span className="truncate text-[10px] text-muted-foreground">
-                              @{influencer.username}
-                            </span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
 
                 {/* Products */}
                 {productsList.length > 0 && (
                   <div className="p-3">
-                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       <LuShoppingBag className="size-3 text-primary" />
                       <span>Products</span>
                     </div>
@@ -292,7 +298,7 @@ export default function YouTubeSearchInput({
                               )}
                             </div>
                             <div className="flex flex-1 flex-col min-w-0">
-                              <span className="truncate text-xs font-bold text-foreground">
+                              <span className="truncate text-xs font-semibold text-foreground">
                                 {product.title}
                               </span>
                               {product.category?.name && (
@@ -302,7 +308,10 @@ export default function YouTubeSearchInput({
                               )}
                             </div>
                             <div className="text-xs font-extrabold text-foreground shrink-0">
-                              ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                              $
+                              {hasDiscount
+                                ? discountPrice!.toFixed(2)
+                                : price.toFixed(2)}
                             </div>
                           </Link>
                         );

@@ -56,9 +56,11 @@ export default function AdminBannersPage() {
   const rawBanners = data?.data;
   const banners: Banner[] = Array.isArray(rawBanners)
     ? rawBanners
-    : rawBanners && typeof rawBanners === "object" && Array.isArray((rawBanners as Record<string, unknown>).data)
-    ? ((rawBanners as Record<string, unknown>).data as Banner[])
-    : [];
+    : rawBanners &&
+        typeof rawBanners === "object" &&
+        Array.isArray((rawBanners as Record<string, unknown>).data)
+      ? ((rawBanners as Record<string, unknown>).data as Banner[])
+      : [];
 
   // Create Mutation
   const createMutation = useMutation({
@@ -77,8 +79,13 @@ export default function AdminBannersPage() {
 
   // Update Mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateBanner>[1] }) =>
-      updateBanner(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: Parameters<typeof updateBanner>[1];
+    }) => updateBanner(id, data),
     onSuccess: (res) => {
       toast.success(res.message || "Banner updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-banners"] });
@@ -144,7 +151,8 @@ export default function AdminBannersPage() {
       return;
     }
 
-    const orderNum = displayOrder === "" ? 0 : Math.max(0, parseInt(displayOrder, 10) || 0);
+    const orderNum =
+      displayOrder === "" ? 0 : Math.max(0, parseInt(displayOrder, 10) || 0);
 
     const payload = {
       title: title.trim(),
@@ -169,16 +177,17 @@ export default function AdminBannersPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Promotional Banners
           </h1>
           <p className="text-xs text-muted-foreground">
-            Manage home page hero sliders, promotional campaigns, and position banners
+            Manage home page hero sliders, promotional campaigns, and position
+            banners
           </p>
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
         >
           <LuPlus className="size-4" />
           <span>Add New Banner</span>
@@ -230,7 +239,7 @@ export default function AdminBannersPage() {
                 {/* Active Status Badge */}
                 <div className="absolute top-2.5 right-2.5">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-md backdrop-blur-md ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold shadow-md backdrop-blur-md ${
                       banner.is_active
                         ? "bg-green-500/90 text-white"
                         : "bg-red-500/90 text-white"
@@ -250,10 +259,10 @@ export default function AdminBannersPage() {
               <div className="flex flex-1 flex-col justify-between p-4 gap-3">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-foreground text-sm truncate">
+                    <h3 className="font-semibold text-foreground text-sm truncate">
                       {banner.title}
                     </h3>
-                    <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground shrink-0">
+                    <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground shrink-0">
                       Pos: {banner.position || "homepage"}
                     </span>
                   </div>
@@ -265,7 +274,9 @@ export default function AdminBannersPage() {
                       rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
                     >
-                      <span className="truncate max-w-[220px]">{banner.link_url}</span>
+                      <span className="truncate max-w-[220px]">
+                        {banner.link_url}
+                      </span>
                       <LuExternalLink className="size-3 shrink-0" />
                     </a>
                   )}
@@ -277,8 +288,13 @@ export default function AdminBannersPage() {
                     <LuCalendar className="size-3" />
                     {banner.starts_at || banner.ends_at ? (
                       <span>
-                        {banner.starts_at ? banner.starts_at.split("T")[0] : "Now"} →{" "}
-                        {banner.ends_at ? banner.ends_at.split("T")[0] : "Forever"}
+                        {banner.starts_at
+                          ? banner.starts_at.split("T")[0]
+                          : "Now"}{" "}
+                        →{" "}
+                        {banner.ends_at
+                          ? banner.ends_at.split("T")[0]
+                          : "Forever"}
                       </span>
                     ) : (
                       <span>Always Active</span>
@@ -315,7 +331,7 @@ export default function AdminBannersPage() {
           <div className="flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 {editingBanner ? "Edit Banner" : "Add New Promotional Banner"}
               </h2>
               <button
@@ -450,14 +466,16 @@ export default function AdminBannersPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+                  className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+                  disabled={
+                    createMutation.isPending || updateMutation.isPending
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <>

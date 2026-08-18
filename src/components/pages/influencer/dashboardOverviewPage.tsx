@@ -96,7 +96,7 @@ function DashboardOverviewPage() {
 
   const maxStoreClicks = Math.max(
     ...storePerformance.map((s) => s.total_clicks || 0),
-    1
+    1,
   );
 
   return (
@@ -104,7 +104,7 @@ function DashboardOverviewPage() {
       {/* Top Banner & Days Filter */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Dashboard
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -119,7 +119,7 @@ function DashboardOverviewPage() {
               <button
                 key={d}
                 onClick={() => setDays(d)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                   days === d
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -152,7 +152,9 @@ function DashboardOverviewPage() {
                 <span className="text-xs font-medium text-muted-foreground">
                   {stat.title}
                 </span>
-                <div className={`flex size-9 items-center justify-center rounded-xl ${stat.color}`}>
+                <div
+                  className={`flex size-9 items-center justify-center rounded-xl ${stat.color}`}
+                >
                   <Icon className="size-4.5" />
                 </div>
               </div>
@@ -176,7 +178,7 @@ function DashboardOverviewPage() {
         <div className="lg:col-span-8 flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 Daily Click Performance
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -191,7 +193,9 @@ function DashboardOverviewPage() {
           {dailyList.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
               <LuInbox className="size-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-foreground">No click data yet</p>
+              <p className="text-sm font-semibold text-foreground">
+                No click data yet
+              </p>
               <p className="text-xs text-muted-foreground mt-1">
                 Share your product links on social media to generate clicks
               </p>
@@ -213,7 +217,7 @@ function DashboardOverviewPage() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <LuStore className="size-5 text-secondary" />
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 Clicks by Store
               </h2>
             </div>
@@ -221,17 +225,28 @@ function DashboardOverviewPage() {
             {storePerformance.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <LuStore className="size-8 text-muted-foreground/40 mb-2" />
-                <p className="text-xs text-muted-foreground">No store clicks recorded</p>
+                <p className="text-xs text-muted-foreground">
+                  No store clicks recorded
+                </p>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {storePerformance.map((store) => {
-                  const pct = Math.round((store.total_clicks / maxStoreClicks) * 100);
+                  const pct = Math.round(
+                    (store.total_clicks / maxStoreClicks) * 100,
+                  );
                   return (
-                    <div key={store.store_name} className="flex flex-col gap-1.5">
+                    <div
+                      key={store.store_name}
+                      className="flex flex-col gap-1.5"
+                    >
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-foreground">{store.store_name}</span>
-                        <span className="text-primary">{store.total_clicks} clicks</span>
+                        <span className="text-foreground">
+                          {store.store_name}
+                        </span>
+                        <span className="text-primary">
+                          {store.total_clicks} clicks
+                        </span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                         <div
@@ -248,7 +263,7 @@ function DashboardOverviewPage() {
 
           <Link
             href="/dashboard/analytics"
-            className="mt-6 flex items-center justify-center gap-1.5 rounded-xl border border-border py-2.5 text-xs font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="mt-6 flex items-center justify-center gap-1.5 rounded-xl border border-border py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <span>View Full Analytics Suite</span>
             <LuChevronRight className="size-4" />

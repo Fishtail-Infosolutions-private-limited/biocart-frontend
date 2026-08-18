@@ -57,7 +57,8 @@ function GoogleCallbackInner() {
               description: res.data?.message || `Welcome, ${user.name}!`,
             });
 
-            const redirectPath = user.role === "admin" ? "/admin" : "/dashboard";
+            const redirectPath =
+              user.role === "admin" ? "/admin" : "/dashboard";
             router.replace(redirectPath);
           } else {
             setError("Authentication response did not contain user token.");
@@ -82,7 +83,7 @@ function GoogleCallbackInner() {
           <div className="flex size-14 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
             <LuCircleX className="size-7 text-red-600 dark:text-red-400" />
           </div>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
             Google Authentication Failed
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed max-w-xs">
@@ -92,7 +93,7 @@ function GoogleCallbackInner() {
         <div className="mt-6">
           <Link
             href="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
           >
             Back to Login
           </Link>

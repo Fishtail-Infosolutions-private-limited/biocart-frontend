@@ -69,7 +69,6 @@ function Navbar() {
     <>
       <header className="sticky top-0 z-40 h-14 sm:h-16 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
-          
           {/* Logo (Left) */}
           <Link href="/" className="group flex items-center gap-2.5">
             <img
@@ -78,7 +77,7 @@ function Navbar() {
               className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
             />
             <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              <span className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                 Bio-Cart
               </span>
             </div>
@@ -110,7 +109,8 @@ function Navbar() {
               <Link
                 href={dashboardHref}
                 className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
-                  pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
+                  pathname.startsWith("/dashboard") ||
+                  pathname.startsWith("/admin")
                     ? "text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -141,7 +141,7 @@ function Navbar() {
                   href={dashboardHref}
                   className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
-                  <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-[10px] font-bold text-white">
+                  <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-[10px] font-semibold text-white">
                     {user?.name?.charAt(0)?.toUpperCase() || "U"}
                   </div>
                   <span className="max-w-[100px] truncate text-xs">
@@ -194,7 +194,11 @@ function Navbar() {
               className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-95"
               aria-label="Toggle Menu"
             >
-              {isOpen ? <LuX className="size-5" /> : <LuMenu className="size-5" />}
+              {isOpen ? (
+                <LuX className="size-5" />
+              ) : (
+                <LuMenu className="size-5" />
+              )}
             </button>
           </div>
         </div>
@@ -223,7 +227,7 @@ function Navbar() {
                 alt="Bio-Cart Logo"
                 className="h-7 w-auto object-contain"
               />
-              <span className="font-bold text-foreground">Bio-Cart</span>
+              <span className="font-semibold text-foreground">Bio-Cart</span>
             </div>
             <button
               onClick={toggleMenu}
@@ -236,12 +240,16 @@ function Navbar() {
           {/* Drawer user info (if authenticated) */}
           {isUserAuthenticated && user && (
             <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-xs font-bold text-white">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#E1306C] to-[#0095F6] text-xs font-semibold text-white">
                 {user.name?.charAt(0)?.toUpperCase() || "U"}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">{user.name}</p>
-                <p className="truncate text-xs text-muted-foreground">@{user.username}</p>
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {user.name}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  @{user.username}
+                </p>
               </div>
             </div>
           )}
@@ -272,7 +280,8 @@ function Navbar() {
                 href={dashboardHref}
                 onClick={toggleMenu}
                 className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                  pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
+                  pathname.startsWith("/dashboard") ||
+                  pathname.startsWith("/admin")
                     ? "bg-primary/10 text-primary font-semibold"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}

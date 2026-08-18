@@ -32,7 +32,9 @@ function ProfileSettingsPage() {
   const updateUserInStore = useAuthStore((state) => state.updateUser);
   const currentUserFromStore = useAuthStore((state) => state.user);
 
-  const [activeTab, setActiveTab] = useState<"general" | "social" | "appearance" | "account">("general");
+  const [activeTab, setActiveTab] = useState<
+    "general" | "social" | "appearance" | "account"
+  >("general");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Profile Query
@@ -115,7 +117,8 @@ function ProfileSettingsPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       toast.error(
-        err.response?.data?.message || "Failed to change password. Please check your current password."
+        err.response?.data?.message ||
+          "Failed to change password. Please check your current password.",
       );
     },
   });
@@ -187,11 +190,12 @@ function ProfileSettingsPage() {
     <div className="flex flex-col gap-6 pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
           Profile & Account Settings
         </h1>
         <p className="text-xs text-muted-foreground">
-          Customize your bio link storefront profile, social icons, and password security
+          Customize your bio link storefront profile, social icons, and password
+          security
         </p>
       </div>
 
@@ -199,7 +203,7 @@ function ProfileSettingsPage() {
       <div className="flex border-b border-border">
         <button
           onClick={() => setActiveTab("general")}
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all ${
             activeTab === "general"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -211,7 +215,7 @@ function ProfileSettingsPage() {
 
         <button
           onClick={() => setActiveTab("social")}
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all ${
             activeTab === "social"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -223,7 +227,7 @@ function ProfileSettingsPage() {
 
         <button
           onClick={() => setActiveTab("appearance")}
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all ${
             activeTab === "appearance"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -235,7 +239,7 @@ function ProfileSettingsPage() {
 
         <button
           onClick={() => setActiveTab("account")}
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all ${
             activeTab === "account"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -255,8 +259,13 @@ function ProfileSettingsPage() {
 
       {/* Tab 1: General Info */}
       {activeTab === "general" && (
-        <form onSubmit={handleSaveGeneral} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl">
-          <h2 className="text-base font-bold text-foreground">General Profile Information</h2>
+        <form
+          onSubmit={handleSaveGeneral}
+          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl"
+        >
+          <h2 className="text-base font-semibold text-foreground">
+            General Profile Information
+          </h2>
 
           {/* Avatar Upload */}
           <ImageUpload
@@ -276,7 +285,9 @@ function ProfileSettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-foreground">Full Name *</label>
+              <label className="text-xs font-semibold text-foreground">
+                Full Name *
+              </label>
               <input
                 type="text"
                 required
@@ -287,7 +298,9 @@ function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-foreground">Username (@handle) *</label>
+              <label className="text-xs font-semibold text-foreground">
+                Username (@handle) *
+              </label>
               <input
                 type="text"
                 required
@@ -302,7 +315,9 @@ function ProfileSettingsPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-foreground">Bio / Headline</label>
+            <label className="text-xs font-semibold text-foreground">
+              Bio / Headline
+            </label>
             <textarea
               rows={3}
               value={bio}
@@ -314,7 +329,9 @@ function ProfileSettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-foreground">Niche / Category</label>
+              <label className="text-xs font-semibold text-foreground">
+                Niche / Category
+              </label>
               <input
                 type="text"
                 value={category}
@@ -325,7 +342,9 @@ function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-foreground">Business Contact Email</label>
+              <label className="text-xs font-semibold text-foreground">
+                Business Contact Email
+              </label>
               <input
                 type="email"
                 value={contactEmail}
@@ -340,7 +359,7 @@ function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={updateMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
             >
               {updateMutation.isPending ? (
                 <>
@@ -360,10 +379,16 @@ function ProfileSettingsPage() {
 
       {/* Tab 2: Social Links */}
       {activeTab === "social" && (
-        <form onSubmit={handleSaveSocial} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl">
-          <h2 className="text-base font-bold text-foreground">Social Media Links</h2>
+        <form
+          onSubmit={handleSaveSocial}
+          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl"
+        >
+          <h2 className="text-base font-semibold text-foreground">
+            Social Media Links
+          </h2>
           <p className="text-xs text-muted-foreground">
-            Display your social media profiles on your public Bio-Cart storefront page
+            Display your social media profiles on your public Bio-Cart
+            storefront page
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -424,7 +449,7 @@ function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={updateMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
             >
               {updateMutation.isPending ? (
                 <>
@@ -445,7 +470,9 @@ function ProfileSettingsPage() {
       {/* Tab 3: Appearance */}
       {activeTab === "appearance" && (
         <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl">
-          <h2 className="text-base font-bold text-foreground">Appearance & Theme</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            Appearance & Theme
+          </h2>
           <p className="text-xs text-muted-foreground">
             Select your preferred interface color mode
           </p>
@@ -461,8 +488,12 @@ function ProfileSettingsPage() {
             >
               <LuSun className="size-8 text-amber-500" />
               <div className="text-center">
-                <p className="text-xs font-bold text-foreground">Light Mode</p>
-                <p className="text-[10px] text-muted-foreground">Clean, bright interface</p>
+                <p className="text-xs font-semibold text-foreground">
+                  Light Mode
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Clean, bright interface
+                </p>
               </div>
             </button>
 
@@ -476,8 +507,12 @@ function ProfileSettingsPage() {
             >
               <LuMoon className="size-8 text-purple-400" />
               <div className="text-center">
-                <p className="text-xs font-bold text-foreground">Dark Mode</p>
-                <p className="text-[10px] text-muted-foreground">Sleek, low-light theme</p>
+                <p className="text-xs font-semibold text-foreground">
+                  Dark Mode
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Sleek, low-light theme
+                </p>
               </div>
             </button>
           </div>
@@ -486,22 +521,32 @@ function ProfileSettingsPage() {
 
       {/* Tab 4: Account & Security */}
       {activeTab === "account" && (
-        <form onSubmit={handleSaveSecurity} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl">
-          <h2 className="text-base font-bold text-foreground">Account & Security</h2>
+        <form
+          onSubmit={handleSaveSecurity}
+          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm max-w-2xl"
+        >
+          <h2 className="text-base font-semibold text-foreground">
+            Account & Security
+          </h2>
 
           <div className="flex items-center gap-2 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
             <LuCircleCheck className="size-4 text-green-600 shrink-0" />
-            <span>Email Status: <strong className="text-foreground">{user?.email}</strong> (Verified)</span>
+            <span>
+              Email Status:{" "}
+              <strong className="text-foreground">{user?.email}</strong>{" "}
+              (Verified)
+            </span>
           </div>
 
           <div className="flex flex-col gap-4 border-t border-border pt-4">
-            <h3 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <LuLock className="size-4 text-primary" /> Change Password
             </h3>
 
             <div>
               <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                <LuKey className="size-3.5 text-muted-foreground" /> Current Password *
+                <LuKey className="size-3.5 text-muted-foreground" /> Current
+                Password *
               </label>
               <input
                 type="password"
@@ -515,7 +560,8 @@ function ProfileSettingsPage() {
 
             <div>
               <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                <LuLock className="size-3.5 text-muted-foreground" /> New Password *
+                <LuLock className="size-3.5 text-muted-foreground" /> New
+                Password *
               </label>
               <input
                 type="password"
@@ -530,7 +576,8 @@ function ProfileSettingsPage() {
 
             <div>
               <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                <LuLock className="size-3.5 text-muted-foreground" /> Confirm New Password *
+                <LuLock className="size-3.5 text-muted-foreground" /> Confirm
+                New Password *
               </label>
               <input
                 type="password"
@@ -548,7 +595,7 @@ function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={changePasswordMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
             >
               {changePasswordMutation.isPending ? (
                 <>

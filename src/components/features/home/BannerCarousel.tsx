@@ -30,7 +30,9 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
 
   const prevSlide = useCallback(() => {
     if (sortedBanners.length === 0) return;
-    setCurrentIndex((prev) => (prev - 1 + sortedBanners.length) % sortedBanners.length);
+    setCurrentIndex(
+      (prev) => (prev - 1 + sortedBanners.length) % sortedBanners.length,
+    );
   }, [sortedBanners.length]);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6 text-white">
-                  <h3 className="text-lg font-bold sm:text-2xl drop-shadow-md">
+                  <h3 className="text-lg font-semibold sm:text-2xl drop-shadow-md">
                     {banner.title}
                   </h3>
                 </div>
@@ -71,7 +73,9 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
               <div
                 key={banner.id || index}
                 className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                  isActive ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+                  isActive
+                    ? "opacity-100 pointer-events-auto"
+                    : "opacity-0 pointer-events-none"
                 }`}
               >
                 {banner.link_url ? (

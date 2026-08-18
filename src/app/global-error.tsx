@@ -21,18 +21,19 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <LuTriangleAlert className="size-8" />
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Critical Application Error
           </h1>
 
           <p className="mt-2 text-sm text-neutral-400">
-            An unexpected root-level error occurred. Please click below to reload the application.
+            An unexpected root-level error occurred. Please click below to
+            reload the application.
           </p>
 
           <div className="mt-6 flex justify-center">
             <button
               onClick={() => reset()}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500 active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-blue-500 active:scale-95 transition-all cursor-pointer"
             >
               <LuRefreshCw className="size-3.5" />
               <span>Reload Application</span>

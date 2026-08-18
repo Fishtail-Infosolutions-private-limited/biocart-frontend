@@ -59,18 +59,21 @@ export default function VerifyEmailPage({ params }: VerifyPageProps) {
           <div className="flex size-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
             <LuCircleCheck className="size-7 text-green-600 dark:text-green-400" />
           </div>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {status === "already_verified" ? "Already Verified" : "Email Verified!"}
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            {status === "already_verified"
+              ? "Already Verified"
+              : "Email Verified!"}
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed max-w-xs">
-            {message || "Your account is now fully active. You can start creating your storefront."}
+            {message ||
+              "Your account is now fully active. You can start creating your storefront."}
           </p>
         </div>
 
         <div className="mt-6 flex flex-col gap-3">
           <button
             onClick={() => router.push("/login")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             <span>Continue to Login</span>
             <LuArrowRight className="size-4" />
@@ -87,7 +90,7 @@ export default function VerifyEmailPage({ params }: VerifyPageProps) {
         <div className="flex size-14 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
           <LuCircleX className="size-7 text-red-600 dark:text-red-400" />
         </div>
-        <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           {isExpired ? "Link Expired" : "Invalid Verification Link"}
         </h1>
         <p className="mt-2 text-xs text-muted-foreground leading-relaxed max-w-xs">
@@ -121,7 +124,7 @@ export default function VerifyEmailPage({ params }: VerifyPageProps) {
             resendMutation.mutate(resendEmail);
           }}
           disabled={resendMutation.isPending || !resendEmail}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
         >
           {resendMutation.isPending ? (
             <>

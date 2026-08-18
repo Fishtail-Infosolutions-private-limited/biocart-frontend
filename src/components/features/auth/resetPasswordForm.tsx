@@ -5,7 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { resetPassword, verifyResetToken } from "@/lib/api/auth";
-import { resetPasswordSchema, ResetPasswordFormInputs } from "@/lib/schema/auth";
+import {
+  resetPasswordSchema,
+  ResetPasswordFormInputs,
+} from "@/lib/schema/auth";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -65,7 +68,8 @@ function ResetPasswordFormInner() {
     onSuccess: (res) => {
       setSuccess(true);
       toast.success("Password reset!", {
-        description: res.message || "You can now log in with your new password.",
+        description:
+          res.message || "You can now log in with your new password.",
       });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,7 +91,9 @@ function ResetPasswordFormInner() {
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl sm:p-8">
         <div className="flex flex-col items-center gap-4 py-8 text-center">
           <LuLoader className="size-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Verifying your reset link…</p>
+          <p className="text-sm text-muted-foreground">
+            Verifying your reset link…
+          </p>
         </div>
       </div>
     );
@@ -101,17 +107,18 @@ function ResetPasswordFormInner() {
           <div className="flex size-14 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
             <LuCircleX className="size-7 text-red-600 dark:text-red-400" />
           </div>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
             Invalid or expired link
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed max-w-xs">
-            This password reset link is invalid or has expired. Please request a new one.
+            This password reset link is invalid or has expired. Please request a
+            new one.
           </p>
         </div>
         <div className="mt-6 flex flex-col gap-3">
           <Link
             href="/forgot-password"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             Request New Link
             <LuArrowRight className="size-4" />
@@ -136,7 +143,7 @@ function ResetPasswordFormInner() {
           <div className="flex size-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
             <LuCircleCheck className="size-7 text-green-600 dark:text-green-400" />
           </div>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
             Password reset successful!
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
@@ -146,7 +153,7 @@ function ResetPasswordFormInner() {
         <div className="mt-6">
           <button
             onClick={() => router.push("/login")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             Go to Login
             <LuArrowRight className="size-4" />
@@ -164,7 +171,7 @@ function ResetPasswordFormInner() {
         <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] text-white font-extrabold text-xl shadow-md">
           B
         </div>
-        <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           Set new password
         </h1>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -174,14 +181,20 @@ function ResetPasswordFormInner() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="mt-6 flex flex-col gap-4"
+      >
         {/* Hidden fields */}
         <input type="hidden" {...register("email")} />
         <input type="hidden" {...register("token")} />
 
         {/* New Password */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-xs font-semibold text-foreground">
+          <label
+            htmlFor="password"
+            className="text-xs font-semibold text-foreground"
+          >
             New Password
           </label>
           <div className="relative">
@@ -202,17 +215,26 @@ function ResetPasswordFormInner() {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
-              {showPassword ? <LuEyeOff className="size-4" /> : <LuEye className="size-4" />}
+              {showPassword ? (
+                <LuEyeOff className="size-4" />
+              ) : (
+                <LuEye className="size-4" />
+              )}
             </button>
           </div>
           {errors.password && (
-            <span className="text-[11px] text-destructive">{errors.password.message}</span>
+            <span className="text-[11px] text-destructive">
+              {errors.password.message}
+            </span>
           )}
         </div>
 
         {/* Confirm Password */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="password_confirmation" className="text-xs font-semibold text-foreground">
+          <label
+            htmlFor="password_confirmation"
+            className="text-xs font-semibold text-foreground"
+          >
             Confirm Password
           </label>
           <div className="relative">
@@ -233,7 +255,11 @@ function ResetPasswordFormInner() {
               onClick={() => setShowConfirm(!showConfirm)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
-              {showConfirm ? <LuEyeOff className="size-4" /> : <LuEye className="size-4" />}
+              {showConfirm ? (
+                <LuEyeOff className="size-4" />
+              ) : (
+                <LuEye className="size-4" />
+              )}
             </button>
           </div>
           {errors.password_confirmation && (
@@ -246,7 +272,7 @@ function ResetPasswordFormInner() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
         >
           {mutation.isPending ? (
             <>

@@ -33,7 +33,8 @@ export default function AdminProfilePage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       toast.error(
-        err.response?.data?.message || "Failed to change password. Please check your current password."
+        err.response?.data?.message ||
+          "Failed to change password. Please check your current password.",
       );
     },
   });
@@ -67,7 +68,7 @@ export default function AdminProfilePage() {
     <div className="flex flex-col gap-6 pb-12 max-w-4xl">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
           Admin Profile & Security
         </h1>
         <p className="text-xs text-muted-foreground">
@@ -77,11 +78,13 @@ export default function AdminProfilePage() {
 
       {/* Admin Profile Info Card */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-blue-600 font-bold text-white text-xl shadow-md">
+        <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-blue-600 font-semibold text-white text-xl shadow-md">
           {user?.name?.charAt(0)?.toUpperCase() || "A"}
         </div>
         <div className="flex flex-col gap-1 overflow-hidden">
-          <h2 className="text-lg font-bold text-foreground">{user?.name || "Administrator"}</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            {user?.name || "Administrator"}
+          </h2>
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
             <LuMail className="size-3.5 text-muted-foreground" /> {user?.email}
           </p>
@@ -96,17 +99,24 @@ export default function AdminProfilePage() {
         <div className="flex items-center gap-2 border-b border-border pb-4">
           <LuLock className="size-5 text-primary" />
           <div>
-            <h3 className="text-base font-bold text-foreground">Change Password</h3>
+            <h3 className="text-base font-semibold text-foreground">
+              Change Password
+            </h3>
             <p className="text-xs text-muted-foreground">
-              Update your account password to keep your administrator account secure
+              Update your account password to keep your administrator account
+              secure
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleChangePasswordSubmit} className="flex flex-col gap-4 max-w-md">
+        <form
+          onSubmit={handleChangePasswordSubmit}
+          className="flex flex-col gap-4 max-w-md"
+        >
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-              <LuKey className="size-3.5 text-muted-foreground" /> Current Password *
+              <LuKey className="size-3.5 text-muted-foreground" /> Current
+              Password *
             </label>
             <input
               type="password"
@@ -120,7 +130,8 @@ export default function AdminProfilePage() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-              <LuLock className="size-3.5 text-muted-foreground" /> New Password *
+              <LuLock className="size-3.5 text-muted-foreground" /> New Password
+              *
             </label>
             <input
               type="password"
@@ -135,7 +146,8 @@ export default function AdminProfilePage() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-              <LuLock className="size-3.5 text-muted-foreground" /> Confirm New Password *
+              <LuLock className="size-3.5 text-muted-foreground" /> Confirm New
+              Password *
             </label>
             <input
               type="password"
@@ -152,7 +164,7 @@ export default function AdminProfilePage() {
             <button
               type="submit"
               disabled={changePasswordMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50"
             >
               {changePasswordMutation.isPending ? (
                 <>

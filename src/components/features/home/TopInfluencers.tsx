@@ -14,11 +14,10 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
   return (
     <section className="py-14 bg-muted/30 border-y border-border/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Top Influencers
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -62,7 +61,7 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
               </div>
 
               {/* Name & Handle */}
-              <h3 className="w-full truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+              <h3 className="w-full truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                 {influencer.name}
               </h3>
               <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
@@ -71,7 +70,6 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
             </Link>
           ))}
         </div>
-
       </div>
     </section>
   );

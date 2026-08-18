@@ -105,17 +105,29 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Modals state
   const [isDeletingUser, setIsDeletingUser] = useState(false);
-  const [deletingProduct, setDeletingProduct] = useState<AdminProduct | null>(null);
-  const [isCreateProductModalOpen, setIsCreateProductModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
-  const [managingAffiliateProduct, setManagingAffiliateProduct] = useState<AdminProduct | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<AdminProduct | null>(
+    null,
+  );
+  const [isCreateProductModalOpen, setIsCreateProductModalOpen] =
+    useState(false);
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
+    null,
+  );
+  const [managingAffiliateProduct, setManagingAffiliateProduct] =
+    useState<AdminProduct | null>(null);
 
   // Collection Modals state
-  const [isCreateCollectionModalOpen, setIsCreateCollectionModalOpen] = useState(false);
-  const [editingCollection, setEditingCollection] = useState<AdminCollection | null>(null);
-  const [deletingCollection, setDeletingCollection] = useState<AdminCollection | null>(null);
-  const [managingCollectionProducts, setManagingCollectionProducts] = useState<AdminCollection | null>(null);
-  const [selectedProductIdsToAdd, setSelectedProductIdsToAdd] = useState<number[]>([]);
+  const [isCreateCollectionModalOpen, setIsCreateCollectionModalOpen] =
+    useState(false);
+  const [editingCollection, setEditingCollection] =
+    useState<AdminCollection | null>(null);
+  const [deletingCollection, setDeletingCollection] =
+    useState<AdminCollection | null>(null);
+  const [managingCollectionProducts, setManagingCollectionProducts] =
+    useState<AdminCollection | null>(null);
+  const [selectedProductIdsToAdd, setSelectedProductIdsToAdd] = useState<
+    number[]
+  >([]);
 
   // Edit Profile Form State
   const [profileForm, setProfileForm] = useState({
@@ -134,7 +146,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       facebook: "",
     },
   });
-  const [isProfileFormInitialized, setIsProfileFormInitialized] = useState(false);
+  const [isProfileFormInitialized, setIsProfileFormInitialized] =
+    useState(false);
 
   // Admin Password Reset Form State
   const [passwordForm, setPasswordForm] = useState({
@@ -210,7 +223,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   const categoriesList: Category[] = categoriesData?.data || [];
 
   // 3. User Products Query
-  const { data: productsData, isLoading: isProductsLoading, refetch: refetchProducts } = useQuery({
+  const {
+    data: productsData,
+    isLoading: isProductsLoading,
+    refetch: refetchProducts,
+  } = useQuery({
     queryKey: [
       "admin-user-products",
       userId,
@@ -226,14 +243,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         per_page: 10,
         search: productSearch || undefined,
         is_active: activeFilter === "all" ? undefined : activeFilter === "true",
-        is_featured: featuredFilter === "all" ? undefined : featuredFilter === "true",
-        is_trending: trendingFilter === "all" ? undefined : trendingFilter === "true",
+        is_featured:
+          featuredFilter === "all" ? undefined : featuredFilter === "true",
+        is_trending:
+          trendingFilter === "all" ? undefined : trendingFilter === "true",
       }),
     enabled: !isNaN(userId),
   });
 
   // 4. User Collections Query
-  const { data: collectionsData, isLoading: isCollectionsLoading, refetch: refetchCollections } = useQuery({
+  const {
+    data: collectionsData,
+    isLoading: isCollectionsLoading,
+    refetch: refetchCollections,
+  } = useQuery({
     queryKey: ["admin-user-collections", userId],
     queryFn: () => getAdminUserCollections(userId),
     enabled: !isNaN(userId) && activeTab === "collections",
@@ -270,7 +293,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Extract products & pagination meta
   let userProducts: AdminProduct[] = [];
-  let meta: { current_page: number; last_page: number; total: number } | undefined = undefined;
+  let meta:
+    | { current_page: number; last_page: number; total: number }
+    | undefined = undefined;
 
   if (productsData?.data) {
     if (Array.isArray(productsData.data)) {
@@ -290,7 +315,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Update User Role Mutation
   const updateRoleMutation = useMutation({
-    mutationFn: (newRole: "admin" | "influencer") => updateUserRole(userId, newRole),
+    mutationFn: (newRole: "admin" | "influencer") =>
+      updateUserRole(userId, newRole),
     onSuccess: (res) => {
       toast.success(res.message || "User role updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-user", userId] });
@@ -328,7 +354,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      let msg = err.response?.data?.message || "Failed to update influencer profile.";
+      let msg =
+        err.response?.data?.message || "Failed to update influencer profile.";
       if (err.response?.data?.errors) {
         const firstKey = Object.keys(err.response.data.errors)[0];
         if (firstKey && err.response.data.errors[firstKey]?.[0]) {
@@ -341,7 +368,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Reset Influencer Password Mutation (POST /api/admin/users/{user}/reset-password)
   const resetPasswordMutation = useMutation({
-    mutationFn: (data: typeof passwordForm) => resetInfluencerPassword(userId, data),
+    mutationFn: (data: typeof passwordForm) =>
+      resetInfluencerPassword(userId, data),
     onSuccess: (res) => {
       toast.success(res.message || "Password reset successfully!");
       setPasswordForm({ password: "", password_confirmation: "" });
@@ -361,7 +389,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Suspend Mutation
   const suspendMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => suspendUser(id, isActive),
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
+      suspendUser(id, isActive),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["admin-user", userId] });
@@ -390,10 +419,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Create Product Mutation
   const createProductMutation = useMutation({
-    mutationFn: (data: Partial<AdminProduct>) => createAdminUserProduct(userId, data),
+    mutationFn: (data: Partial<AdminProduct>) =>
+      createAdminUserProduct(userId, data),
     onSuccess: (res) => {
       toast.success(res.message || "Product created successfully!");
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setIsCreateProductModalOpen(false);
       resetProductForm();
@@ -410,7 +442,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       updateAdminProduct(id, data),
     onSuccess: (res) => {
       toast.success(res.message || "Product updated successfully!");
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setEditingProduct(null);
       resetProductForm();
@@ -426,11 +460,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     mutationFn: toggleProductFeatured,
     onSuccess: (res) => {
       toast.success(res.message);
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to toggle featured status.");
+      toast.error(
+        err.response?.data?.message || "Failed to toggle featured status.",
+      );
     },
   });
 
@@ -439,11 +477,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     mutationFn: toggleProductTrending,
     onSuccess: (res) => {
       toast.success(res.message);
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to toggle trending status.");
+      toast.error(
+        err.response?.data?.message || "Failed to toggle trending status.",
+      );
     },
   });
 
@@ -452,11 +494,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     mutationFn: toggleProductActive,
     onSuccess: (res) => {
       toast.success(res.message);
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to toggle active status.");
+      toast.error(
+        err.response?.data?.message || "Failed to toggle active status.",
+      );
     },
   });
 
@@ -465,7 +511,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     mutationFn: deleteAdminProduct,
     onSuccess: (res) => {
       toast.success(res.message || "Product deleted successfully.");
-      queryClient.invalidateQueries({ queryKey: ["admin-user-products", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setDeletingProduct(null);
     },
@@ -478,15 +526,23 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Create Affiliate Link Mutation
   const createAffiliateLinkMutation = useMutation({
-    mutationFn: (data: typeof affiliateForm) => createAffiliateLink(managingAffiliateProduct!.id, data),
+    mutationFn: (data: typeof affiliateForm) =>
+      createAffiliateLink(managingAffiliateProduct!.id, data),
     onSuccess: (res) => {
       toast.success(res.message || "Affiliate link added!");
       refetchAffiliateLinks();
-      setAffiliateForm({ store_name: "", store_logo: "", affiliate_url: "", is_primary: false });
+      setAffiliateForm({
+        store_name: "",
+        store_logo: "",
+        affiliate_url: "",
+        is_primary: false,
+      });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to add affiliate link.");
+      toast.error(
+        err.response?.data?.message || "Failed to add affiliate link.",
+      );
     },
   });
 
@@ -505,7 +561,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Collection Mutations
   const createCollectionMutation = useMutation({
-    mutationFn: (data: typeof collectionForm) => createAdminUserCollection(userId, data),
+    mutationFn: (data: typeof collectionForm) =>
+      createAdminUserCollection(userId, data),
     onSuccess: (res) => {
       toast.success(res.message || "Collection created!");
       setIsCreateCollectionModalOpen(false);
@@ -514,7 +571,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to create collection.");
+      toast.error(
+        err.response?.data?.message || "Failed to create collection.",
+      );
     },
   });
 
@@ -529,7 +588,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update collection.");
+      toast.error(
+        err.response?.data?.message || "Failed to update collection.",
+      );
     },
   });
 
@@ -542,7 +603,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to delete collection.");
+      toast.error(
+        err.response?.data?.message || "Failed to delete collection.",
+      );
     },
   });
 
@@ -559,13 +622,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update collection status.");
+      toast.error(
+        err.response?.data?.message || "Failed to update collection status.",
+      );
     },
   });
 
   const addProductsToCollectionMutation = useMutation({
-    mutationFn: ({ collectionId, productIds }: { collectionId: number; productIds: number[] }) =>
-      addProductsToCollection(collectionId, productIds),
+    mutationFn: ({
+      collectionId,
+      productIds,
+    }: {
+      collectionId: number;
+      productIds: number[];
+    }) => addProductsToCollection(collectionId, productIds),
     onSuccess: (res) => {
       toast.success(res.message || "Products added to collection!");
       setSelectedProductIdsToAdd([]);
@@ -579,8 +649,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   });
 
   const removeProductFromCollectionMutation = useMutation({
-    mutationFn: ({ collectionId, productId }: { collectionId: number; productId: number }) =>
-      removeProductFromCollection(collectionId, productId),
+    mutationFn: ({
+      collectionId,
+      productId,
+    }: {
+      collectionId: number;
+      productId: number;
+    }) => removeProductFromCollection(collectionId, productId),
     onSuccess: (res) => {
       toast.success(res.message || "Product removed from collection!");
       refetchCollectionDetail();
@@ -614,7 +689,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   const handleMoveCollectionProduct = (
     index: number,
     direction: "up" | "down",
-    productsList: AdminProduct[]
+    productsList: AdminProduct[],
   ) => {
     if (!managingCollectionProducts) return;
     const targetIndex = direction === "up" ? index - 1 : index + 1;
@@ -645,7 +720,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       orders: { id: number; display_order: number }[];
     }) => reorderAdminUserProducts(userId, orders),
     onSuccess: (res) => {
-      toast.success(res.message || "Influencer products reordered successfully.");
+      toast.success(
+        res.message || "Influencer products reordered successfully.",
+      );
       refetchProducts();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -698,14 +775,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     setEditingProduct(prod);
     setProductForm({
       title: prod.title || "",
-      category_id: prod.category_id ? String(prod.category_id) : prod.category?.id ? String(prod.category.id) : "",
+      category_id: prod.category_id
+        ? String(prod.category_id)
+        : prod.category?.id
+          ? String(prod.category.id)
+          : "",
       price: prod.price || "",
       discount_price: prod.discount_price || "",
       coupon_code: prod.coupon_code || "",
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
       review: prod.review || "",
-      images: prod.images?.length ? [prod.images[0] || "", prod.images[1] || ""] : ["", ""],
+      images: prod.images?.length
+        ? [prod.images[0] || "", prod.images[1] || ""]
+        : ["", ""],
       is_active: prod.is_active,
       is_featured: prod.is_featured,
       is_trending: prod.is_trending,
@@ -721,7 +804,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
     const payload = {
       title: productForm.title.trim(),
-      category_id: productForm.category_id ? Number(productForm.category_id) : undefined,
+      category_id: productForm.category_id
+        ? Number(productForm.category_id)
+        : undefined,
       price: productForm.price,
       discount_price: productForm.discount_price || undefined,
       coupon_code: productForm.coupon_code || undefined,
@@ -761,8 +846,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
         <LuUsers className="size-10 text-muted-foreground/50" />
-        <p className="text-sm font-semibold text-muted-foreground">User not found</p>
-        <Link href="/admin/users" className="text-xs font-semibold text-primary hover:underline">
+        <p className="text-sm font-semibold text-muted-foreground">
+          User not found
+        </p>
+        <Link
+          href="/admin/users"
+          className="text-xs font-semibold text-primary hover:underline"
+        >
           ← Back to Users
         </Link>
       </div>
@@ -775,13 +865,16 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600">
           <LuShieldCheck className="size-8" />
         </div>
-        <h2 className="text-lg font-bold text-foreground">Admin Account Management Disabled</h2>
+        <h2 className="text-lg font-semibold text-foreground">
+          Admin Account Management Disabled
+        </h2>
         <p className="max-w-md text-xs text-muted-foreground">
-          Admin accounts cannot be managed or modified from this panel. Only influencer accounts can be managed here.
+          Admin accounts cannot be managed or modified from this panel. Only
+          influencer accounts can be managed here.
         </p>
         <Link
           href="/admin/users"
-          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
         >
           <LuArrowLeft className="size-4" />
           <span>Back to Users List</span>
@@ -808,27 +901,39 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           <div className="flex items-center gap-4 min-w-0">
             <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted">
               {user.avatar ? (
-                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                <img
+                  src={user.avatar}
+                  alt={user.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <LuUsers className="size-8 text-muted-foreground" />
               )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">{user.name}</h1>
-                
+                <h1 className="text-lg sm:text-xl font-semibold text-foreground truncate">
+                  {user.name}
+                </h1>
+
                 {/* Role Switch Dropdown / Badge */}
                 <div className="relative inline-flex items-center">
                   <select
                     value={user.role}
                     disabled={isSelf || updateRoleMutation.isPending}
-                    onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-bold border-0 focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed ${
+                    onChange={(e) =>
+                      handleRoleChange(e.target.value as "admin" | "influencer")
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-semibold border-0 focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed ${
                       user.role === "admin"
                         ? "bg-blue-500/10 text-blue-600"
                         : "bg-purple-500/10 text-purple-600"
                     }`}
-                    title={isSelf ? "You cannot change your own role." : "Click to change user role"}
+                    title={
+                      isSelf
+                        ? "You cannot change your own role."
+                        : "Click to change user role"
+                    }
                   >
                     <option value="admin">Admin</option>
                     <option value="influencer">Influencer</option>
@@ -836,8 +941,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    user.is_active !== false ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    user.is_active !== false
+                      ? "bg-green-500/10 text-green-600"
+                      : "bg-red-500/10 text-red-600"
                   }`}
                 >
                   {user.is_active !== false ? (
@@ -853,12 +960,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               </div>
 
               <div className="flex items-center gap-3 text-xs mt-1">
-                <span className="font-semibold text-muted-foreground">@{user.username}</span>
+                <span className="font-semibold text-muted-foreground">
+                  @{user.username}
+                </span>
                 <a
                   href={`/${user.username}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
                 >
                   <span>View Storefront</span>
                   <LuExternalLink className="size-3" />
@@ -869,7 +978,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <LuMail className="size-3.5" /> {user.email}
                 </span>
                 <span className="hidden sm:flex items-center gap-1">
-                  <LuCalendar className="size-3.5" /> Joined {new Date(user.created_at).toLocaleDateString()}
+                  <LuCalendar className="size-3.5" /> Joined{" "}
+                  {new Date(user.created_at).toLocaleDateString()}
                 </span>
               </div>
             </div>
@@ -882,7 +992,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <nav className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
           <button
             onClick={() => setActiveTab("products")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "products"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -891,7 +1001,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <LuPackage className="size-4" />
             <span>Products</span>
             {meta?.total !== undefined && (
-              <span className={`rounded-full px-2 py-0.5 text-[10px] ${activeTab === "products" ? "bg-primary-foreground/20" : "bg-muted text-muted-foreground"}`}>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] ${activeTab === "products" ? "bg-primary-foreground/20" : "bg-muted text-muted-foreground"}`}
+              >
                 {meta.total}
               </span>
             )}
@@ -899,7 +1011,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
           <button
             onClick={() => setActiveTab("profile")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "profile"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -911,7 +1023,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
           <button
             onClick={() => setActiveTab("collections")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "collections"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -923,7 +1035,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
           <button
             onClick={() => setActiveTab("analytics")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "analytics"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -941,7 +1053,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           {/* Header & Add Button */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
             <div>
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuPackage className="size-5 text-primary" />
                 Products Catalog
               </h2>
@@ -956,7 +1068,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 setEditingProduct(null);
                 setIsCreateProductModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
             >
               <LuPlus className="size-4" />
               <span>Add Product</span>
@@ -1047,7 +1159,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   setEditingProduct(null);
                   setIsCreateProductModalOpen(true);
                 }}
-                className="mt-3 text-xs font-bold text-primary hover:underline"
+                className="mt-3 text-xs font-semibold text-primary hover:underline"
               >
                 + Create Product Now
               </button>
@@ -1057,13 +1169,27 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
-                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Product</th>
-                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Category</th>
-                    <th className="px-4 py-3 text-left font-bold text-muted-foreground">Price</th>
-                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Active</th>
-                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Featured</th>
-                    <th className="px-4 py-3 text-center font-bold text-muted-foreground">Trending</th>
-                    <th className="px-4 py-3 text-right font-bold text-muted-foreground">Actions</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                      Product
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                      Category
+                    </th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                      Price
+                    </th>
+                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                      Active
+                    </th>
+                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                      Featured
+                    </th>
+                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                      Trending
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold text-muted-foreground">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1075,18 +1201,22 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       {/* Product Thumbnail & Title */}
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
                             {idx + 1}
                           </span>
                           <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
                             {prod.images?.[0] ? (
-                              <img src={prod.images[0]} alt={prod.title} className="h-full w-full object-cover" />
+                              <img
+                                src={prod.images[0]}
+                                alt={prod.title}
+                                className="h-full w-full object-cover"
+                              />
                             ) : (
                               <LuPackage className="size-4 text-muted-foreground" />
                             )}
                           </div>
                           <div className="overflow-hidden">
-                            <p className="truncate font-bold text-foreground max-w-[180px] sm:max-w-[240px]">
+                            <p className="truncate font-semibold text-foreground max-w-[180px] sm:max-w-[240px]">
                               {prod.title}
                             </p>
                             <p className="truncate text-[10px] text-muted-foreground">
@@ -1102,7 +1232,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       </td>
 
                       {/* Price */}
-                      <td className="px-4 py-3 font-bold text-foreground">
+                      <td className="px-4 py-3 font-semibold text-foreground">
                         ${prod.price}
                       </td>
 
@@ -1110,11 +1240,17 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       <td className="px-4 py-3 text-center">
                         <button
                           onClick={() => toggleActiveMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_active ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_active
+                              ? "bg-green-500/10 text-green-600 hover:bg-green-500/20"
+                              : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
                           }`}
                         >
-                          {prod.is_active ? <LuCircleCheck className="size-3" /> : <LuCircleX className="size-3" />}
+                          {prod.is_active ? (
+                            <LuCircleCheck className="size-3" />
+                          ) : (
+                            <LuCircleX className="size-3" />
+                          )}
                           {prod.is_active ? "Active" : "Inactive"}
                         </button>
                       </td>
@@ -1123,11 +1259,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       <td className="px-4 py-3 text-center">
                         <button
                           onClick={() => toggleFeaturedMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_featured ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_featured
+                              ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
                           }`}
                         >
-                          <LuStar className={`size-3 ${prod.is_featured ? "fill-amber-600" : ""}`} />
+                          <LuStar
+                            className={`size-3 ${prod.is_featured ? "fill-amber-600" : ""}`}
+                          />
                           {prod.is_featured ? "Featured" : "No"}
                         </button>
                       </td>
@@ -1136,8 +1276,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       <td className="px-4 py-3 text-center">
                         <button
                           onClick={() => toggleTrendingMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_trending ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+                            prod.is_trending
+                              ? "bg-primary/10 text-primary hover:bg-primary/20"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
                           }`}
                         >
                           <LuTrendingUp className="size-3" />
@@ -1150,7 +1292,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleMoveGlobalProduct(idx, "up")}
-                            disabled={idx === 0 || reorderGlobalProductsMutation.isPending}
+                            disabled={
+                              idx === 0 ||
+                              reorderGlobalProductsMutation.isPending
+                            }
                             className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
                             title="Move Up"
                           >
@@ -1158,7 +1303,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                           </button>
                           <button
                             onClick={() => handleMoveGlobalProduct(idx, "down")}
-                            disabled={idx === userProducts.length - 1 || reorderGlobalProductsMutation.isPending}
+                            disabled={
+                              idx === userProducts.length - 1 ||
+                              reorderGlobalProductsMutation.isPending
+                            }
                             className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
                             title="Move Down"
                           >
@@ -1221,12 +1369,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           {/* 1. Main Profile & Storefront Customization Card */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
             <div className="border-b border-border pb-3 mb-6">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuUser className="size-5 text-primary" />
                 Influencer Profile Details
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Update avatar, cover banner, username, bio, category, and public storefront information
+                Update avatar, cover banner, username, bio, category, and public
+                storefront information
               </p>
             </div>
 
@@ -1241,13 +1390,17 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ImageUpload
                   value={profileForm.avatar}
-                  onChange={(url) => setProfileForm((prev) => ({ ...prev, avatar: url }))}
+                  onChange={(url) =>
+                    setProfileForm((prev) => ({ ...prev, avatar: url }))
+                  }
                   label="Avatar / Profile Photo"
                   placeholder="https://example.com/avatar.jpg"
                 />
                 <ImageUpload
                   value={profileForm.cover_image}
-                  onChange={(url) => setProfileForm((prev) => ({ ...prev, cover_image: url }))}
+                  onChange={(url) =>
+                    setProfileForm((prev) => ({ ...prev, cover_image: url }))
+                  }
                   label="Storefront Cover / Header Banner"
                   placeholder="https://example.com/cover.jpg"
                 />
@@ -1256,22 +1409,36 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               {/* Full Name & Username */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Full Name *</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Full Name *
+                  </label>
                   <input
                     type="text"
                     value={profileForm.name}
-                    onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({
+                        ...prev,
+                        name: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Username (Storefront Link) *</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Username (Storefront Link) *
+                  </label>
                   <input
                     type="text"
                     value={profileForm.username}
-                    onChange={(e) => setProfileForm((prev) => ({ ...prev, username: e.target.value }))}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({
+                        ...prev,
+                        username: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
@@ -1281,23 +1448,37 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               {/* Category & Contact Email */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Niche / Category</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Niche / Category
+                  </label>
                   <input
                     type="text"
                     placeholder="e.g. Technology, Fashion, Gaming"
                     value={profileForm.category}
-                    onChange={(e) => setProfileForm((prev) => ({ ...prev, category: e.target.value }))}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({
+                        ...prev,
+                        category: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Business Contact Email</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Business Contact Email
+                  </label>
                   <input
                     type="email"
                     placeholder="contact@example.com"
                     value={profileForm.contact_email}
-                    onChange={(e) => setProfileForm((prev) => ({ ...prev, contact_email: e.target.value }))}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({
+                        ...prev,
+                        contact_email: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
@@ -1305,12 +1486,16 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               {/* Bio */}
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Bio (Max 500 characters)</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Bio (Max 500 characters)
+                </label>
                 <textarea
                   rows={3}
                   maxLength={500}
                   value={profileForm.bio}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
+                  onChange={(e) =>
+                    setProfileForm((prev) => ({ ...prev, bio: e.target.value }))
+                  }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
                   placeholder="Bio description visible on public storefront..."
                 />
@@ -1321,13 +1506,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               {/* Social Media Links Section */}
               <div className="border-t border-border pt-4">
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <LuShare2 className="size-4 text-primary" />
                   Social Media Links
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-foreground mb-1">Instagram URL</label>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">
+                      Instagram URL
+                    </label>
                     <input
                       type="url"
                       placeholder="https://instagram.com/..."
@@ -1335,14 +1522,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       onChange={(e) =>
                         setProfileForm((prev) => ({
                           ...prev,
-                          social_links: { ...prev.social_links, instagram: e.target.value },
+                          social_links: {
+                            ...prev.social_links,
+                            instagram: e.target.value,
+                          },
                         }))
                       }
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-foreground mb-1">YouTube URL</label>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">
+                      YouTube URL
+                    </label>
                     <input
                       type="url"
                       placeholder="https://youtube.com/..."
@@ -1350,14 +1542,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       onChange={(e) =>
                         setProfileForm((prev) => ({
                           ...prev,
-                          social_links: { ...prev.social_links, youtube: e.target.value },
+                          social_links: {
+                            ...prev.social_links,
+                            youtube: e.target.value,
+                          },
                         }))
                       }
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-foreground mb-1">Twitter / X URL</label>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">
+                      Twitter / X URL
+                    </label>
                     <input
                       type="url"
                       placeholder="https://twitter.com/..."
@@ -1365,14 +1562,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       onChange={(e) =>
                         setProfileForm((prev) => ({
                           ...prev,
-                          social_links: { ...prev.social_links, twitter: e.target.value },
+                          social_links: {
+                            ...prev.social_links,
+                            twitter: e.target.value,
+                          },
                         }))
                       }
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-foreground mb-1">TikTok URL</label>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">
+                      TikTok URL
+                    </label>
                     <input
                       type="url"
                       placeholder="https://tiktok.com/@..."
@@ -1380,14 +1582,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       onChange={(e) =>
                         setProfileForm((prev) => ({
                           ...prev,
-                          social_links: { ...prev.social_links, tiktok: e.target.value },
+                          social_links: {
+                            ...prev.social_links,
+                            tiktok: e.target.value,
+                          },
                         }))
                       }
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-semibold text-foreground mb-1">Facebook URL</label>
+                    <label className="block text-[11px] font-semibold text-foreground mb-1">
+                      Facebook URL
+                    </label>
                     <input
                       type="url"
                       placeholder="https://facebook.com/..."
@@ -1395,7 +1602,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       onChange={(e) =>
                         setProfileForm((prev) => ({
                           ...prev,
-                          social_links: { ...prev.social_links, facebook: e.target.value },
+                          social_links: {
+                            ...prev.social_links,
+                            facebook: e.target.value,
+                          },
                         }))
                       }
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
@@ -1409,10 +1619,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   <LuSave className="size-4" />
-                  <span>{updateProfileMutation.isPending ? "Saving Profile..." : "Save Profile Changes"}</span>
+                  <span>
+                    {updateProfileMutation.isPending
+                      ? "Saving Profile..."
+                      : "Save Profile Changes"}
+                  </span>
                 </button>
               </div>
             </form>
@@ -1421,7 +1635,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           {/* 2. Admin Reset Password Card */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
             <div className="border-b border-border pb-3 mb-4">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuKey className="size-5 text-amber-500" />
                 Reset Influencer Password
               </h2>
@@ -1441,7 +1655,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   toast.error("Password must be at least 8 characters.");
                   return;
                 }
-                if (passwordForm.password !== passwordForm.password_confirmation) {
+                if (
+                  passwordForm.password !== passwordForm.password_confirmation
+                ) {
                   toast.error("Password confirmation does not match.");
                   return;
                 }
@@ -1451,24 +1667,38 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">New Password *</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    New Password *
+                  </label>
                   <input
                     type="password"
                     placeholder="Min 8 characters"
                     value={passwordForm.password}
-                    onChange={(e) => setPasswordForm((p) => ({ ...p, password: e.target.value }))}
+                    onChange={(e) =>
+                      setPasswordForm((p) => ({
+                        ...p,
+                        password: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Confirm New Password *</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Confirm New Password *
+                  </label>
                   <input
                     type="password"
                     placeholder="Re-enter new password"
                     value={passwordForm.password_confirmation}
-                    onChange={(e) => setPasswordForm((p) => ({ ...p, password_confirmation: e.target.value }))}
+                    onChange={(e) =>
+                      setPasswordForm((p) => ({
+                        ...p,
+                        password_confirmation: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
@@ -1479,10 +1709,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <button
                   type="submit"
                   disabled={resetPasswordMutation.isPending}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
                 >
                   <LuLock className="size-4" />
-                  <span>{resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}</span>
+                  <span>
+                    {resetPasswordMutation.isPending
+                      ? "Resetting..."
+                      : "Reset Password"}
+                  </span>
                 </button>
               </div>
             </form>
@@ -1491,19 +1725,27 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           {/* 3. Role & Danger Zone Card */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
             <div className="border-b border-border pb-3 mb-4">
-              <h2 className="text-base font-bold text-foreground">Role & Account Security</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Manage permissions and deletion</p>
+              <h2 className="text-base font-semibold text-foreground">
+                Role & Account Security
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Manage permissions and deletion
+              </p>
             </div>
 
             <div className="flex flex-col gap-5 max-w-2xl">
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Role Management</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Role Management
+                </label>
                 <div className="flex items-center gap-3">
                   <select
                     value={user.role}
                     disabled={isSelf || updateRoleMutation.isPending}
-                    onChange={(e) => handleRoleChange(e.target.value as "admin" | "influencer")}
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                    onChange={(e) =>
+                      handleRoleChange(e.target.value as "admin" | "influencer")
+                    }
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
                   >
                     <option value="influencer">Influencer</option>
                     <option value="admin">Admin</option>
@@ -1518,10 +1760,16 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               <div className="border-t border-border pt-4 flex flex-wrap items-center gap-3">
                 <button
-                  disabled={user.role === "admin" || deleteUserMutation.isPending}
+                  disabled={
+                    user.role === "admin" || deleteUserMutation.isPending
+                  }
                   onClick={() => setIsDeletingUser(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  title={user.role === "admin" ? "Admin accounts cannot be deleted" : undefined}
+                  className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title={
+                    user.role === "admin"
+                      ? "Admin accounts cannot be deleted"
+                      : undefined
+                  }
                 >
                   <LuTrash2 className="size-3.5" />
                   Delete Account
@@ -1543,20 +1791,26 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuLayers className="size-5 text-primary" />
                 Influencer Collections
               </h2>
-              <p className="text-xs text-muted-foreground">Collections created for @{user.username}</p>
+              <p className="text-xs text-muted-foreground">
+                Collections created for @{user.username}
+              </p>
             </div>
 
             <button
               onClick={() => {
                 setEditingCollection(null);
-                setCollectionForm({ name: "", description: "", is_active: true });
+                setCollectionForm({
+                  name: "",
+                  description: "",
+                  is_active: true,
+                });
                 setIsCreateCollectionModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 cursor-pointer"
             >
               <LuPlus className="size-4" />
               <span>Create Collection</span>
@@ -1576,10 +1830,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <button
                 onClick={() => {
                   setEditingCollection(null);
-                  setCollectionForm({ name: "", description: "", is_active: true });
+                  setCollectionForm({
+                    name: "",
+                    description: "",
+                    is_active: true,
+                  });
                   setIsCreateCollectionModalOpen(true);
                 }}
-                className="mt-3 text-xs font-bold text-primary hover:underline cursor-pointer"
+                className="mt-3 text-xs font-semibold text-primary hover:underline cursor-pointer"
               >
                 + Create First Collection
               </button>
@@ -1587,26 +1845,41 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
               {collectionsData.data.map((col: AdminCollection) => (
-                <div key={col.id} className="flex flex-col justify-between rounded-xl border border-border bg-background p-4 shadow-2xs">
+                <div
+                  key={col.id}
+                  className="flex flex-col justify-between rounded-xl border border-border bg-background p-4 shadow-2xs"
+                >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-bold text-xs text-foreground truncate">{col.name}</h3>
+                      <h3 className="font-semibold text-xs text-foreground truncate">
+                        {col.name}
+                      </h3>
                       <button
                         type="button"
-                        onClick={() => toggleAdminCollectionActiveMutation.mutate(col)}
+                        onClick={() =>
+                          toggleAdminCollectionActiveMutation.mutate(col)
+                        }
                         disabled={toggleAdminCollectionActiveMutation.isPending}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold transition-all cursor-pointer active:scale-95 border ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold transition-all cursor-pointer active:scale-95 border ${
                           col.is_active
                             ? "bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30 hover:bg-green-500/25"
                             : "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25"
                         }`}
-                        title={col.is_active ? "Click to set Inactive" : "Click to set Active"}
+                        title={
+                          col.is_active
+                            ? "Click to set Inactive"
+                            : "Click to set Active"
+                        }
                       >
-                        <span className={`size-1.5 rounded-full ${col.is_active ? "bg-green-600" : "bg-red-600"}`} />
+                        <span
+                          className={`size-1.5 rounded-full ${col.is_active ? "bg-green-600" : "bg-red-600"}`}
+                        />
                         <span>{col.is_active ? "Active" : "Inactive"}</span>
                       </button>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-mono mt-0.5">slug: {col.slug}</p>
+                    <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                      slug: {col.slug}
+                    </p>
                     {col.description && (
                       <p className="text-xs text-muted-foreground line-clamp-2 mt-2 leading-relaxed">
                         {col.description}
@@ -1660,25 +1933,35 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       {activeTab === "analytics" && (
         <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
           <div className="border-b border-border pb-3">
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <LuTrendingUp className="size-5 text-primary" />
               Influencer Performance Analytics
             </h2>
-            <p className="text-xs text-muted-foreground">Overview of storefront clicks and user engagement</p>
+            <p className="text-xs text-muted-foreground">
+              Overview of storefront clicks and user engagement
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
-              <span className="text-xs font-semibold text-muted-foreground">Total Clicks</span>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Total Clicks
+              </span>
               <span className="text-2xl font-black text-primary">0</span>
             </div>
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
-              <span className="text-xs font-semibold text-muted-foreground">Unique Visitors</span>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Unique Visitors
+              </span>
               <span className="text-2xl font-black text-secondary">0</span>
             </div>
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-4">
-              <span className="text-xs font-semibold text-muted-foreground">Products Count</span>
-              <span className="text-2xl font-black text-foreground">{meta?.total ?? userProducts.length}</span>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Products Count
+              </span>
+              <span className="text-2xl font-black text-foreground">
+                {meta?.total ?? userProducts.length}
+              </span>
             </div>
           </div>
         </div>
@@ -1689,9 +1972,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl my-8">
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuPackage className="size-5 text-primary" />
-                {editingProduct ? `Edit Product: ${editingProduct.title}` : `Create Product for @${user.username}`}
+                {editingProduct
+                  ? `Edit Product: ${editingProduct.title}`
+                  : `Create Product for @${user.username}`}
               </h3>
               <button
                 onClick={() => {
@@ -1704,14 +1989,21 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               </button>
             </div>
 
-            <form onSubmit={handleProductSubmit} className="flex flex-col gap-4 max-h-[75vh] overflow-y-auto pr-1">
+            <form
+              onSubmit={handleProductSubmit}
+              className="flex flex-col gap-4 max-h-[75vh] overflow-y-auto pr-1"
+            >
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Product Title *</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Product Title *
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. Wireless Headphones Pro"
                   value={productForm.title}
-                  onChange={(e) => setProductForm((p) => ({ ...p, title: e.target.value }))}
+                  onChange={(e) =>
+                    setProductForm((p) => ({ ...p, title: e.target.value }))
+                  }
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   required
                 />
@@ -1719,10 +2011,17 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Category</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Category
+                  </label>
                   <select
                     value={productForm.category_id}
-                    onChange={(e) => setProductForm((p) => ({ ...p, category_id: e.target.value }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        category_id: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   >
                     <option value="">Select Category</option>
@@ -1735,13 +2034,17 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Price ($) *</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Price ($) *
+                  </label>
                   <input
                     type="number"
                     step="0.01"
                     placeholder="99.99"
                     value={productForm.price}
-                    onChange={(e) => setProductForm((p) => ({ ...p, price: e.target.value }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({ ...p, price: e.target.value }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
@@ -1750,65 +2053,99 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Discount Price ($)</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Discount Price ($)
+                  </label>
                   <input
                     type="number"
                     step="0.01"
                     placeholder="79.99 (Optional)"
                     value={productForm.discount_price}
-                    onChange={(e) => setProductForm((p) => ({ ...p, discount_price: e.target.value }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        discount_price: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Coupon Code</label>
+                  <label className="block text-xs font-semibold text-foreground mb-1">
+                    Coupon Code
+                  </label>
                   <input
                     type="text"
                     placeholder="SAVE20 (Optional)"
                     value={productForm.coupon_code}
-                    onChange={(e) => setProductForm((p) => ({ ...p, coupon_code: e.target.value }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        coupon_code: e.target.value,
+                      }))
+                    }
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Short Description</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Short Description
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. Premium sound with 30-hour battery"
                   value={productForm.short_description}
-                  onChange={(e) => setProductForm((p) => ({ ...p, short_description: e.target.value }))}
+                  onChange={(e) =>
+                    setProductForm((p) => ({
+                      ...p,
+                      short_description: e.target.value,
+                    }))
+                  }
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Influencer's Honest Review</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Influencer's Honest Review
+                </label>
                 <textarea
                   rows={2}
                   placeholder="e.g. These are my top pick!"
                   value={productForm.review}
-                  onChange={(e) => setProductForm((p) => ({ ...p, review: e.target.value }))}
+                  onChange={(e) =>
+                    setProductForm((p) => ({ ...p, review: e.target.value }))
+                  }
                   className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Full Product Description</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Full Product Description
+                </label>
                 <textarea
                   rows={3}
                   placeholder="e.g. Noise cancelling, comfortable fit, long battery life."
                   value={productForm.full_description}
-                  onChange={(e) => setProductForm((p) => ({ ...p, full_description: e.target.value }))}
+                  onChange={(e) =>
+                    setProductForm((p) => ({
+                      ...p,
+                      full_description: e.target.value,
+                    }))
+                  }
                   className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <MultiImageUpload
                 images={productForm.images.filter(Boolean)}
-                onChange={(urls) => setProductForm((p) => ({ ...p, images: urls }))}
+                onChange={(urls) =>
+                  setProductForm((p) => ({ ...p, images: urls }))
+                }
                 label="Product Images (Upload or Paste URL)"
               />
 
@@ -1818,7 +2155,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <input
                     type="checkbox"
                     checked={productForm.is_active}
-                    onChange={(e) => setProductForm((p) => ({ ...p, is_active: e.target.checked }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        is_active: e.target.checked,
+                      }))
+                    }
                     className="rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Is Active</span>
@@ -1828,7 +2170,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <input
                     type="checkbox"
                     checked={productForm.is_featured}
-                    onChange={(e) => setProductForm((p) => ({ ...p, is_featured: e.target.checked }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        is_featured: e.target.checked,
+                      }))
+                    }
                     className="rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Is Featured</span>
@@ -1838,7 +2185,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <input
                     type="checkbox"
                     checked={productForm.is_trending}
-                    onChange={(e) => setProductForm((p) => ({ ...p, is_trending: e.target.checked }))}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        is_trending: e.target.checked,
+                      }))
+                    }
                     className="rounded border-border text-primary focus:ring-primary"
                   />
                   <span>Is Trending</span>
@@ -1852,22 +2204,26 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     setIsCreateProductModalOpen(false);
                     setEditingProduct(null);
                   }}
-                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={createProductMutation.isPending || updateProductMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  disabled={
+                    createProductMutation.isPending ||
+                    updateProductMutation.isPending
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   <LuCheck className="size-4" />
                   <span>
-                    {createProductMutation.isPending || updateProductMutation.isPending
+                    {createProductMutation.isPending ||
+                    updateProductMutation.isPending
                       ? "Saving..."
                       : editingProduct
-                      ? "Update Product"
-                      : "Create Product"}
+                        ? "Update Product"
+                        : "Create Product"}
                   </span>
                 </button>
               </div>
@@ -1881,7 +2237,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl my-6">
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <LuLink className="size-4 text-primary" />
                 Affiliate Links for {managingAffiliateProduct?.title}
               </h3>
@@ -1905,13 +2261,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               }}
               className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-3 mb-4"
             >
-              <h4 className="text-xs font-bold text-foreground">+ Add New Affiliate Link</h4>
+              <h4 className="text-xs font-semibold text-foreground">
+                + Add New Affiliate Link
+              </h4>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   placeholder="Store Name (e.g. Amazon)"
                   value={affiliateForm.store_name}
-                  onChange={(e) => setAffiliateForm((a) => ({ ...a, store_name: e.target.value }))}
+                  onChange={(e) =>
+                    setAffiliateForm((a) => ({
+                      ...a,
+                      store_name: e.target.value,
+                    }))
+                  }
                   className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   required
                 />
@@ -1919,7 +2282,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   type="url"
                   placeholder="Affiliate URL..."
                   value={affiliateForm.affiliate_url}
-                  onChange={(e) => setAffiliateForm((a) => ({ ...a, affiliate_url: e.target.value }))}
+                  onChange={(e) =>
+                    setAffiliateForm((a) => ({
+                      ...a,
+                      affiliate_url: e.target.value,
+                    }))
+                  }
                   className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   required
                 />
@@ -1927,7 +2295,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
               <ImageUpload
                 value={affiliateForm.store_logo || ""}
-                onChange={(url) => setAffiliateForm((a) => ({ ...a, store_logo: url }))}
+                onChange={(url) =>
+                  setAffiliateForm((a) => ({ ...a, store_logo: url }))
+                }
                 label="Store Logo (Upload or Paste URL)"
                 placeholder="https://res.cloudinary.com/..."
               />
@@ -1937,7 +2307,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   <input
                     type="checkbox"
                     checked={affiliateForm.is_primary}
-                    onChange={(e) => setAffiliateForm((a) => ({ ...a, is_primary: e.target.checked }))}
+                    onChange={(e) =>
+                      setAffiliateForm((a) => ({
+                        ...a,
+                        is_primary: e.target.checked,
+                      }))
+                    }
                     className="rounded border-border text-primary"
                   />
                   <span>Primary Link</span>
@@ -1945,9 +2320,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <button
                   type="submit"
                   disabled={createAffiliateLinkMutation.isPending}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
-                  {createAffiliateLinkMutation.isPending ? "Adding..." : "Add Link"}
+                  {createAffiliateLinkMutation.isPending
+                    ? "Adding..."
+                    : "Add Link"}
                 </button>
               </div>
             </form>
@@ -1957,7 +2334,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <div className="flex py-6 justify-center">
                 <LuLoader className="size-6 animate-spin text-primary" />
               </div>
-            ) : !affiliateLinksData?.data || affiliateLinksData.data.length === 0 ? (
+            ) : !affiliateLinksData?.data ||
+              affiliateLinksData.data.length === 0 ? (
               <div className="py-4 text-center text-xs text-muted-foreground">
                 No affiliate links added for this product yet.
               </div>
@@ -1970,17 +2348,23 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       {link.store_logo ? (
-                        <img src={link.store_logo} alt={link.store_name} className="size-7 object-contain rounded shrink-0 border border-border p-0.5 bg-card" />
+                        <img
+                          src={link.store_logo}
+                          alt={link.store_name}
+                          className="size-7 object-contain rounded shrink-0 border border-border p-0.5 bg-card"
+                        />
                       ) : (
-                        <div className="flex size-7 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-bold text-muted-foreground">
+                        <div className="flex size-7 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold text-muted-foreground">
                           {link.store_name.slice(0, 2).toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-foreground">{link.store_name}</span>
+                          <span className="font-semibold text-foreground">
+                            {link.store_name}
+                          </span>
                           {link.is_primary && (
-                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-semibold text-primary">
                               Primary
                             </span>
                           )}
@@ -2000,7 +2384,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     </div>
 
                     <button
-                      onClick={() => deleteAffiliateLinkMutation.mutate(link.id)}
+                      onClick={() =>
+                        deleteAffiliateLinkMutation.mutate(link.id)
+                      }
                       disabled={deleteAffiliateLinkMutation.isPending}
                       className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
                       title="Delete Link"
@@ -2015,7 +2401,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <div className="mt-4 border-t border-border pt-3 flex justify-end">
               <button
                 onClick={() => setManagingAffiliateProduct(null)}
-                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
               >
                 Close
               </button>
@@ -2029,9 +2415,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <LuLayers className="size-4 text-primary" />
-                {editingCollection ? `Edit Collection: ${editingCollection.name}` : `Create Collection for @${user.username}`}
+                {editingCollection
+                  ? `Edit Collection: ${editingCollection.name}`
+                  : `Create Collection for @${user.username}`}
               </h3>
               <button
                 onClick={() => {
@@ -2052,7 +2440,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   return;
                 }
                 if (editingCollection) {
-                  updateCollectionMutation.mutate({ id: editingCollection.id, data: collectionForm });
+                  updateCollectionMutation.mutate({
+                    id: editingCollection.id,
+                    data: collectionForm,
+                  });
                 } else {
                   createCollectionMutation.mutate(collectionForm);
                 }
@@ -2060,24 +2451,35 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               className="flex flex-col gap-4"
             >
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Collection Name *</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Collection Name *
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. My Favorite Tech Gear"
                   value={collectionForm.name}
-                  onChange={(e) => setCollectionForm((c) => ({ ...c, name: e.target.value }))}
+                  onChange={(e) =>
+                    setCollectionForm((c) => ({ ...c, name: e.target.value }))
+                  }
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Description</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Description
+                </label>
                 <textarea
                   rows={3}
                   placeholder="Collection description..."
                   value={collectionForm.description}
-                  onChange={(e) => setCollectionForm((c) => ({ ...c, description: e.target.value }))}
+                  onChange={(e) =>
+                    setCollectionForm((c) => ({
+                      ...c,
+                      description: e.target.value,
+                    }))
+                  }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
@@ -2086,7 +2488,12 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <input
                   type="checkbox"
                   checked={collectionForm.is_active}
-                  onChange={(e) => setCollectionForm((c) => ({ ...c, is_active: e.target.checked }))}
+                  onChange={(e) =>
+                    setCollectionForm((c) => ({
+                      ...c,
+                      is_active: e.target.checked,
+                    }))
+                  }
                   className="rounded border-border text-primary"
                 />
                 <span>Is Active</span>
@@ -2099,22 +2506,26 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     setIsCreateCollectionModalOpen(false);
                     setEditingCollection(null);
                   }}
-                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={createCollectionMutation.isPending || updateCollectionMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  disabled={
+                    createCollectionMutation.isPending ||
+                    updateCollectionMutation.isPending
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   <LuCheck className="size-4" />
                   <span>
-                    {createCollectionMutation.isPending || updateCollectionMutation.isPending
+                    {createCollectionMutation.isPending ||
+                    updateCollectionMutation.isPending
                       ? "Saving..."
                       : editingCollection
-                      ? "Update Collection"
-                      : "Create Collection"}
+                        ? "Update Collection"
+                        : "Create Collection"}
                   </span>
                 </button>
               </div>
@@ -2128,7 +2539,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl my-6">
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <LuPackage className="size-4 text-primary" />
                 Products in &quot;{managingCollectionProducts?.name}&quot;
               </h3>
@@ -2142,7 +2553,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
             {/* Select product to add to collection */}
             <div className="flex flex-col gap-2 mb-4">
-              <label className="text-xs font-bold text-foreground">Add Influencer Product to Collection:</label>
+              <label className="text-xs font-semibold text-foreground">
+                Add Influencer Product to Collection:
+              </label>
               <div className="flex items-center gap-2">
                 <select
                   onChange={(e) => {
@@ -2170,8 +2583,11 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       });
                     }
                   }}
-                  disabled={selectedProductIdsToAdd.length === 0 || addProductsToCollectionMutation.isPending}
-                  className="rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  disabled={
+                    selectedProductIdsToAdd.length === 0 ||
+                    addProductsToCollectionMutation.isPending
+                  }
+                  className="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
                   Add ({selectedProductIdsToAdd.length})
                 </button>
@@ -2179,14 +2595,18 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             </div>
 
             <div className="border-t border-border pt-3">
-              <h4 className="text-xs font-bold text-foreground mb-2">Current Products in Collection ({collectionProducts.length}):</h4>
+              <h4 className="text-xs font-semibold text-foreground mb-2">
+                Current Products in Collection ({collectionProducts.length}):
+              </h4>
               <div className="flex flex-col gap-2 max-h-[40vh] overflow-y-auto pr-1">
                 {isCollectionDetailLoading ? (
                   <div className="flex py-6 justify-center">
                     <LuLoader className="size-5 animate-spin text-primary" />
                   </div>
                 ) : collectionProducts.length === 0 ? (
-                  <p className="text-xs text-muted-foreground py-4 text-center">No products in this collection yet.</p>
+                  <p className="text-xs text-muted-foreground py-4 text-center">
+                    No products in this collection yet.
+                  </p>
                 ) : (
                   collectionProducts.map((prod, idx) => (
                     <div
@@ -2194,24 +2614,43 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-2.5 text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
                           {idx + 1}
                         </span>
-                        <span className="font-bold text-foreground truncate">{prod.title}</span>
+                        <span className="font-semibold text-foreground truncate">
+                          {prod.title}
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() => handleMoveCollectionProduct(idx, "up", collectionProducts)}
-                          disabled={idx === 0 || reorderProductsMutation.isPending}
+                          onClick={() =>
+                            handleMoveCollectionProduct(
+                              idx,
+                              "up",
+                              collectionProducts,
+                            )
+                          }
+                          disabled={
+                            idx === 0 || reorderProductsMutation.isPending
+                          }
                           className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
                           title="Move Up"
                         >
                           <LuArrowUp className="size-3.5" />
                         </button>
                         <button
-                          onClick={() => handleMoveCollectionProduct(idx, "down", collectionProducts)}
-                          disabled={idx === collectionProducts.length - 1 || reorderProductsMutation.isPending}
+                          onClick={() =>
+                            handleMoveCollectionProduct(
+                              idx,
+                              "down",
+                              collectionProducts,
+                            )
+                          }
+                          disabled={
+                            idx === collectionProducts.length - 1 ||
+                            reorderProductsMutation.isPending
+                          }
                           className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
                           title="Move Down"
                         >
@@ -2224,7 +2663,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                               productId: prod.id,
                             })
                           }
-                          disabled={removeProductFromCollectionMutation.isPending}
+                          disabled={
+                            removeProductFromCollectionMutation.isPending
+                          }
                           className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
                           title="Remove from Collection"
                         >
@@ -2240,7 +2681,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <div className="mt-4 border-t border-border pt-3 flex justify-end">
               <button
                 onClick={() => setManagingCollectionProducts(null)}
-                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted cursor-pointer"
+                className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
               >
                 Close
               </button>
@@ -2254,7 +2695,8 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         isOpen={Boolean(deletingCollection)}
         onClose={() => setDeletingCollection(null)}
         onConfirm={() => {
-          if (deletingCollection) deleteCollectionMutation.mutate(deletingCollection.id);
+          if (deletingCollection)
+            deleteCollectionMutation.mutate(deletingCollection.id);
         }}
         title={`Delete Collection "${deletingCollection?.name}"?`}
         description="Are you sure you want to delete this collection? This action cannot be undone."

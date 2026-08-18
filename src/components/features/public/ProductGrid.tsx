@@ -23,7 +23,9 @@ export function ProductGrid({
         <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
           <LuPackage className="size-7" />
         </div>
-        <h3 className="text-base font-bold text-foreground">No Products Found</h3>
+        <h3 className="text-base font-semibold text-foreground">
+          No Products Found
+        </h3>
         <p className="mt-1 text-xs text-muted-foreground max-w-xs leading-relaxed">
           There are no items currently available in this section.
         </p>
@@ -36,7 +38,7 @@ export function ProductGrid({
       {/* Optional Section Header */}
       {!hideHeader && title && (
         <div className="mb-4 sm:mb-6 px-4 sm:px-0">
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+          <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
             {title}
           </h2>
           {subtitle && (

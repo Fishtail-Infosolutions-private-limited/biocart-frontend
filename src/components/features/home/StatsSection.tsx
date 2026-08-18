@@ -1,7 +1,12 @@
 "use client";
 
 import { HomepageStats } from "@/lib/types";
-import { LuUsers, LuPackage, LuMousePointer, LuUserCheck } from "react-icons/lu";
+import {
+  LuUsers,
+  LuPackage,
+  LuMousePointer,
+  LuUserCheck,
+} from "react-icons/lu";
 
 interface StatsSectionProps {
   stats: HomepageStats;
@@ -44,13 +49,13 @@ export function StatsSection({ stats }: StatsSectionProps) {
   return (
     <section className="py-14 bg-muted/30 border-y border-border/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
         <div className="text-center mb-10 max-w-xl mx-auto">
-          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             Platform Reach & Impact
           </h2>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            Empowering content creators to monetize their recommendations effortlessly
+            Empowering content creators to monetize their recommendations
+            effortlessly
           </p>
         </div>
 
@@ -85,7 +90,6 @@ export function StatsSection({ stats }: StatsSectionProps) {
             );
           })}
         </div>
-
       </div>
     </section>
   );

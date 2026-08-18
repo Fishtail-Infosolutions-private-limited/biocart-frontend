@@ -42,7 +42,10 @@ export default function NewInfluencerPage() {
   const createMutation = useMutation({
     mutationFn: createInfluencer,
     onSuccess: (res) => {
-      toast.success(res.message || "Influencer created successfully! Email is auto-verified.");
+      toast.success(
+        res.message ||
+          "Influencer created successfully! Email is auto-verified.",
+      );
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       router.push("/admin/users");
     },
@@ -89,7 +92,7 @@ export default function NewInfluencerPage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
           Create Influencer Account
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
@@ -98,13 +101,20 @@ export default function NewInfluencerPage() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="text-sm font-bold text-foreground">Basic Account Info</h2>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-sm"
+      >
+        <h2 className="text-sm font-semibold text-foreground">
+          Basic Account Info
+        </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Name */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-foreground">Full Name *</label>
+            <label className="text-xs font-semibold text-foreground">
+              Full Name *
+            </label>
             <div className="relative">
               <LuUser className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -120,7 +130,9 @@ export default function NewInfluencerPage() {
 
           {/* Email */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-foreground">Email Address *</label>
+            <label className="text-xs font-semibold text-foreground">
+              Email Address *
+            </label>
             <div className="relative">
               <LuMail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -136,7 +148,9 @@ export default function NewInfluencerPage() {
 
           {/* Username */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-foreground">Username (@handle) *</label>
+            <label className="text-xs font-semibold text-foreground">
+              Username (@handle) *
+            </label>
             <div className="relative">
               <LuAtSign className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -152,7 +166,9 @@ export default function NewInfluencerPage() {
 
           {/* Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-foreground">Initial Password</label>
+            <label className="text-xs font-semibold text-foreground">
+              Initial Password
+            </label>
             <div className="relative">
               <LuLock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -168,11 +184,15 @@ export default function NewInfluencerPage() {
 
         {/* Profile Info */}
         <div className="border-t border-border pt-5 flex flex-col gap-4">
-          <h2 className="text-sm font-bold text-foreground">Storefront & Profile Details</h2>
+          <h2 className="text-sm font-semibold text-foreground">
+            Storefront & Profile Details
+          </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold text-foreground">Bio / Headline</label>
+              <label className="text-xs font-semibold text-foreground">
+                Bio / Headline
+              </label>
               <textarea
                 rows={3}
                 placeholder="Tech & Lifestyle creator sharing top recommended gear..."
@@ -183,7 +203,9 @@ export default function NewInfluencerPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-foreground">Niche / Category</label>
+              <label className="text-xs font-semibold text-foreground">
+                Niche / Category
+              </label>
               <input
                 type="text"
                 value={category}
@@ -197,7 +219,9 @@ export default function NewInfluencerPage() {
 
         {/* Social Links */}
         <div className="border-t border-border pt-5 flex flex-col gap-4">
-          <h2 className="text-sm font-bold text-foreground">Social Links</h2>
+          <h2 className="text-sm font-semibold text-foreground">
+            Social Links
+          </h2>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-2">
@@ -263,7 +287,10 @@ export default function NewInfluencerPage() {
             onChange={(e) => setIsActive(e.target.checked)}
             className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
           />
-          <label htmlFor="influencer_is_active" className="text-xs font-semibold text-foreground cursor-pointer">
+          <label
+            htmlFor="influencer_is_active"
+            className="text-xs font-semibold text-foreground cursor-pointer"
+          >
             Activate Account Immediately
           </label>
         </div>
@@ -272,14 +299,14 @@ export default function NewInfluencerPage() {
         <div className="mt-4 flex items-center justify-end gap-3 border-t border-border pt-5">
           <Link
             href="/admin/users"
-            className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+            className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
           >
             {createMutation.isPending ? (
               <>

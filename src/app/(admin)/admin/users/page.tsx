@@ -37,7 +37,13 @@ export default function AdminUsersPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-users", { search, role: roleFilter, page }],
-    queryFn: () => getUsers({ search: search || undefined, role: roleFilter || undefined, page, per_page: 20 }),
+    queryFn: () =>
+      getUsers({
+        search: search || undefined,
+        role: roleFilter || undefined,
+        page,
+        per_page: 20,
+      }),
   });
 
   const users: AdminUser[] = data?.data || [];
@@ -45,14 +51,17 @@ export default function AdminUsersPage() {
 
   // Suspend/Activate mutation
   const suspendMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => suspendUser(id, isActive),
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
+      suspendUser(id, isActive),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Failed to update user status.");
+      toast.error(
+        err.response?.data?.message || "Failed to update user status.",
+      );
     },
   });
 
@@ -76,14 +85,16 @@ export default function AdminUsersPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">User Management</h1>
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
+            User Management
+          </h1>
           <p className="text-xs text-muted-foreground">
             Manage all platform users and influencers
           </p>
         </div>
         <Link
           href="/admin/users/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
         >
           <LuUserPlus className="size-4" />
           <span>Create Influencer</span>
@@ -98,14 +109,20 @@ export default function AdminUsersPage() {
             type="text"
             placeholder="Search by name, email, or username..."
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="pl-9"
           />
         </div>
         <div className="w-full sm:w-44">
           <Select
             value={roleFilter}
-            onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All Roles</option>
             <option value="admin">Admin</option>
@@ -120,8 +137,12 @@ export default function AdminUsersPage() {
       ) : users.length === 0 ? (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <LuUsers className="size-10 text-muted-foreground/50" />
-          <p className="text-sm font-semibold text-muted-foreground">No users found</p>
-          <p className="text-xs text-muted-foreground">Try adjusting your search or filter.</p>
+          <p className="text-sm font-semibold text-muted-foreground">
+            No users found
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Try adjusting your search or filter.
+          </p>
         </div>
       ) : (
         <>
@@ -130,12 +151,24 @@ export default function AdminUsersPage() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">User</th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">Role</th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">Email Verified</th>
-                  <th className="px-4 py-3 text-left font-bold text-muted-foreground">Joined</th>
-                  <th className="px-4 py-3 text-right font-bold text-muted-foreground">Actions</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    User
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    Role
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    Email Verified
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    Joined
+                  </th>
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -150,63 +183,101 @@ export default function AdminUsersPage() {
                     >
                       <td className="px-4 py-3">
                         {isAdmin ? (
-                          <div className="flex items-center gap-3 cursor-not-allowed" title="Admin users cannot be managed">
+                          <div
+                            className="flex items-center gap-3 cursor-not-allowed"
+                            title="Admin users cannot be managed"
+                          >
                             <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
                               {user.avatar ? (
-                                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                                <img
+                                  src={user.avatar}
+                                  alt={user.name}
+                                  className="h-full w-full object-cover"
+                                />
                               ) : (
                                 <LuUsers className="size-3.5 text-muted-foreground" />
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-foreground">{user.name}</p>
-                              <p className="text-muted-foreground">@{user.username} · {user.email}</p>
+                              <p className="font-semibold text-foreground">
+                                {user.name}
+                              </p>
+                              <p className="text-muted-foreground">
+                                @{user.username} · {user.email}
+                              </p>
                             </div>
                           </div>
                         ) : (
-                          <Link href={`/admin/users/${user.id}`} className="flex items-center gap-3 hover:underline">
+                          <Link
+                            href={`/admin/users/${user.id}`}
+                            className="flex items-center gap-3 hover:underline"
+                          >
                             <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
                               {user.avatar ? (
-                                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                                <img
+                                  src={user.avatar}
+                                  alt={user.name}
+                                  className="h-full w-full object-cover"
+                                />
                               ) : (
                                 <LuUsers className="size-3.5 text-muted-foreground" />
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-foreground">{user.name}</p>
-                              <p className="text-muted-foreground">@{user.username} · {user.email}</p>
+                              <p className="font-semibold text-foreground">
+                                {user.name}
+                              </p>
+                              <p className="text-muted-foreground">
+                                @{user.username} · {user.email}
+                              </p>
                             </div>
                           </Link>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          isAdmin
-                            ? "bg-blue-500/10 text-blue-600"
-                            : "bg-purple-500/10 text-purple-600"
-                        }`}>
-                          {isAdmin ? <LuShieldCheck className="size-3" /> : <LuSparkles className="size-3" />}
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            isAdmin
+                              ? "bg-blue-500/10 text-blue-600"
+                              : "bg-purple-500/10 text-purple-600"
+                          }`}
+                        >
+                          {isAdmin ? (
+                            <LuShieldCheck className="size-3" />
+                          ) : (
+                            <LuSparkles className="size-3" />
+                          )}
                           {user.role}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          user.is_active !== false
-                            ? "bg-green-500/10 text-green-600"
-                            : "bg-red-500/10 text-red-600"
-                        }`}>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            user.is_active !== false
+                              ? "bg-green-500/10 text-green-600"
+                              : "bg-red-500/10 text-red-600"
+                          }`}
+                        >
                           {user.is_active !== false ? (
-                            <><LuCircleCheck className="size-3" /> Active</>
+                            <>
+                              <LuCircleCheck className="size-3" /> Active
+                            </>
                           ) : (
-                            <><LuCircleX className="size-3" /> Suspended</>
+                            <>
+                              <LuCircleX className="size-3" /> Suspended
+                            </>
                           )}
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         {user.email_verified_at ? (
-                          <span className="text-green-600 font-semibold">Verified</span>
+                          <span className="text-green-600 font-semibold">
+                            Verified
+                          </span>
                         ) : (
-                          <span className="text-amber-600 font-semibold">Pending</span>
+                          <span className="text-amber-600 font-semibold">
+                            Pending
+                          </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
@@ -234,7 +305,11 @@ export default function AdminUsersPage() {
                             disabled={isAdmin}
                             onClick={() => setDeletingUser(user)}
                             className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                            title={isAdmin ? "Admin accounts cannot be deleted" : "Delete"}
+                            title={
+                              isAdmin
+                                ? "Admin accounts cannot be deleted"
+                                : "Delete"
+                            }
                           >
                             <LuTrash2 className="size-3.5" />
                           </button>
@@ -260,20 +335,30 @@ export default function AdminUsersPage() {
                   >
                     <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
                       {user.avatar ? (
-                        <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         <LuUsers className="size-4 text-muted-foreground" />
                       )}
                     </div>
                     <div className="flex flex-col overflow-hidden">
-                      <span className="truncate text-xs font-bold text-foreground">{user.name}</span>
-                      <span className="text-[10px] text-muted-foreground">@{user.username}</span>
+                      <span className="truncate text-xs font-semibold text-foreground">
+                        {user.name}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        @{user.username}
+                      </span>
                     </div>
                     <div className="ml-auto flex flex-col items-end gap-1">
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-blue-500/10 text-blue-600">
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-blue-500/10 text-blue-600">
                         {user.role}
                       </span>
-                      <span className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}>
+                      <span
+                        className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}
+                      >
                         {user.is_active !== false ? "Active" : "Suspended"}
                       </span>
                     </div>
@@ -288,22 +373,36 @@ export default function AdminUsersPage() {
                 >
                   <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
                     {user.avatar ? (
-                      <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <LuUsers className="size-4 text-muted-foreground" />
                     )}
                   </div>
                   <div className="flex flex-col overflow-hidden">
-                    <span className="truncate text-xs font-bold text-foreground">{user.name}</span>
-                    <span className="text-[10px] text-muted-foreground">@{user.username}</span>
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {user.name}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      @{user.username}
+                    </span>
                   </div>
                   <div className="ml-auto flex flex-col items-end gap-1">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      user.role === "admin" ? "bg-blue-500/10 text-blue-600" : "bg-purple-500/10 text-purple-600"
-                    }`}>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        user.role === "admin"
+                          ? "bg-blue-500/10 text-blue-600"
+                          : "bg-purple-500/10 text-purple-600"
+                      }`}
+                    >
                       {user.role}
                     </span>
-                    <span className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}>
+                    <span
+                      className={`text-[10px] font-semibold ${user.is_active !== false ? "text-green-600" : "text-red-600"}`}
+                    >
                       {user.is_active !== false ? "Active" : "Suspended"}
                     </span>
                   </div>
@@ -316,7 +415,8 @@ export default function AdminUsersPage() {
           {meta && meta.last_page > 1 && (
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
-                Page {meta.current_page} of {meta.last_page} · {meta.total} total
+                Page {meta.current_page} of {meta.last_page} · {meta.total}{" "}
+                total
               </span>
               <div className="flex items-center gap-2">
                 <button

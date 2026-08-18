@@ -11,7 +11,11 @@ import {
   getCountryAnalytics,
   getDeviceAnalytics,
 } from "@/lib/api/influencer";
-import { LineChart, BarChart, DoughnutChart } from "@/components/common/AnalyticsCharts";
+import {
+  LineChart,
+  BarChart,
+  DoughnutChart,
+} from "@/components/common/AnalyticsCharts";
 import { AnalyticsSkeleton } from "@/components/loaders";
 import {
   LuMousePointerClick,
@@ -169,9 +173,18 @@ function AnalyticsPage() {
     },
   ];
 
-  const totalStoreClicks = storeList.reduce((acc, s) => acc + (s.total_clicks || 0), 0);
-  const totalCountryClicks = countriesList.reduce((acc, c) => acc + (c.total_clicks || 0), 0);
-  const totalDeviceClicks = devicesList.reduce((acc, d) => acc + (d.total_clicks || 0), 0);
+  const totalStoreClicks = storeList.reduce(
+    (acc, s) => acc + (s.total_clicks || 0),
+    0,
+  );
+  const totalCountryClicks = countriesList.reduce(
+    (acc, c) => acc + (c.total_clicks || 0),
+    0,
+  );
+  const totalDeviceClicks = devicesList.reduce(
+    (acc, d) => acc + (d.total_clicks || 0),
+    0,
+  );
 
   const getPlatformIcon = (platform?: string) => {
     const p = platform?.toLowerCase();
@@ -185,7 +198,7 @@ function AnalyticsPage() {
       {/* Header & Controls */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Analytics Overview
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -200,7 +213,7 @@ function AnalyticsPage() {
               <button
                 key={d}
                 onClick={() => setDays(d)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                   days === d
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -217,7 +230,9 @@ function AnalyticsPage() {
             className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
             title="Refresh Data"
           >
-            <LuRefreshCw className={`size-4 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
+            <LuRefreshCw
+              className={`size-4 ${isRefreshing ? "animate-spin text-primary" : ""}`}
+            />
           </button>
 
           <button
@@ -239,14 +254,16 @@ function AnalyticsPage() {
               key={s.title}
               className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md"
             >
-              <div className={`flex size-12 items-center justify-center rounded-2xl ${s.color}`}>
+              <div
+                className={`flex size-12 items-center justify-center rounded-2xl ${s.color}`}
+              >
                 <Icon className="size-6" />
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-medium text-muted-foreground">
                   {s.title}
                 </span>
-                <span className="text-xl font-bold text-foreground">
+                <span className="text-xl font-semibold text-foreground">
                   {s.value}
                 </span>
               </div>
@@ -259,14 +276,14 @@ function AnalyticsPage() {
       <div className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Daily Click Performance
             </h2>
             <p className="text-xs text-muted-foreground">
               Outbound affiliate link clicks over the last {days} days
             </p>
           </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             {days} Days Trend
           </span>
         </div>
@@ -274,7 +291,9 @@ function AnalyticsPage() {
         {dailyList.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
             <LuInbox className="size-10 text-muted-foreground/50 mb-2" />
-            <p className="text-sm font-semibold text-foreground">No clicks recorded yet</p>
+            <p className="text-sm font-semibold text-foreground">
+              No clicks recorded yet
+            </p>
             <p className="text-xs text-muted-foreground mt-1">
               Clicks will appear here once visitors start clicking your links
             </p>
@@ -298,7 +317,7 @@ function AnalyticsPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <LuStore className="size-5 text-secondary" />
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 Clicks by Retail Store
               </h2>
             </div>
@@ -310,8 +329,12 @@ function AnalyticsPage() {
           {storeList.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
               <LuStore className="size-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-foreground">No store data yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Add affiliate links to see store breakdown</p>
+              <p className="text-sm font-semibold text-foreground">
+                No store data yet
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Add affiliate links to see store breakdown
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-6">
@@ -319,20 +342,32 @@ function AnalyticsPage() {
                 <DoughnutChart
                   labels={storeList.map((s) => s.store_name)}
                   data={storeList.map((s) => s.total_clicks)}
-                  colors={["#FF9900", "#0071DC", "#F7941E", "#0046BE", "#CC0000", "#10B981"]}
+                  colors={[
+                    "#FF9900",
+                    "#0071DC",
+                    "#F7941E",
+                    "#0046BE",
+                    "#CC0000",
+                    "#10B981",
+                  ]}
                 />
               </div>
 
               {/* Progress bars list */}
               <div className="flex flex-col gap-3 pt-2 border-t border-border">
                 {storeList.map((store) => {
-                  const pct = totalStoreClicks > 0
-                    ? Math.round((store.total_clicks / totalStoreClicks) * 100)
-                    : 0;
+                  const pct =
+                    totalStoreClicks > 0
+                      ? Math.round(
+                          (store.total_clicks / totalStoreClicks) * 100,
+                        )
+                      : 0;
                   return (
                     <div key={store.store_name} className="flex flex-col gap-1">
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-foreground">{store.store_name}</span>
+                        <span className="text-foreground">
+                          {store.store_name}
+                        </span>
                         <span className="text-muted-foreground font-mono">
                           {store.total_clicks} ({pct}%)
                         </span>
@@ -355,7 +390,7 @@ function AnalyticsPage() {
         <div className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <LuMousePointerClick className="size-5 text-primary" />
-            <h2 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Top Performing Products
             </h2>
           </div>
@@ -363,7 +398,9 @@ function AnalyticsPage() {
           {topProducts.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
               <LuInbox className="size-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-foreground">No product click data</p>
+              <p className="text-sm font-semibold text-foreground">
+                No product click data
+              </p>
               <p className="text-xs text-muted-foreground mt-1">
                 Your top clicked products will appear here
               </p>
@@ -373,11 +410,19 @@ function AnalyticsPage() {
               <div className="h-44 w-full">
                 <BarChart
                   labels={topProducts.map((p) =>
-                    p.title.length > 15 ? p.title.substring(0, 15) + "..." : p.title
+                    p.title.length > 15
+                      ? p.title.substring(0, 15) + "..."
+                      : p.title,
                   )}
                   data={topProducts.map((p) => p.total_clicks)}
                   label="Clicks"
-                  colors={["#E1306C", "#0095F6", "#FCAF45", "#22c55e", "#a855f7"]}
+                  colors={[
+                    "#E1306C",
+                    "#0095F6",
+                    "#FCAF45",
+                    "#22c55e",
+                    "#a855f7",
+                  ]}
                 />
               </div>
 
@@ -389,11 +434,11 @@ function AnalyticsPage() {
                     className="flex items-center justify-between rounded-xl border border-border bg-background p-3 shadow-xs"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                      <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary">
                         #{idx + 1}
                       </span>
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-foreground line-clamp-1">
+                        <span className="text-xs font-semibold text-foreground line-clamp-1">
                           {prod.title}
                         </span>
                         <span className="text-[10px] text-muted-foreground font-mono">
@@ -401,7 +446,7 @@ function AnalyticsPage() {
                         </span>
                       </div>
                     </div>
-                    <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary font-mono">
+                    <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary font-mono">
                       {prod.total_clicks} clicks
                     </span>
                   </div>
@@ -419,7 +464,7 @@ function AnalyticsPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <LuGlobe className="size-5 text-blue-500" />
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 Geographic Audience
               </h2>
             </div>
@@ -431,17 +476,25 @@ function AnalyticsPage() {
           {countriesList.length === 0 ? (
             <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
               <LuGlobe className="size-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-foreground">No geographic data yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Country geolocation data will display here</p>
+              <p className="text-sm font-semibold text-foreground">
+                No geographic data yet
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Country geolocation data will display here
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               {countriesList.map((c) => {
-                const pct = totalCountryClicks > 0
-                  ? Math.round((c.total_clicks / totalCountryClicks) * 100)
-                  : 0;
+                const pct =
+                  totalCountryClicks > 0
+                    ? Math.round((c.total_clicks / totalCountryClicks) * 100)
+                    : 0;
                 return (
-                  <div key={c.country} className="flex flex-col gap-1.5 border-b border-border pb-2.5 last:border-0">
+                  <div
+                    key={c.country}
+                    className="flex flex-col gap-1.5 border-b border-border pb-2.5 last:border-0"
+                  >
                     <div className="flex items-center justify-between text-xs font-medium">
                       <span className="font-semibold text-foreground flex items-center gap-1.5">
                         <span>🌐</span>
@@ -469,7 +522,7 @@ function AnalyticsPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <LuSmartphone className="size-5 text-green-600" />
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-semibold text-foreground">
                 Devices & Operating Systems
               </h2>
             </div>
@@ -481,17 +534,25 @@ function AnalyticsPage() {
           {devicesList.length === 0 ? (
             <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center p-6">
               <LuSmartphone className="size-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-foreground">No device data yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Device and browser metrics will show here</p>
+              <p className="text-sm font-semibold text-foreground">
+                No device data yet
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Device and browser metrics will show here
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               {devicesList.map((d, i) => {
-                const pct = totalDeviceClicks > 0
-                  ? Math.round((d.total_clicks / totalDeviceClicks) * 100)
-                  : 0;
+                const pct =
+                  totalDeviceClicks > 0
+                    ? Math.round((d.total_clicks / totalDeviceClicks) * 100)
+                    : 0;
                 return (
-                  <div key={i} className="flex flex-col gap-1.5 border-b border-border pb-2.5 last:border-0">
+                  <div
+                    key={i}
+                    className="flex flex-col gap-1.5 border-b border-border pb-2.5 last:border-0"
+                  >
                     <div className="flex items-center justify-between text-xs font-medium">
                       <div className="flex items-center gap-2">
                         {getPlatformIcon(d.platform)}

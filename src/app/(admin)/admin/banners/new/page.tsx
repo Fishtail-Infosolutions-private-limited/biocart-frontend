@@ -46,7 +46,8 @@ export default function NewBannerPage() {
       toast.error("Please fill in required title and image fields.");
       return;
     }
-    const orderNum = displayOrder === "" ? 0 : Math.max(0, parseInt(displayOrder, 10) || 0);
+    const orderNum =
+      displayOrder === "" ? 0 : Math.max(0, parseInt(displayOrder, 10) || 0);
 
     createMutation.mutate({
       title: title.trim(),
@@ -70,7 +71,7 @@ export default function NewBannerPage() {
       </Link>
 
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
           Add New Promotional Banner
         </h1>
         <p className="text-xs text-muted-foreground">
@@ -78,7 +79,10 @@ export default function NewBannerPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-sm"
+      >
         {/* Title */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-foreground">
@@ -188,7 +192,10 @@ export default function NewBannerPage() {
             onChange={(e) => setIsActive(e.target.checked)}
             className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
           />
-          <label htmlFor="is_active" className="text-xs font-semibold text-foreground cursor-pointer">
+          <label
+            htmlFor="is_active"
+            className="text-xs font-semibold text-foreground cursor-pointer"
+          >
             Publish Immediately (Active)
           </label>
         </div>
@@ -197,14 +204,14 @@ export default function NewBannerPage() {
         <div className="mt-2 flex justify-end gap-3 border-t border-border pt-4">
           <Link
             href="/admin/banners"
-            className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+            className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-50"
           >
             {createMutation.isPending ? (
               <>

@@ -5,10 +5,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { forgotPassword } from "@/lib/api/auth";
-import { forgotPasswordSchema, ForgotPasswordFormInputs } from "@/lib/schema/auth";
+import {
+  forgotPasswordSchema,
+  ForgotPasswordFormInputs,
+} from "@/lib/schema/auth";
 import { toast } from "sonner";
 import Link from "next/link";
-import { LuArrowLeft, LuArrowRight, LuCircleCheck, LuLoader, LuMail, LuSparkles } from "react-icons/lu";
+import {
+  LuArrowLeft,
+  LuArrowRight,
+  LuCircleCheck,
+  LuLoader,
+  LuMail,
+  LuSparkles,
+} from "react-icons/lu";
 
 export default function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
@@ -52,7 +62,7 @@ export default function ForgotPasswordForm() {
           <div className="flex size-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
             <LuCircleCheck className="size-7 text-green-600 dark:text-green-400" />
           </div>
-          <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
             Check your email
           </h1>
           <p className="mt-2 text-xs text-muted-foreground leading-relaxed max-w-xs">
@@ -65,7 +75,7 @@ export default function ForgotPasswordForm() {
         <div className="mt-6 flex flex-col gap-3">
           <Link
             href="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
           >
             <LuArrowLeft className="size-4" />
             Back to login
@@ -83,7 +93,7 @@ export default function ForgotPasswordForm() {
         <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#E1306C] via-[#FCAF45] to-[#0095F6] text-white font-extrabold text-xl shadow-md">
           B
         </div>
-        <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           Forgot your password?
         </h1>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -93,9 +103,15 @@ export default function ForgotPasswordForm() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="mt-6 flex flex-col gap-4"
+      >
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-xs font-semibold text-foreground">
+          <label
+            htmlFor="email"
+            className="text-xs font-semibold text-foreground"
+          >
             Email Address
           </label>
           <div className="relative">
@@ -113,14 +129,16 @@ export default function ForgotPasswordForm() {
             />
           </div>
           {errors.email && (
-            <span className="text-[11px] text-destructive">{errors.email.message}</span>
+            <span className="text-[11px] text-destructive">
+              {errors.email.message}
+            </span>
           )}
         </div>
 
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50"
         >
           {mutation.isPending ? (
             <>

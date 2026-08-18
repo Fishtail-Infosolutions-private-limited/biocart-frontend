@@ -31,7 +31,9 @@ export function MultiImageUpload({
   const [isUrlMode, setIsUrlMode] = useState(false);
   const [urlInput, setUrlInput] = useState("");
 
-  const validImages = images.filter((img): img is string => Boolean(img && img.trim()));
+  const validImages = images.filter((img): img is string =>
+    Boolean(img && img.trim()),
+  );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -92,7 +94,10 @@ export function MultiImageUpload({
   const handleSetPrimary = (index: number) => {
     if (index === 0) return;
     const selected = validImages[index];
-    const updated = [selected, ...validImages.filter((_, idx) => idx !== index)];
+    const updated = [
+      selected,
+      ...validImages.filter((_, idx) => idx !== index),
+    ];
     onChange(updated);
     toast.success("Primary product image set!");
   };
@@ -104,7 +109,8 @@ export function MultiImageUpload({
         <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <span>{label}</span>
           <span className="text-[11px] font-normal text-muted-foreground">
-            ({validImages.length} {validImages.length === 1 ? "image" : "images"})
+            ({validImages.length}{" "}
+            {validImages.length === 1 ? "image" : "images"})
           </span>
         </label>
         <button
@@ -133,7 +139,7 @@ export function MultiImageUpload({
           <button
             type="button"
             onClick={handleAddUrl}
-            className="flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+            className="flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             <LuPlus className="size-3.5" />
             <span>Add</span>
@@ -150,7 +156,7 @@ export function MultiImageUpload({
             className="absolute inset-0 size-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
           />
           {isUploading ? (
-            <div className="flex items-center gap-2 text-xs font-bold text-primary">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
               <LuLoader className="size-4 animate-spin" />
               <span>Uploading image... {uploadProgress}%</span>
             </div>
@@ -172,7 +178,9 @@ export function MultiImageUpload({
             <div
               key={index}
               className={`group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-all ${
-                index === 0 ? "border-primary ring-1 ring-primary/40" : "border-border"
+                index === 0
+                  ? "border-primary ring-1 ring-primary/40"
+                  : "border-border"
               }`}
             >
               {/* Image Preview */}
@@ -189,7 +197,7 @@ export function MultiImageUpload({
 
                 {/* Primary Tag */}
                 {index === 0 && (
-                  <span className="absolute top-1.5 left-1.5 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground shadow">
+                  <span className="absolute top-1.5 left-1.5 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-semibold text-primary-foreground shadow">
                     Primary
                   </span>
                 )}

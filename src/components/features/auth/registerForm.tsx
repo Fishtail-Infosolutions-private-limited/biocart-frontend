@@ -188,7 +188,7 @@ export function RegisterForm() {
         {/* Live Password Strength Requirements Checklist */}
         {passwordValue.length > 0 && (
           <div className="mt-1 rounded-xl bg-muted/40 p-2.5 space-y-1 border border-border/40 text-[11px]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
               Password Requirements:
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
@@ -307,7 +307,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={registerMutation.isPending}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
       >
         {registerMutation.isPending ? (
           <>

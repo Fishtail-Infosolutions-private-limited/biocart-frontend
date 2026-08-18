@@ -3,7 +3,11 @@
 import { use, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { getPublicCategory, getPublicProducts, getClickTrackingUrl } from "@/lib/api/public";
+import {
+  getPublicCategory,
+  getPublicProducts,
+  getClickTrackingUrl,
+} from "@/lib/api/public";
 import { Product } from "@/lib/types";
 import Link from "next/link";
 import {
@@ -55,13 +59,15 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
         <LuFolderKanban className="size-12 text-muted-foreground/40 mb-3" />
-        <h2 className="text-xl font-bold text-foreground">Category Not Found</h2>
+        <h2 className="text-xl font-semibold text-foreground">
+          Category Not Found
+        </h2>
         <p className="text-xs text-muted-foreground mt-1 max-w-xs">
           The requested category does not exist or has been removed.
         </p>
         <Link
           href="/search"
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
         >
           <LuArrowLeft className="size-3.5" />
           <span>Browse All Categories</span>
@@ -85,13 +91,17 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               {category.icon ? (
-                <img src={category.icon} alt={category.name} className="h-full w-full object-cover" />
+                <img
+                  src={category.icon}
+                  alt={category.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <LuFolderKanban className="size-7 text-primary" />
               )}
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {category.name}
               </h1>
               {category.description && (
@@ -113,13 +123,16 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         ) : productsList.length === 0 ? (
           <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
             <LuShoppingCart className="size-12 text-muted-foreground/40" />
-            <h3 className="text-base font-bold text-foreground">No products in this category</h3>
+            <h3 className="text-base font-semibold text-foreground">
+              No products in this category
+            </h3>
             <p className="text-xs text-muted-foreground max-w-sm">
-              Influencer recommendations for this category will appear here soon.
+              Influencer recommendations for this category will appear here
+              soon.
             </p>
             <Link
               href="/search"
-              className="mt-2 text-xs font-bold text-primary hover:underline"
+              className="mt-2 text-xs font-semibold text-primary hover:underline"
             >
               Browse all recommended products
             </Link>
@@ -128,9 +141,14 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {productsList.map((product) => {
               const price = parseFloat(product.price);
-              const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
-              const hasDiscount = discountPrice !== null && discountPrice < price;
-              const primaryAffiliate = product.affiliate_links?.find((l) => l.is_primary) || product.affiliate_links?.[0];
+              const discountPrice = product.discount_price
+                ? parseFloat(product.discount_price)
+                : null;
+              const hasDiscount =
+                discountPrice !== null && discountPrice < price;
+              const primaryAffiliate =
+                product.affiliate_links?.find((l) => l.is_primary) ||
+                product.affiliate_links?.[0];
 
               return (
                 <div
@@ -156,17 +174,17 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                     {/* Badges */}
                     <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
                       {hasDiscount && (
-                        <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-bold text-destructive-foreground shadow">
+                        <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-semibold text-destructive-foreground shadow">
                           SALE
                         </span>
                       )}
                       {product.is_featured && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-bold text-white shadow">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-semibold text-white shadow">
                           <LuStar className="size-2.5" /> Featured
                         </span>
                       )}
                       {product.is_trending && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-primary-foreground shadow">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold text-primary-foreground shadow">
                           <LuFlame className="size-2.5" /> Trending
                         </span>
                       )}
@@ -189,7 +207,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
 
                       {/* Title */}
                       <Link href={`/products/${product.id}`}>
-                        <h3 className="font-bold text-foreground text-sm line-clamp-2 hover:text-primary transition-colors">
+                        <h3 className="font-semibold text-foreground text-sm line-clamp-2 hover:text-primary transition-colors">
                           {product.title}
                         </h3>
                       </Link>
@@ -205,10 +223,15 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                     {/* Footer: Price & Buy Action */}
                     <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
                       <div className="flex flex-col">
-                        <span className="text-[10px] text-muted-foreground font-semibold">Price</span>
+                        <span className="text-[10px] text-muted-foreground font-semibold">
+                          Price
+                        </span>
                         <div className="flex items-baseline gap-1.5">
                           <span className="font-extrabold text-foreground text-base">
-                            ${hasDiscount ? discountPrice!.toFixed(2) : price.toFixed(2)}
+                            $
+                            {hasDiscount
+                              ? discountPrice!.toFixed(2)
+                              : price.toFixed(2)}
                           </span>
                           {hasDiscount && (
                             <span className="text-xs text-muted-foreground line-through">
@@ -223,7 +246,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                           href={getClickTrackingUrl(primaryAffiliate.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 shrink-0"
+                          className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 shrink-0"
                         >
                           <span>Buy Now</span>
                           <LuExternalLink className="size-3" />

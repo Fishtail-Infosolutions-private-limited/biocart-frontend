@@ -13,7 +13,7 @@ export default function NotFound() {
         </div>
 
         {/* 404 Heading */}
-        <span className="text-xs font-mono font-bold uppercase tracking-widest text-primary">
+        <span className="text-xs font-mono font-semibold uppercase tracking-widest text-primary">
           404 Error
         </span>
         <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
@@ -22,14 +22,15 @@ export default function NotFound() {
 
         {/* Message */}
         <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          Sorry, we couldn’t find the page you’re looking for. It might have been moved, renamed, or no longer exists.
+          Sorry, we couldn’t find the page you’re looking for. It might have
+          been moved, renamed, or no longer exists.
         </p>
 
         {/* Action Buttons */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
           >
             <LuArrowLeft className="size-3.5" />
             <span>Go to Home</span>
@@ -37,7 +38,7 @@ export default function NotFound() {
 
           <Link
             href="/search"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground shadow-2xs hover:bg-muted/40 active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted/40 active:scale-95 transition-all"
           >
             <LuSearch className="size-3.5" />
             <span>Browse Products</span>

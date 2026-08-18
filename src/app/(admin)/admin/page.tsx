@@ -74,7 +74,7 @@ export default function AdminOverviewPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
             Dashboard Overview
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
             <button
               key={d}
               onClick={() => setDays(d)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 days === d
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -110,13 +110,21 @@ export default function AdminOverviewPage() {
               href={stat.href}
               className="group flex items-start gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md hover:border-primary/30"
             >
-              <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${stat.color}`}>
+              <div
+                className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${stat.color}`}
+              >
                 <Icon className="size-5" />
               </div>
               <div className="flex flex-col gap-0.5 overflow-hidden">
-                <span className="text-xs font-medium text-muted-foreground">{stat.title}</span>
-                <span className="text-xl font-bold text-foreground">{stat.value}</span>
-                <span className="truncate text-[10px] text-muted-foreground">{stat.sub}</span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  {stat.title}
+                </span>
+                <span className="text-xl font-semibold text-foreground">
+                  {stat.value}
+                </span>
+                <span className="truncate text-[10px] text-muted-foreground">
+                  {stat.sub}
+                </span>
               </div>
               <LuArrowUpRight className="ml-auto size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
             </Link>
@@ -129,17 +137,22 @@ export default function AdminOverviewPage() {
         {/* Top Influencers */}
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <LuTrendingUp className="size-4 text-primary" />
               Top Influencers
             </h2>
-            <Link href="/admin/users?role=influencer" className="text-[10px] font-semibold text-primary hover:underline">
+            <Link
+              href="/admin/users?role=influencer"
+              className="text-[10px] font-semibold text-primary hover:underline"
+            >
               View All →
             </Link>
           </div>
 
           {topInfluencers.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">No influencer data yet.</p>
+            <p className="py-8 text-center text-xs text-muted-foreground">
+              No influencer data yet.
+            </p>
           ) : (
             <div className="flex flex-col gap-2">
               {topInfluencers.map((inf, i) => (
@@ -148,19 +161,27 @@ export default function AdminOverviewPage() {
                   href={`/admin/users/${inf.id}`}
                   className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted"
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                     {i + 1}
                   </span>
                   <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
                     {inf.avatar ? (
-                      <img src={inf.avatar} alt={inf.name} className="h-full w-full object-cover" />
+                      <img
+                        src={inf.avatar}
+                        alt={inf.name}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <LuUsers className="size-4 text-muted-foreground" />
                     )}
                   </div>
                   <div className="flex flex-col overflow-hidden">
-                    <span className="truncate text-xs font-bold text-foreground">{inf.name}</span>
-                    <span className="text-[10px] text-muted-foreground">@{inf.username}</span>
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {inf.name}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      @{inf.username}
+                    </span>
                   </div>
                   <div className="ml-auto flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                     <LuMousePointerClick className="size-3" />
@@ -175,17 +196,22 @@ export default function AdminOverviewPage() {
         {/* Top Products */}
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <LuStar className="size-4 text-amber-500" />
               Top Products
             </h2>
-            <Link href="/admin/products" className="text-[10px] font-semibold text-primary hover:underline">
+            <Link
+              href="/admin/products"
+              className="text-[10px] font-semibold text-primary hover:underline"
+            >
               View All →
             </Link>
           </div>
 
           {topProducts.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">No product data yet.</p>
+            <p className="py-8 text-center text-xs text-muted-foreground">
+              No product data yet.
+            </p>
           ) : (
             <div className="flex flex-col gap-2">
               {topProducts.map((product, i) => (
@@ -193,19 +219,27 @@ export default function AdminOverviewPage() {
                   key={product.id}
                   className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted"
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-600">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-semibold text-amber-600">
                     {i + 1}
                   </span>
                   <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
                     {product.images?.[0] ? (
-                      <img src={product.images[0]} alt={product.title} className="h-full w-full object-cover" />
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <LuPackage className="size-4 text-muted-foreground" />
                     )}
                   </div>
                   <div className="flex flex-col overflow-hidden">
-                    <span className="truncate text-xs font-bold text-foreground">{product.title}</span>
-                    <span className="text-[10px] text-muted-foreground">${product.price}</span>
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {product.title}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      ${product.price}
+                    </span>
                   </div>
                   <div className="ml-auto flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                     <LuEye className="size-3" />

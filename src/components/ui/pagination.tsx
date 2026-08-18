@@ -58,7 +58,7 @@ export function Pagination({
     <div
       className={cn(
         "flex flex-col items-center justify-center gap-3 border-t border-border pt-6 mt-8 w-full text-center",
-        className
+        className,
       )}
     >
       {/* Centered Pagination Number Controls */}
@@ -68,7 +68,7 @@ export function Pagination({
           type="button"
           onClick={() => handlePageClick(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="flex h-9 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="flex h-9 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
           aria-label="Previous Page"
         >
           <LuChevronLeft className="size-4" />
@@ -95,10 +95,10 @@ export function Pagination({
               type="button"
               onClick={() => handlePageClick(p)}
               className={cn(
-                "flex size-9 items-center justify-center rounded-xl text-xs font-bold transition-all cursor-pointer",
+                "flex size-9 items-center justify-center rounded-xl text-xs font-semibold transition-all cursor-pointer",
                 isCurrent
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border bg-background text-foreground hover:bg-muted"
+                  : "border border-border bg-background text-foreground hover:bg-muted",
               )}
               aria-current={isCurrent ? "page" : undefined}
             >
@@ -112,7 +112,7 @@ export function Pagination({
           type="button"
           onClick={() => handlePageClick(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="flex h-9 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="flex h-9 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
           aria-label="Next Page"
         >
           <span className="hidden sm:inline">Next</span>
@@ -122,8 +122,10 @@ export function Pagination({
 
       {/* Page Info Subtext */}
       <span className="text-xs text-muted-foreground font-medium">
-        Page <strong className="text-foreground font-bold">{currentPage}</strong> of{" "}
-        <strong className="text-foreground font-bold">{totalPages}</strong>
+        Page{" "}
+        <strong className="text-foreground font-semibold">{currentPage}</strong>{" "}
+        of{" "}
+        <strong className="text-foreground font-semibold">{totalPages}</strong>
       </span>
     </div>
   );

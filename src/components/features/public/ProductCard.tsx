@@ -101,7 +101,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {subtitle}
         </span>
 
-        <h3 className="line-clamp-2 text-xs sm:text-sm font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+        <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
 
@@ -113,7 +113,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Price Row (With Discount & Percentage if applicable) */}
         <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs sm:text-sm font-bold text-foreground">
+          <span className="text-xs sm:text-sm font-semibold text-foreground">
             ${displayPrice.toFixed(2)}
           </span>
 

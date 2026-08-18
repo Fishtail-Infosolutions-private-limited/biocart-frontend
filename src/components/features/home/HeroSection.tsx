@@ -11,25 +11,24 @@ export function HeroSection() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
-          
           {/* Main Headline */}
           <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl leading-[1.1]">
             Curate, Share & Monetize Your{" "}
-            <span className="text-primary">
-              Favorite Products
-            </span>
+            <span className="text-primary">Favorite Products</span>
           </h1>
 
           {/* Subtitle */}
           <p className="mt-6 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Build your professional link-in-bio storefront in minutes. Recommend products with affiliate links, organize collections, and grow your audience.
+            Build your professional link-in-bio storefront in minutes. Recommend
+            products with affiliate links, organize collections, and grow your
+            audience.
           </p>
 
           {/* CTA Buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
             <Link
               href="/register"
-              className="flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-primary px-7 py-3.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.98] cursor-pointer"
+              className="flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-primary px-7 py-3.5 text-xs font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.98] cursor-pointer"
             >
               <span>Create Your Storefront</span>
               <LuArrowRight className="size-4" />
@@ -42,7 +41,6 @@ export function HeroSection() {
               <span>Explore Storefronts</span>
             </Link>
           </div>
-
         </div>
       </div>
     </section>
