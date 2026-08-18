@@ -6,6 +6,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { shareOrCopyUrl, getProductUrl } from "@/lib/utils";
+
 interface ProductCardProps {
   product: Product;
 }
@@ -26,27 +28,28 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const imagesList = Array.isArray(product.images) ? product.images : [];
   const primaryImage = imagesList.find((img) => Boolean(img)) || null;
-  const productUrl = `/products/${product.id}`;
+  const productUrl = getProductUrl(product);
 
   const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (typeof window === "undefined") return;
     const fullUrl = `${window.location.origin}${productUrl}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: product.title,
-          text: product.short_description || product.title,
-          url: fullUrl,
-        });
-      } else {
-        await navigator.clipboard.writeText(fullUrl);
-        setCopiedShare(true);
-        toast.success("Product link copied!");
-        setTimeout(() => setCopiedShare(false), 2000);
-      }
-    } catch {
-      /* ignore */
+
+    const result = await shareOrCopyUrl({
+      title: product.title,
+      text: product.short_description || product.title,
+      url: fullUrl,
+    });
+
+    if (result === "copied") {
+      setCopiedShare(true);
+      toast.success("Product link copied!");
+      setTimeout(() => setCopiedShare(false), 2000);
+    } else if (result === "shared") {
+      // Native share completed
+    } else {
+      toast.error("Failed to copy link");
     }
   };
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HomeProduct } from "@/lib/types";
 import { LuArrowRight, LuTag } from "react-icons/lu";
+import { getProductUrl } from "@/lib/utils";
 
 interface TrendingProductsProps {
   products: HomeProduct[];
@@ -44,7 +45,7 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
             return (
               <Link
                 key={product.id}
-                href={`/products/${product.id}`}
+                href={getProductUrl(product)}
                 className="group flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-lg hover:-translate-y-1"
               >
                 {/* Product Image Container */}

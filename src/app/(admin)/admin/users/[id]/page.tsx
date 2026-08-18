@@ -43,6 +43,7 @@ import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getProductUrl } from "@/lib/utils";
 import {
   LuArrowLeft,
   LuArrowUp,
@@ -1313,7 +1314,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                             <LuArrowDown className="size-3.5" />
                           </button>
                           <a
-                            href={`/products/${prod.id}`}
+                            href={getProductUrl(prod)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"

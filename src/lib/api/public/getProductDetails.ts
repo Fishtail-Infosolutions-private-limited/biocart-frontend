@@ -11,11 +11,19 @@ export function getClickTrackingUrl(affiliateLinkId: number): string {
   return `${API_BASE}/click/${affiliateLinkId}`;
 }
 
+/**
+ * Fetches product details by ID or by slug.
+ * - Numeric ID: calls `GET /api/products/{id}`
+ * - Slug string: calls `GET /api/products/slug/{slug}`
+ */
 export const getProductDetails = async (
   idOrSlug: string | number
 ): Promise<SingleProductResponse> => {
-  const response = await axiosInstance.get<SingleProductResponse>(
-    `/products/${idOrSlug}`
-  );
+  const isNumeric = /^\d+$/.test(String(idOrSlug).trim());
+  const endpoint = isNumeric
+    ? `/products/${idOrSlug}`
+    : `/products/slug/${idOrSlug}`;
+
+  const response = await axiosInstance.get<SingleProductResponse>(endpoint);
   return response.data;
 };

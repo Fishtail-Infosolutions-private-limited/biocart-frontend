@@ -21,16 +21,22 @@ import {
   LuUser,
 } from "react-icons/lu";
 
+import { useSearchParams } from "next/navigation";
 import { copyToClipboard, shareOrCopyUrl } from "@/lib/utils";
 
 interface SingleProductPageProps {
   idOrSlug: string;
+  initialId?: string;
 }
 
-export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
+export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProps) {
+  const searchParams = useSearchParams();
+  const queryId = searchParams.get("id") || initialId;
+  const lookupKey = queryId || idOrSlug;
+
   const { data, isLoading, isError, error } = useQuery<SingleProductResponse>({
-    queryKey: ["product-details", idOrSlug],
-    queryFn: () => getProductDetails(idOrSlug),
+    queryKey: ["product-details", lookupKey],
+    queryFn: () => getProductDetails(lookupKey),
   });
 
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
@@ -372,7 +378,7 @@ export function SingleProductPage({ idOrSlug }: SingleProductPageProps) {
   );
 }
 
-function ProductDetailSkeleton() {
+export function ProductDetailSkeleton() {
   return (
     <div className="min-h-screen bg-background text-foreground animate-pulse pb-20">
       {/* Top Header Bar Skeleton */}

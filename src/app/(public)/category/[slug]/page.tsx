@@ -9,6 +9,7 @@ import {
   getClickTrackingUrl,
 } from "@/lib/api/public";
 import { Product } from "@/lib/types";
+import { getProductUrl } from "@/lib/utils";
 import Link from "next/link";
 import {
   LuFolderKanban,
@@ -157,7 +158,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 >
                   {/* Top Image Preview */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-                    <Link href={`/products/${product.id}`}>
+                    <Link href={getProductUrl(product)}>
                       {product.images?.[0] ? (
                         <img
                           src={product.images[0]}
@@ -206,7 +207,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                       )}
 
                       {/* Title */}
-                      <Link href={`/products/${product.id}`}>
+                      <Link href={getProductUrl(product)}>
                         <h3 className="font-semibold text-foreground text-sm line-clamp-2 hover:text-primary transition-colors">
                           {product.title}
                         </h3>

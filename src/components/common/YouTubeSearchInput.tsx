@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getSearchResults, SearchResponseData } from "@/lib/api/public/search";
 import { Product } from "@/lib/types";
+import { getProductUrl } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import {
@@ -282,7 +283,7 @@ export default function YouTubeSearchInput({
                         return (
                           <Link
                             key={product.id}
-                            href={`/products/${product.id}`}
+                            href={getProductUrl(product)}
                             onClick={() => setIsOpen(false)}
                             className="flex items-center gap-3 rounded-xl px-2.5 py-1.5 hover:bg-muted/60 transition-colors"
                           >

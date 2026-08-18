@@ -11,6 +11,7 @@ import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { getProductUrl } from "@/lib/utils";
 import YouTubeSearchInput from "@/components/common/YouTubeSearchInput";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { Input } from "@/components/ui/input";
@@ -461,7 +462,7 @@ function SearchContent() {
                         >
                           {/* Top Image Preview */}
                           <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-                            <Link href={`/products/${product.id}`}>
+                            <Link href={getProductUrl(product)}>
                               {firstImage ? (
                                 <img
                                   src={firstImage}
@@ -512,7 +513,7 @@ function SearchContent() {
                               )}
 
                               {/* Title */}
-                              <Link href={`/products/${product.id}`}>
+                              <Link href={getProductUrl(product)}>
                                 <h3 className="font-semibold text-foreground text-xs line-clamp-1 hover:text-primary transition-colors">
                                   {product.title}
                                 </h3>

@@ -6,3 +6,17 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export * from "./utils/clipboard";
+
+/**
+ * Generates SEO-friendly product URLs using the product slug.
+ * Example: `/products/sit-qui-dolores-6a741ce0c22de`
+ */
+export function getProductUrl(product: {
+  id: number | string;
+  slug?: string | null;
+}): string {
+  if (product.slug) {
+    return `/products/${product.slug}`;
+  }
+  return `/products/${product.id}`;
+}

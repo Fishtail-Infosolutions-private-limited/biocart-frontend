@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { getProductUrl } from "@/lib/utils";
 import { ImageUpload } from "@/components/common/ImageUpload";
 import { MultiImageUpload } from "@/components/common/MultiImageUpload";
 import {
@@ -505,7 +506,7 @@ function AdminProductsContent() {
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <a
-                          href={`/products/${product.id}`}
+                          href={getProductUrl(product)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
@@ -576,7 +577,7 @@ function AdminProductsContent() {
 
                 <div className="flex items-center justify-between border-t border-border/80 pt-2 text-[11px]">
                   <a
-                    href={`/products/${product.id}`}
+                    href={getProductUrl(product)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"

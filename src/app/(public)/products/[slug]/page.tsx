@@ -1,12 +1,22 @@
-import { SingleProductPage } from "@/components/pages/public";
+import { Suspense } from "react";
+import { SingleProductPage, ProductDetailSkeleton } from "@/components/pages/public";
 
 type Props = {
   params: Promise<{
     slug: string;
   }>;
+  searchParams?: Promise<{
+    id?: string;
+  }>;
 };
 
-export default async function ProductDetailsPage({ params }: Props) {
+export default async function ProductDetailsPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  return <SingleProductPage idOrSlug={slug} />;
+  const query = searchParams ? await searchParams : undefined;
+
+  return (
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <SingleProductPage idOrSlug={slug} initialId={query?.id} />
+    </Suspense>
+  );
 }
