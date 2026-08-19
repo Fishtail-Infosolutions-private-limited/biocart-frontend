@@ -271,10 +271,10 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
              ═════════════════════════════════════════════════════════ */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
             
-            {/* Gallery Wrapper: Mobile: Main image on left, vertical thumbnails on right; Laptop: Main image on top, horizontal thumbnails below */}
-            <div className="flex flex-row lg:flex-col items-center justify-center lg:items-start gap-3 w-full">
-              {/* Main Product Image Box (Left on mobile, Top on laptop) */}
-              <div className="relative aspect-square w-full max-w-[240px] sm:max-w-[280px] md:max-w-[320px] lg:max-w-[340px] overflow-hidden rounded-2xl border border-border/80 bg-card flex items-center justify-center p-4 sm:p-5 shadow-xs">
+            {/* Gallery Wrapper: Mobile: Main image on left, vertical thumbnails on right top; Laptop: Main image on top, horizontal thumbnails below */}
+            <div className="flex flex-row items-start justify-center gap-2.5 sm:gap-3.5 w-full lg:flex-col lg:items-start">
+              {/* Main Product Image Box (Takes full flexible space on mobile, max-w-[340px] on laptop) */}
+              <div className="relative aspect-square flex-1 min-w-0 max-w-[340px] overflow-hidden rounded-2xl border border-border/80 bg-card flex items-center justify-center p-3.5 sm:p-5 shadow-xs">
                 {currentImage ? (
                   <img
                     src={currentImage}
@@ -288,9 +288,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                 )}
               </div>
 
-              {/* Thumbnails: Vertical column on Right on mobile (< lg), Horizontal row below on laptop (lg:flex-row lg:mt-3) */}
+              {/* Thumbnails: Vertical column on Right Top on mobile (< lg), Horizontal row below on laptop (lg:flex-row lg:mt-3) */}
               {validImages.length > 1 && (
-                <div className="flex flex-col lg:flex-row items-center justify-start gap-2 overflow-y-auto lg:overflow-x-auto max-h-[250px] sm:max-h-[300px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full scrollbar-none shrink-0 lg:mt-3">
+                <div className="flex flex-col lg:flex-row items-center justify-start gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
                   {validImages.map((imgUrl, idx) => (
                     <button
                       key={idx}
@@ -488,12 +488,12 @@ export function ProductDetailSkeleton() {
           
           {/* Left Column: Gallery + Review (Laptop) Skeleton */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
-            <div className="flex flex-row lg:flex-col items-center justify-center lg:items-start gap-3 w-full">
-              {/* Main Image Box */}
-              <div className="aspect-square w-full max-w-[240px] sm:max-w-[280px] md:max-w-[320px] lg:max-w-[340px] rounded-2xl bg-muted/70" />
+            <div className="flex flex-row items-start justify-center gap-2.5 sm:gap-3.5 w-full lg:flex-col lg:items-start">
+              {/* Main Image Box (Flex-1 on mobile, max-w-[340px] on laptop) */}
+              <div className="aspect-square flex-1 min-w-0 max-w-[340px] rounded-2xl bg-muted/70" />
 
-              {/* Vertical Thumbnails Skeleton on Mobile (Right), Horizontal on Desktop (Below) */}
-              <div className="flex flex-col lg:flex-row items-center justify-start gap-2 max-h-[250px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full shrink-0 lg:mt-3">
+              {/* Vertical Thumbnails Skeleton on Mobile (Right Top), Horizontal on Desktop (Below) */}
+              <div className="flex flex-col lg:flex-row items-center justify-start gap-2 max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full shrink-0 lg:mt-3">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
