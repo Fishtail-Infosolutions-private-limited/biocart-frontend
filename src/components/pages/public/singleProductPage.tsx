@@ -272,14 +272,14 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
             
             {/* Gallery Wrapper: Mobile: Main image on left, vertical thumbnails on right top; Laptop: Main image on top, horizontal thumbnails below */}
-            <div className="flex flex-row items-start justify-center gap-2.5 sm:gap-3.5 w-full lg:flex-col lg:items-start">
-              {/* Main Product Image Box (Takes full flexible space on mobile, max-w-[340px] on laptop) */}
-              <div className="relative aspect-square flex-1 min-w-0 max-w-[340px] overflow-hidden rounded-2xl border border-border/80 bg-card flex items-center justify-center p-3.5 sm:p-5 shadow-xs">
+            <div className="flex flex-row items-start justify-center gap-2 sm:gap-3 w-full lg:flex-col lg:items-start">
+              {/* Main Product Image Box (Border-free seamless canvas on mobile, card box on laptop) */}
+              <div className="relative aspect-square flex-1 min-w-0 max-w-[340px] overflow-hidden border-0 bg-transparent shadow-none p-1 sm:p-2 lg:border lg:border-border/80 lg:bg-card lg:p-5 lg:shadow-xs lg:rounded-2xl flex items-center justify-center">
                 {currentImage ? (
                   <img
                     src={currentImage}
                     alt={product.title}
-                    className="max-h-full max-w-full object-contain filter drop-shadow-sm transition-transform duration-300 hover:scale-105"
+                    className="max-h-full max-w-full object-contain filter drop-shadow-md transition-transform duration-300 hover:scale-105"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-muted-foreground/30">
@@ -290,16 +290,16 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
 
               {/* Thumbnails: Vertical column on Right Top on mobile (< lg), Horizontal row below on laptop (lg:flex-row lg:mt-3) */}
               {validImages.length > 1 && (
-                <div className="flex flex-col lg:flex-row items-center justify-start gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
+                <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
                   {validImages.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`relative size-12 sm:size-14 shrink-0 overflow-hidden rounded-xl border p-1 transition-all cursor-pointer bg-card flex items-center justify-center ${
+                      className={`relative size-14 sm:size-16 lg:size-14 shrink-0 overflow-hidden rounded-md sm:rounded-lg lg:rounded-xl p-0.5 sm:p-1 transition-all cursor-pointer bg-transparent lg:bg-card flex items-center justify-center ${
                         selectedImageIndex === idx
-                          ? "border-primary ring-2 ring-primary/20 shadow-xs"
-                          : "border-border/60 opacity-60 hover:opacity-100 hover:border-border"
+                          ? "border-2 border-foreground lg:border-primary lg:ring-2 lg:ring-primary/20 shadow-xs"
+                          : "border border-border/40 lg:border-border/60 opacity-60 hover:opacity-100 hover:border-foreground/50 lg:hover:border-border"
                       }`}
                     >
                       <img
@@ -488,16 +488,16 @@ export function ProductDetailSkeleton() {
           
           {/* Left Column: Gallery + Review (Laptop) Skeleton */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
-            <div className="flex flex-row items-start justify-center gap-2.5 sm:gap-3.5 w-full lg:flex-col lg:items-start">
+            <div className="flex flex-row items-start justify-center gap-2 sm:gap-3 w-full lg:flex-col lg:items-start">
               {/* Main Image Box (Flex-1 on mobile, max-w-[340px] on laptop) */}
-              <div className="aspect-square flex-1 min-w-0 max-w-[340px] rounded-2xl bg-muted/70" />
+              <div className="aspect-square flex-1 min-w-0 max-w-[340px] rounded-xl lg:rounded-2xl bg-muted/60" />
 
               {/* Vertical Thumbnails Skeleton on Mobile (Right Top), Horizontal on Desktop (Below) */}
-              <div className="flex flex-col lg:flex-row items-center justify-start gap-2 max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full shrink-0 lg:mt-3">
+              <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full shrink-0 lg:mt-3">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="size-12 sm:size-14 shrink-0 rounded-xl bg-muted/60"
+                    className="size-14 sm:size-16 lg:size-14 shrink-0 rounded-md sm:rounded-lg lg:rounded-xl bg-muted/60"
                   />
                 ))}
               </div>
