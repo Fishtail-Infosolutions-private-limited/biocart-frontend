@@ -7,6 +7,7 @@ import {
   LineChart,
   BarChart,
   DoughnutChart,
+  CHART_COLOR_PALETTE,
 } from "@/components/common/AnalyticsCharts";
 import { AnalyticsSkeleton } from "@/components/loaders";
 import {
@@ -269,6 +270,7 @@ export default function AdminAnalyticsPage() {
                   0,
                 );
                 return topStores.map((store, i) => {
+                  const color = CHART_COLOR_PALETTE[i % CHART_COLOR_PALETTE.length];
                   const pct =
                     totalStoreClicks > 0
                       ? Math.round(
@@ -282,9 +284,13 @@ export default function AdminAnalyticsPage() {
                     >
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <div className="flex items-center gap-2">
-                          <span className="flex size-5 items-center justify-center rounded bg-amber-500/10 text-[10px] font-semibold text-amber-600">
+                          <span className="flex size-5 items-center justify-center rounded bg-primary/10 text-[10px] font-semibold text-primary">
                             #{i + 1}
                           </span>
+                          <span
+                            className="size-2.5 rounded-full shrink-0 shadow-2xs"
+                            style={{ backgroundColor: color }}
+                          />
                           <span className="text-foreground">
                             {store.store_name}
                           </span>
@@ -295,8 +301,8 @@ export default function AdminAnalyticsPage() {
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-amber-500 transition-all duration-500"
-                          style={{ width: `${pct}%` }}
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${pct}%`, backgroundColor: color }}
                         />
                       </div>
                     </div>

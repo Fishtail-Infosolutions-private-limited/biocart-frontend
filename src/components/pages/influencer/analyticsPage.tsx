@@ -15,6 +15,7 @@ import {
   LineChart,
   BarChart,
   DoughnutChart,
+  CHART_COLOR_PALETTE,
 } from "@/components/common/AnalyticsCharts";
 import { AnalyticsSkeleton } from "@/components/loaders";
 import {
@@ -335,20 +336,14 @@ function AnalyticsPage() {
                 <DoughnutChart
                   labels={storeList.map((s) => s.store_name)}
                   data={storeList.map((s) => s.total_clicks)}
-                  colors={[
-                    "#FF9900",
-                    "#0071DC",
-                    "#F7941E",
-                    "#0046BE",
-                    "#CC0000",
-                    "#10B981",
-                  ]}
+                  colors={CHART_COLOR_PALETTE}
                 />
               </div>
 
-              {/* Progress bars list */}
+              {/* Progress bars list with matching segment colors */}
               <div className="flex flex-col gap-3 pt-2 border-t border-border">
-                {storeList.map((store) => {
+                {storeList.map((store, index) => {
+                  const color = CHART_COLOR_PALETTE[index % CHART_COLOR_PALETTE.length];
                   const pct =
                     totalStoreClicks > 0
                       ? Math.round(
@@ -357,18 +352,24 @@ function AnalyticsPage() {
                       : 0;
                   return (
                     <div key={store.store_name} className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-foreground">
-                          {store.store_name}
-                        </span>
+                      <div className="flex justify-between items-center text-xs font-semibold">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="size-2.5 rounded-full shrink-0 shadow-2xs"
+                            style={{ backgroundColor: color }}
+                          />
+                          <span className="text-foreground">
+                            {store.store_name}
+                          </span>
+                        </div>
                         <span className="text-muted-foreground font-mono">
                           {store.total_clicks} ({pct}%)
                         </span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-secondary transition-all duration-500"
-                          style={{ width: `${pct}%` }}
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${pct}%`, backgroundColor: color }}
                         />
                       </div>
                     </div>
