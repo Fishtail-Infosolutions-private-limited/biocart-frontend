@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { HomeProduct } from "@/lib/types";
-import { LuStar, LuArrowRight, LuShoppingBag } from "react-icons/lu";
+import { LuArrowRight, LuShoppingBag } from "react-icons/lu";
 import { getProductUrl } from "@/lib/utils";
 
 interface HomeFeaturedProductsProps {
@@ -61,11 +61,6 @@ export function HomeFeaturedProducts({ products }: HomeFeaturedProductsProps) {
                       No Image Preview
                     </div>
                   )}
-
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs backdrop-blur-md">
-                    <LuStar className="size-2.5 fill-white" />
-                    <span>Featured</span>
-                  </div>
                 </div>
 
                 {/* Info Content */}

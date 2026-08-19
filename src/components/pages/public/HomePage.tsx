@@ -3,18 +3,17 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getHomepageData } from "@/lib/api/public/home";
-import { getPublicCategories } from "@/lib/api/public";
 import {
   HeroSection,
   BannerCarousel,
-  CategoriesSection,
   TopInfluencers,
   TrendingProductsSection,
   HomeFeaturedProducts,
   StatsSection,
   CTASection,
 } from "@/components/features/home";
-import { LuLoader, LuRefreshCw } from "react-icons/lu";
+import { HomePageSkeleton } from "@/components/common/SkeletonLoaders";
+import { LuRefreshCw } from "react-icons/lu";
 
 export default function HomePage() {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -23,15 +22,7 @@ export default function HomePage() {
     staleTime: 60 * 1000,
   });
 
-  // Query Public Categories for Explore Categories Section
-  const { data: categoriesData } = useQuery({
-    queryKey: ["public-categories"],
-    queryFn: getPublicCategories,
-    staleTime: 60 * 1000,
-  });
-
   const homeData = data?.data;
-  const categories = categoriesData?.data || homeData?.categories || [];
 
   // Banners sorted by display_order (ascending)
   const sortedBanners = useMemo(() => {
@@ -49,14 +40,7 @@ export default function HomePage() {
       <HeroSection />
 
       {/* Loading Skeleton State */}
-      {isLoading && (
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center py-16 gap-3">
-          <LuLoader className="size-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground font-medium">
-            Loading homepage content…
-          </p>
-        </div>
-      )}
+      {isLoading && <HomePageSkeleton />}
 
       {/* Error State with Refresh Button */}
       {isError && (
@@ -80,22 +64,17 @@ export default function HomePage() {
       {/* Main Content Sections */}
       {homeData && (
         <>
+          {/* 1. Top Influencers (On Top) */}
+          {homeData.top_influencers && homeData.top_influencers.length > 0 && (
+            <TopInfluencers influencers={homeData.top_influencers} />
+          )}
+
           {/* 2. Banner Carousel */}
           {sortedBanners.length > 0 && (
             <BannerCarousel banners={sortedBanners} />
           )}
 
-          {/* 3. Explore Categories Section */}
-          {categories.length > 0 && (
-            <CategoriesSection categories={categories} />
-          )}
-
-          {/* 4. Top Influencers */}
-          {homeData.top_influencers && homeData.top_influencers.length > 0 && (
-            <TopInfluencers influencers={homeData.top_influencers} />
-          )}
-
-          {/* 5. Trending Products */}
+          {/* 3. Trending Products */}
           {homeData.trending_products &&
             homeData.trending_products.length > 0 && (
               <TrendingProductsSection products={homeData.trending_products} />
@@ -109,11 +88,11 @@ export default function HomePage() {
 
           {/* 7. Stats */}
           {homeData.stats && <StatsSection stats={homeData.stats} />}
+
+          {/* 8. CTA Section */}
+          <CTASection />
         </>
       )}
-
-      {/* 8. CTA Section */}
-      <CTASection />
     </div>
   );
 }

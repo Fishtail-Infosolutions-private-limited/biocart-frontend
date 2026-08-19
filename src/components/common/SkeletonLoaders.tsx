@@ -153,4 +153,106 @@ export function ListSkeleton({ count = 5 }: { count?: number }) {
   );
 }
 
+/** Homepage Content Sections Skeleton Loader */
+export function HomePageSkeleton() {
+  return (
+    <div className="w-full space-y-4 pb-16 animate-pulse">
+      {/* 1. Top Influencers Section Skeleton (On Top) */}
+      <section className="py-14 bg-muted/30 border-y border-border/60">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-3.5 w-64" />
+            </div>
+            <Skeleton className="h-4 w-28 rounded-md" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center rounded-2xl border border-border bg-card p-5 text-center shadow-xs space-y-3"
+              >
+                <Skeleton className="size-16 sm:size-20 rounded-full" />
+                <Skeleton className="h-4 w-24 rounded-md" />
+                <Skeleton className="h-3 w-16 rounded-md" />
+                <Skeleton className="h-5 w-20 rounded-full mt-1" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Promotional Banner Skeleton */}
+      <section className="py-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Skeleton className="w-full h-[200px] sm:h-[280px] md:h-[340px] lg:h-[400px] rounded-2xl border border-border/60" />
+        </div>
+      </section>
+
+      {/* 3. Trending Products Section Skeleton */}
+      <section className="py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-3.5 w-64" />
+            </div>
+            <Skeleton className="h-4 w-28 rounded-md" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+              >
+                <Skeleton className="aspect-[4/3] w-full" />
+                <div className="p-4 space-y-3">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <div className="flex items-center justify-between pt-3 border-t border-border/60">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-7 w-20 rounded-xl" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Featured Products Section Skeleton */}
+      <section className="py-14 bg-muted/20 border-t border-border/60">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-3.5 w-64" />
+            </div>
+            <Skeleton className="h-4 w-28 rounded-md" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+              >
+                <Skeleton className="aspect-[4/3] w-full" />
+                <div className="p-4 space-y-3">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <div className="flex items-center justify-between pt-3 border-t border-border/60">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-7 w-20 rounded-xl" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default TableSkeleton;

@@ -434,10 +434,7 @@ function SearchContent() {
                     <div className="flex items-center gap-2">
                       <LuShoppingCart className="size-4 text-primary" />
                       <h2 className="text-base font-semibold text-foreground">
-                        Products{" "}
-                        {meta
-                          ? `(${meta.product_total})`
-                          : `(${productsList.length})`}
+                        Products
                       </h2>
                     </div>
                   </div>
@@ -475,27 +472,6 @@ function SearchContent() {
                                 </div>
                               )}
                             </Link>
-
-                            {/* Top Badges */}
-                            <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
-                              {hasDiscount && (
-                                <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-semibold text-destructive-foreground shadow-xs">
-                                  SALE
-                                </span>
-                              )}
-                              {product.is_featured && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-semibold text-white shadow-xs backdrop-blur-md">
-                                  <LuStar className="size-2.5 fill-white" />{" "}
-                                  Featured
-                                </span>
-                              )}
-                              {product.is_trending && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold text-primary-foreground shadow-xs backdrop-blur-md">
-                                  <LuFlame className="size-2.5 fill-primary-foreground" />{" "}
-                                  Trending
-                                </span>
-                              )}
-                            </div>
                           </div>
 
                           {/* Content */}

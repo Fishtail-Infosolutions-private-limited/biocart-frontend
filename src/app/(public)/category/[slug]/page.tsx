@@ -16,8 +16,6 @@ import {
   LuLoader,
   LuShoppingCart,
   LuUser,
-  LuStar,
-  LuFlame,
   LuExternalLink,
   LuArrowLeft,
 } from "react-icons/lu";
@@ -171,25 +169,6 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                         </div>
                       )}
                     </Link>
-
-                    {/* Badges */}
-                    <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
-                      {hasDiscount && (
-                        <span className="rounded-full bg-destructive px-2 py-0.5 text-[9px] font-semibold text-destructive-foreground shadow">
-                          SALE
-                        </span>
-                      )}
-                      {product.is_featured && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-semibold text-white shadow">
-                          <LuStar className="size-2.5" /> Featured
-                        </span>
-                      )}
-                      {product.is_trending && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold text-primary-foreground shadow">
-                          <LuFlame className="size-2.5" /> Trending
-                        </span>
-                      )}
-                    </div>
                   </div>
 
                   {/* Content */}
