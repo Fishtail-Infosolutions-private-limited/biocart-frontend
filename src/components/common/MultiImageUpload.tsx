@@ -18,6 +18,8 @@ interface MultiImageUploadProps {
   onChange: (urls: string[]) => void;
   label?: string;
   className?: string;
+  required?: boolean;
+  error?: string;
 }
 
 export function MultiImageUpload({
@@ -25,6 +27,8 @@ export function MultiImageUpload({
   onChange,
   label = "Product Images",
   className = "",
+  required = false,
+  error,
 }: MultiImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -108,6 +112,7 @@ export function MultiImageUpload({
       <div className="flex items-center justify-between">
         <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <span>{label}</span>
+          {required && <span className="text-destructive">*</span>}
           <span className="text-[11px] font-normal text-muted-foreground">
             ({validImages.length}{" "}
             {validImages.length === 1 ? "image" : "images"})
@@ -122,6 +127,10 @@ export function MultiImageUpload({
           {isUrlMode ? "Upload Files" : "Add by URL"}
         </button>
       </div>
+
+      {error && (
+        <p className="text-xs font-medium text-destructive -mt-1">{error}</p>
+      )}
 
       {/* Upload Controls */}
       {isUrlMode ? (

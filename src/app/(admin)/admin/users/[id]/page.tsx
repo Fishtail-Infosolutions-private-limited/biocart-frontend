@@ -803,6 +803,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       return;
     }
 
+    const validImages = productForm.images.filter((img) =>
+      Boolean(img && img.trim()),
+    );
+    if (validImages.length === 0) {
+      toast.error("At least one product image is required.");
+      return;
+    }
+
     const payload = {
       title: productForm.title.trim(),
       category_id: productForm.category_id
@@ -814,7 +822,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       short_description: productForm.short_description || undefined,
       full_description: productForm.full_description || undefined,
       review: productForm.review || undefined,
-      images: productForm.images.filter((img) => Boolean(img.trim())),
+      images: validImages,
       is_active: productForm.is_active,
       is_featured: productForm.is_featured,
       is_trending: productForm.is_trending,
@@ -2182,6 +2190,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   setProductForm((p) => ({ ...p, images: urls }))
                 }
                 label="Product Images (Upload or Paste URL)"
+                required={true}
               />
 
               {/* Status & Badges Checkboxes */}

@@ -628,13 +628,21 @@ export function ProductManagementPage() {
       return;
     }
 
+    const validImages = formData.images.filter((img) =>
+      Boolean(img && img.trim()),
+    );
+    if (validImages.length === 0) {
+      toast.error("At least one product image is required.");
+      return;
+    }
+
     const payload = {
       title: formData.title.trim(),
       category_id: formData.category_id ? Number(formData.category_id) : null,
       short_description: formData.short_description.trim() || null,
       full_description: formData.full_description.trim() || null,
       review: formData.review.trim() || null,
-      images: formData.images.filter((img) => Boolean(img && img.trim())),
+      images: validImages,
       price: Number(formData.price),
       discount_price: formData.discount_price
         ? Number(formData.discount_price)
@@ -1051,6 +1059,7 @@ export function ProductManagementPage() {
                 images={formData.images}
                 onChange={(urls) => setFormData({ ...formData, images: urls })}
                 label="Product Images (Upload or Paste URL)"
+                required={true}
               />
 
               {/* Toggles */}

@@ -271,7 +271,18 @@ function AdminProductsContent() {
 
   const handleEditSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingProduct || !productForm.title || !productForm.price) return;
+    if (!editingProduct || !productForm.title.trim() || !productForm.price) {
+      toast.error("Please fill in required fields (Title and Price).");
+      return;
+    }
+
+    const validImages = productForm.images.filter((img) =>
+      Boolean(img && img.trim()),
+    );
+    if (validImages.length === 0) {
+      toast.error("At least one product image is required.");
+      return;
+    }
 
     updateProductMutation.mutate({
       id: editingProduct.id,
@@ -286,7 +297,7 @@ function AdminProductsContent() {
         short_description: productForm.short_description || undefined,
         full_description: productForm.full_description || undefined,
         review: productForm.review || undefined,
-        images: productForm.images.filter((img) => Boolean(img.trim())),
+        images: validImages,
         is_active: productForm.is_active,
         is_featured: productForm.is_featured,
         is_trending: productForm.is_trending,
@@ -809,6 +820,7 @@ function AdminProductsContent() {
                   setProductForm((p) => ({ ...p, images: urls }))
                 }
                 label="Product Images (Upload or Paste URL)"
+                required={true}
               />
 
               <div className="flex flex-wrap items-center gap-4 border-t border-border pt-3">
