@@ -169,24 +169,14 @@ function SortableProductCard({
             </div>
           )}
 
-          {/* Top Status Badges */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
-            {product.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs backdrop-blur-md">
-                <LuStar className="size-3 fill-white" /> Featured
-              </span>
-            )}
-            {product.is_trending && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground shadow-xs backdrop-blur-md">
-                <LuFlame className="size-3 fill-primary-foreground" /> Trending
-              </span>
-            )}
-            {product.is_active === false && (
+          {/* Top Status Badges (Hidden indicator if inactive) */}
+          {product.is_active === false && (
+            <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-md">
                 <LuEyeOff className="size-3" /> Hidden
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Quick Actions (Top Right Overlay) */}
           {!isReordering && (
