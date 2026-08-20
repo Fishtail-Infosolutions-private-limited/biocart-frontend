@@ -57,16 +57,62 @@ function SearchContent() {
     useState<boolean>(initialFeatured);
   const [isTrendingOnly, setIsTrendingOnly] =
     useState<boolean>(initialTrending);
+  const sanitizePrice = (val: string | null) => {
+    if (!val) return "";
+    const clean = val.replace(/[^0-9.]/g, "");
+    const num = parseFloat(clean);
+    if (isNaN(num) || num < 0) return "";
+    return clean;
+  };
+
   const [minPrice, setMinPrice] = useState<string>(
-    searchParams.get("min_price") || "",
+    sanitizePrice(searchParams.get("min_price")),
   );
   const [maxPrice, setMaxPrice] = useState<string>(
-    searchParams.get("max_price") || "",
+    sanitizePrice(searchParams.get("max_price")),
   );
   const [sortOption, setSortOption] =
     useState<NonNullable<SearchParams["sort"]>>(initialSort);
   const [page, setPage] = useState(1);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
+  const handleMinPriceChange = (val: string) => {
+    if (val === "") {
+      setMinPrice("");
+      setPage(1);
+      return;
+    }
+    if (val.includes("-")) return;
+    const num = parseFloat(val);
+    if (isNaN(num) || num < 0) {
+      setMinPrice("");
+    } else {
+      setMinPrice(val);
+    }
+    setPage(1);
+  };
+
+  const handleMaxPriceChange = (val: string) => {
+    if (val === "") {
+      setMaxPrice("");
+      setPage(1);
+      return;
+    }
+    if (val.includes("-")) return;
+    const num = parseFloat(val);
+    if (isNaN(num) || num < 0) {
+      setMaxPrice("");
+    } else {
+      setMaxPrice(val);
+    }
+    setPage(1);
+  };
+
+  const handlePriceKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "-" || e.key === "e" || e.key === "E" || e.key === "+") {
+      e.preventDefault();
+    }
+  };
 
   const activeFiltersCount =
     searchType === "influencer"
@@ -89,6 +135,8 @@ function SearchContent() {
     setSelectedCategory(searchParams.get("category_id") || "");
     setIsFeaturedOnly(searchParams.get("featured") === "true");
     setIsTrendingOnly(searchParams.get("trending") === "true");
+    setMinPrice(sanitizePrice(searchParams.get("min_price")));
+    setMaxPrice(sanitizePrice(searchParams.get("max_price")));
     setSortOption(
       (searchParams.get("sort") as SearchParams["sort"]) || "relevance",
     );
@@ -380,17 +428,23 @@ function SearchContent() {
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
+                  min={0}
+                  step="any"
                   placeholder="Min $"
                   value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
+                  onKeyDown={handlePriceKeyDown}
+                  onChange={(e) => handleMinPriceChange(e.target.value)}
                   className="w-24 h-10 text-xs"
                 />
                 <span className="text-xs text-muted-foreground">-</span>
                 <Input
                   type="number"
+                  min={0}
+                  step="any"
                   placeholder="Max $"
                   value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
+                  onKeyDown={handlePriceKeyDown}
+                  onChange={(e) => handleMaxPriceChange(e.target.value)}
                   className="w-24 h-10 text-xs"
                 />
               </div>
@@ -523,16 +577,22 @@ function SearchContent() {
                 <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="number"
+                    min={0}
+                    step="any"
                     placeholder="Min Price"
                     value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
+                    onKeyDown={handlePriceKeyDown}
+                    onChange={(e) => handleMinPriceChange(e.target.value)}
                     className="h-9 text-xs"
                   />
                   <Input
                     type="number"
+                    min={0}
+                    step="any"
                     placeholder="Max Price"
                     value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
+                    onKeyDown={handlePriceKeyDown}
+                    onChange={(e) => handleMaxPriceChange(e.target.value)}
                     className="h-9 text-xs"
                   />
                 </div>
