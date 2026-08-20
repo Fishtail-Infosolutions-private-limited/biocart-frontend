@@ -39,6 +39,19 @@ export default function InfluencerPage({ username }: { username: string }) {
   const [selectedCollectionId, setSelectedCollectionId] = useState<
     number | null
   >(null);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+  // Lock body scroll when collection modal is open on mobile/desktop
+  useEffect(() => {
+    if (selectedCollectionId) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedCollectionId]);
 
   // Sync state if URL query param changes
   useEffect(() => {
@@ -334,33 +347,32 @@ export default function InfluencerPage({ username }: { username: string }) {
       {/* 5. Collection Products Modal View */}
       {selectedCollectionId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
-          onClick={() => setSelectedCollectionId(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 overflow-hidden"
+          onClick={() => {
+            setSelectedCollectionId(null);
+            setIsDescriptionExpanded(false);
+          }}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-auto"
+            className="relative w-full max-w-5xl h-[88vh] max-h-[88dvh] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 bg-card sticky top-0 z-10">
-              <div className="min-w-0 flex-1 pr-3">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                    Collection
-                  </span>
-                  <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
-                    {activeCollectionDetail?.name || "Collection"}
-                  </h3>
-                </div>
-                {activeCollectionDetail?.description && (
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                    {activeCollectionDetail.description}
-                  </p>
-                )}
+            {/* Modal Header (Compact & Sticky) */}
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5 sm:px-6 sm:py-4 bg-card shrink-0 z-10 gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary shrink-0">
+                  Collection
+                </span>
+                <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+                  {activeCollectionDetail?.name || "Collection"}
+                </h3>
               </div>
 
               <button
-                onClick={() => setSelectedCollectionId(null)}
+                onClick={() => {
+                  setSelectedCollectionId(null);
+                  setIsDescriptionExpanded(false);
+                }}
                 className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
                 aria-label="Close"
               >
@@ -368,8 +380,43 @@ export default function InfluencerPage({ username }: { username: string }) {
               </button>
             </div>
 
-            {/* Modal Body: Collection Products */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+            {/* Modal Body (Scrollable Container with Description and Products) */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 flex flex-col gap-5">
+              {/* Collection Description (Inside scrollable body with smooth transition) */}
+              {activeCollectionDetail?.description && (
+                <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5 sm:p-4 text-xs text-muted-foreground leading-relaxed shrink-0 transition-all duration-300">
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      isDescriptionExpanded
+                        ? "max-h-[600px] opacity-100"
+                        : "max-h-12 opacity-90"
+                    }`}
+                  >
+                    <p
+                      className={`text-foreground/90 leading-relaxed transition-all duration-300 ${
+                        isDescriptionExpanded
+                          ? "whitespace-pre-line"
+                          : "line-clamp-2"
+                      }`}
+                    >
+                      {activeCollectionDetail.description}
+                    </p>
+                  </div>
+                  {activeCollectionDetail.description.length > 90 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIsDescriptionExpanded(!isDescriptionExpanded)
+                      }
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                    >
+                      <span>{isDescriptionExpanded ? "Show less" : "Read more"}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Products Section */}
               {isLoadingCollectionDetail ? (
                 <div className="flex min-h-[30vh] items-center justify-center gap-2 text-xs font-semibold text-muted-foreground">
                   <LuLoader className="size-6 animate-spin text-primary" />
@@ -377,9 +424,14 @@ export default function InfluencerPage({ username }: { username: string }) {
                 </div>
               ) : activeCollectionDetail?.products &&
                 activeCollectionDetail.products.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                   {activeCollectionDetail.products.map((product: Product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <div
+                      key={product.id}
+                      className="[&>article]:rounded-2xl [&>article]:border [&>article]:border-border/80 [&>article]:shadow-xs"
+                    >
+                      <ProductCard product={product} />
+                    </div>
                   ))}
                 </div>
               ) : (
