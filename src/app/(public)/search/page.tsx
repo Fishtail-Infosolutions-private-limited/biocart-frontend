@@ -6,6 +6,7 @@ import {
   getSearchResults,
   getPublicCategories,
   SearchParams,
+  SearchInfluencerItem,
 } from "@/lib/api/public";
 import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
@@ -121,7 +122,59 @@ function SearchContent() {
   });
 
   const searchData = searchResponse?.data;
-  const influencersList = searchData?.influencers || [];
+  const rawInfluencers = searchData?.influencers;
+  let influencersList: SearchInfluencerItem[] = [];
+  let isInfluencerServerPaginated = false;
+
+  if (Array.isArray(rawInfluencers)) {
+    influencersList = rawInfluencers;
+  } else if (
+    rawInfluencers &&
+    typeof rawInfluencers === "object" &&
+    Array.isArray((rawInfluencers as Record<string, unknown>).data)
+  ) {
+    influencersList = (rawInfluencers as Record<string, unknown>)
+      .data as SearchInfluencerItem[];
+    isInfluencerServerPaginated = true;
+  }
+
+  const influencerMeta =
+    searchData?.influencer_meta ||
+    (rawInfluencers &&
+    typeof rawInfluencers === "object" &&
+    "last_page" in rawInfluencers
+      ? {
+          total: Number((rawInfluencers as Record<string, unknown>).total || 0),
+          per_page: Number(
+            (rawInfluencers as Record<string, unknown>).per_page || 20,
+          ),
+          current_page: Number(
+            (rawInfluencers as Record<string, unknown>).current_page || 1,
+          ),
+          last_page: Number(
+            (rawInfluencers as Record<string, unknown>).last_page || 1,
+          ),
+        }
+      : undefined);
+
+  if (influencerMeta) {
+    isInfluencerServerPaginated = true;
+  }
+
+  const displayedInfluencers = isInfluencerServerPaginated
+    ? influencersList
+    : searchType === "influencer"
+      ? influencersList.slice((page - 1) * 20, page * 20)
+      : influencersList;
+
+  const totalInfluencerPages =
+    influencerMeta?.last_page ||
+    (!isInfluencerServerPaginated && searchType === "influencer"
+      ? Math.ceil(influencersList.length / 20)
+      : 1);
+
+  const totalInfluencerItems = influencerMeta?.total ?? influencersList.length;
+
   const categoriesResults = searchData?.categories || [];
 
   const rawProducts = searchData?.products;
@@ -189,7 +242,7 @@ function SearchContent() {
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
       {/* Search Header Banner */}
-      <div className="border-b border-border bg-card/60 backdrop-blur-sm py-10 sm:py-14">
+      <div className="relative z-30 border-b border-border bg-card/60 backdrop-blur-sm py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col gap-4 text-center items-center">
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl text-foreground">
@@ -201,7 +254,7 @@ function SearchContent() {
             </p>
 
             {/* YouTube-Style Search Input Component */}
-            <div className="w-full max-w-xl mt-2">
+            <div className="relative z-40 w-full max-w-xl mt-2">
               <YouTubeSearchInput
                 initialQuery={query}
                 onSearchSubmit={handleSearchSubmit}
@@ -385,7 +438,7 @@ function SearchContent() {
           <div className="flex flex-col gap-10">
             {/* 1. Influencers / Creators Results (if type=influencer) */}
             {searchType === "influencer" && influencersList.length > 0 && (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-6">
                 <div className="flex items-center gap-2 border-b border-border pb-2">
                   <LuUser className="size-4 text-primary" />
                   <h2 className="text-base font-semibold text-foreground">
@@ -393,7 +446,7 @@ function SearchContent() {
                   </h2>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  {influencersList.map((influencer) => (
+                  {displayedInfluencers.map((influencer) => (
                     <Link
                       key={influencer.id}
                       href={`/${influencer.username}`}
@@ -423,6 +476,21 @@ function SearchContent() {
                     </Link>
                   ))}
                 </div>
+
+                {/* Creators Numbered Pagination */}
+                {totalInfluencerPages > 1 && (
+                  <div className="pt-2">
+                    <Pagination
+                      currentPage={influencerMeta?.current_page || page}
+                      totalPages={totalInfluencerPages}
+                      totalItems={totalInfluencerItems}
+                      onPageChange={(newPage) => {
+                        setPage(newPage);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 

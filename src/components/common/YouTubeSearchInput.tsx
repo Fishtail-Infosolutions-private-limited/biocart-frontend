@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { getSearchResults, SearchResponseData } from "@/lib/api/public/search";
+import {
+  getSearchResults,
+  SearchResponseData,
+  SearchInfluencerItem,
+} from "@/lib/api/public/search";
 import { Product } from "@/lib/types";
 import { getProductUrl } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -89,19 +93,28 @@ export default function YouTubeSearchInput({
   });
 
   const searchData: SearchResponseData | undefined = data?.data;
+  const rawInfluencers = searchData?.influencers;
+  const influencersList: SearchInfluencerItem[] = Array.isArray(rawInfluencers)
+    ? rawInfluencers
+    : rawInfluencers &&
+        typeof rawInfluencers === "object" &&
+        Array.isArray((rawInfluencers as { data?: SearchInfluencerItem[] }).data)
+      ? (rawInfluencers as { data: SearchInfluencerItem[] }).data
+      : [];
+
   const rawProducts = searchData?.products;
   const productsList: Product[] = Array.isArray(rawProducts)
     ? rawProducts
     : rawProducts &&
         typeof rawProducts === "object" &&
-        Array.isArray((rawProducts as any).data)
-      ? (rawProducts as any).data
+        Array.isArray((rawProducts as { data?: Product[] }).data)
+      ? (rawProducts as { data: Product[] }).data
       : [];
 
   const hasResults =
     searchData &&
     ((searchData.categories && searchData.categories.length > 0) ||
-      (searchData.influencers && searchData.influencers.length > 0) ||
+      influencersList.length > 0 ||
       productsList.length > 0);
 
   const handleKeywordSearchSubmit = (searchKeyword: string) => {
@@ -120,7 +133,7 @@ export default function YouTubeSearchInput({
   };
 
   return (
-    <div ref={containerRef} className={`relative w-full ${className}`}>
+    <div ref={containerRef} className={`relative z-40 w-full ${className}`}>
       <form onSubmit={handleFormSubmit} className="relative w-full">
         <LuSearch className="absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground z-10" />
         <Input
@@ -153,7 +166,7 @@ export default function YouTubeSearchInput({
 
       {/* Non-intrusive Search Recommendations & Keyword Search Dropdown */}
       {isOpen && debouncedQuery.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 z-50 overflow-hidden rounded-2xl border border-border bg-card/95 shadow-2xl backdrop-blur-md animate-fadeIn max-h-[380px] flex flex-col">
+        <div className="absolute top-full left-0 right-0 mt-2 z-[999] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl backdrop-blur-md animate-fadeIn max-h-[380px] flex flex-col">
           {/* 1. Keyword Search Option (Always visible at the top) */}
           <div className="p-2 border-b border-border/70 bg-muted/40 shrink-0">
             <button
@@ -223,15 +236,14 @@ export default function YouTubeSearchInput({
                 )}
 
                 {/* Creators */}
-                {searchData?.influencers &&
-                  searchData.influencers.length > 0 && (
-                    <div className="p-3">
-                      <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        <LuUser className="size-3 text-primary" />
-                        <span>Creators</span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        {searchData.influencers.map((influencer) => (
+                {influencersList.length > 0 && (
+                  <div className="p-3">
+                    <div className="flex items-center gap-1.5 px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <LuUser className="size-3 text-primary" />
+                      <span>Creators</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {influencersList.map((influencer) => (
                           <Link
                             key={influencer.id}
                             href={`/${influencer.username}`}

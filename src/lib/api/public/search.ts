@@ -15,16 +15,38 @@ export interface SearchCategoryItem {
   icon: string | null;
 }
 
+export interface SearchInfluencerMeta {
+  total: number;
+  per_page: number;
+  current_page: number;
+  last_page: number;
+  from?: number;
+  to?: number;
+}
+
 export interface SearchResponseData {
-  influencers: SearchInfluencerItem[];
+  influencers:
+    | SearchInfluencerItem[]
+    | {
+        data: SearchInfluencerItem[];
+        links?: Record<string, unknown>;
+        meta?: Record<string, unknown>;
+      };
   categories: SearchCategoryItem[];
-  products: Product[];
+  products:
+    | Product[]
+    | {
+        data: Product[];
+        links?: Record<string, unknown>;
+        meta?: Record<string, unknown>;
+      };
   meta?: {
     product_total: number;
     product_per_page: number;
     product_current_page: number;
     product_last_page: number;
   };
+  influencer_meta?: SearchInfluencerMeta;
   filters?: Record<string, unknown>;
 }
 
