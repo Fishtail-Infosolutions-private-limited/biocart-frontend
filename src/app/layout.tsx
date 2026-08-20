@@ -14,7 +14,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://biocart.com"
+    process.env.NEXT_PUBLIC_APP_URL || "https://biocart.com",
   ),
 
   title: {
@@ -108,17 +108,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
         "antialiased",
         poppins.className,
         poppins.variable,
-        "font-sans"
+        "font-sans",
       )}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <TanstackProvider>
             <AuthGuard>{children}</AuthGuard>
           </TanstackProvider>
