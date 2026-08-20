@@ -25,7 +25,7 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
             </p>
           </div>
           <Link
-            href="/search"
+            href="/search?type=influencer"
             className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors group shrink-0"
           >
             <span>Browse All Creators</span>

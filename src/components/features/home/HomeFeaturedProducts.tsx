@@ -26,7 +26,7 @@ export function HomeFeaturedProducts({ products }: HomeFeaturedProductsProps) {
             </p>
           </div>
           <Link
-            href="/search"
+            href="/search?featured=true"
             className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors group shrink-0"
           >
             <span>Browse All Featured</span>

@@ -26,7 +26,7 @@ export function TrendingProductsSection({ products }: TrendingProductsProps) {
             </p>
           </div>
           <Link
-            href="/search"
+            href="/search?trending=true"
             className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors group shrink-0"
           >
             <span>Explore All Products</span>
