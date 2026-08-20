@@ -66,6 +66,16 @@ function SearchContent() {
   const [sortOption, setSortOption] =
     useState<NonNullable<SearchParams["sort"]>>(initialSort);
   const [page, setPage] = useState(1);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
+  const activeFiltersCount = [
+    Boolean(selectedCategory),
+    Boolean(isFeaturedOnly),
+    Boolean(isTrendingOnly),
+    Boolean(minPrice),
+    Boolean(maxPrice),
+    sortOption !== "relevance",
+  ].filter(Boolean).length;
 
   // Sync state with URL params
   useEffect(() => {
@@ -268,8 +278,9 @@ function SearchContent() {
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         {/* Top Filter Controls Toolbar */}
         <div className="flex flex-col gap-4 border-b border-border pb-6 mb-8">
-          {/* Type Tabs: Products & Creators */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Main Controls Row: Type Tabs (Products & Creators) + Mobile Filter Button + Desktop Sort */}
+          <div className="flex items-center justify-between gap-3">
+            {/* Type Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
               {[
                 { id: "product", label: "Products" },
@@ -292,12 +303,31 @@ function SearchContent() {
               ))}
             </div>
 
-            {/* Sort Select */}
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            {/* Mobile Filter Toggle Button (Hidden on Desktop) */}
+            <button
+              type="button"
+              onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
+              className={`md:hidden flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border ${
+                isMobileFiltersOpen || activeFiltersCount > 0
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                  : "border-border bg-card text-foreground hover:bg-muted"
+              }`}
+            >
+              <LuSlidersHorizontal className="size-3.5" />
+              <span>Filters</span>
+              {activeFiltersCount > 0 && (
+                <span className="flex size-4.5 items-center justify-center rounded-full bg-background text-primary text-[10px] font-bold">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+
+            {/* Desktop Sort Select (Hidden on Mobile) */}
+            <div className="hidden md:flex items-center gap-2">
               <span className="text-xs font-semibold text-muted-foreground shrink-0 flex items-center gap-1">
                 <LuFilter className="size-3.5" /> Sort:
               </span>
-              <div className="w-full sm:w-48">
+              <div className="w-48">
                 <Select
                   value={sortOption}
                   onChange={(e) => {
@@ -317,10 +347,10 @@ function SearchContent() {
             </div>
           </div>
 
-          {/* Secondary Filters Bar: Category, Price, Toggles */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          {/* Desktop Filter Bar (Always visible on laptop/desktop, hidden on mobile) */}
+          <div className="hidden md:flex flex-wrap items-center gap-3 pt-2">
             {/* Category Dropdown */}
-            <div className="w-full sm:w-48">
+            <div className="w-48">
               <Select
                 value={selectedCategory}
                 onChange={(e) => {
@@ -412,6 +442,141 @@ function SearchContent() {
               </button>
             )}
           </div>
+
+          {/* Mobile Collapsible Filter Panel (Shown ONLY on mobile when toggled) */}
+          {isMobileFiltersOpen && (
+            <div className="md:hidden flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm animate-fadeIn mt-1">
+              <div className="flex items-center justify-between border-b border-border/80 pb-2.5">
+                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <LuSlidersHorizontal className="size-3.5 text-primary" /> Filter & Sort
+                </span>
+                {activeFiltersCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-destructive hover:underline cursor-pointer"
+                  >
+                    <LuX className="size-3" />
+                    <span>Reset All</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Mobile Sort Dropdown */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <LuFilter className="size-3" /> Sort By
+                </label>
+                <Select
+                  value={sortOption}
+                  onChange={(e) => {
+                    setSortOption(
+                      e.target.value as NonNullable<SearchParams["sort"]>,
+                    );
+                    setPage(1);
+                  }}
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="trending">Most Trending</option>
+                  <option value="featured">Featured First</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                </Select>
+              </div>
+
+              {/* Mobile Category Dropdown */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold text-muted-foreground">
+                  Category
+                </label>
+                <Select
+                  value={selectedCategory}
+                  onChange={(e) => {
+                    setSelectedCategory(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All Categories</option>
+                  {categoriesList.map((cat: { id: number; name: string }) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+
+              {/* Mobile Price Range */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold text-muted-foreground">
+                  Price Range ($)
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Min Price"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                  <Input
+                    type="number"
+                    placeholder="Max Price"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Mobile Toggles: Featured & Trending */}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFeaturedOnly(!isFeaturedOnly);
+                    setPage(1);
+                  }}
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                    isFeaturedOnly
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40"
+                      : "border-border bg-muted/40 text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  <LuStar
+                    className={`size-3.5 ${isFeaturedOnly ? "fill-amber-500 text-amber-500" : ""}`}
+                  />
+                  <span>Featured Only</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsTrendingOnly(!isTrendingOnly);
+                    setPage(1);
+                  }}
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                    isTrendingOnly
+                      ? "bg-primary/15 text-primary border-primary/40"
+                      : "border-border bg-muted/40 text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  <LuFlame
+                    className={`size-3.5 ${isTrendingOnly ? "fill-primary text-primary" : ""}`}
+                  />
+                  <span>Trending Only</span>
+                </button>
+              </div>
+
+              {/* Close / Apply button */}
+              <button
+                type="button"
+                onClick={() => setIsMobileFiltersOpen(false)}
+                className="w-full mt-1 rounded-xl bg-primary py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 text-center cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Loading Skeleton */}
