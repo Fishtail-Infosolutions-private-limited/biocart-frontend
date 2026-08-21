@@ -51,6 +51,9 @@ function CollectionsManagementPage() {
     description: "",
     is_active: true,
   });
+  const [initialFormData, setInitialFormData] = useState<typeof formData | null>(
+    null,
+  );
 
   // Selected Products State for Adding to Collection
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
@@ -226,17 +229,20 @@ function CollectionsManagementPage() {
 
   const handleOpenAddModal = () => {
     setEditingCollection(null);
+    setInitialFormData(null);
     setFormData({ name: "", description: "", is_active: true });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (col: Collection) => {
     setEditingCollection(col);
-    setFormData({
-      name: col.name,
+    const initialData = {
+      name: col.name || "",
       description: col.description || "",
       is_active: col.is_active,
-    });
+    };
+    setInitialFormData(initialData);
+    setFormData(initialData);
     setIsModalOpen(true);
   };
 
@@ -246,6 +252,23 @@ function CollectionsManagementPage() {
       toast.error("Collection name is required.");
       return;
     }
+
+    if (editingCollection && initialFormData) {
+      const isUnchanged =
+        formData.name.trim() === initialFormData.name.trim() &&
+        (formData.description.trim() || "") ===
+          (initialFormData.description.trim() || "") &&
+        formData.is_active === initialFormData.is_active;
+
+      if (isUnchanged) {
+        toast.info("No changes detected.");
+        setIsModalOpen(false);
+        setEditingCollection(null);
+        setInitialFormData(null);
+        return;
+      }
+    }
+
     saveMutation.mutate(formData);
   };
 

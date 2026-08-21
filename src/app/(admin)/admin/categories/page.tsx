@@ -60,6 +60,12 @@ export default function AdminCategoriesPage() {
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [initialCategoryData, setInitialCategoryData] = useState<{
+    name: string;
+    description: string;
+    icon: string;
+    isActive: boolean;
+  } | null>(null);
 
   // Fetch Categories Query
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -160,6 +166,7 @@ export default function AdminCategoriesPage() {
 
   const openCreateModal = () => {
     setEditingCategory(null);
+    setInitialCategoryData(null);
     setName("");
     setDescription("");
     setIcon("");
@@ -169,10 +176,17 @@ export default function AdminCategoriesPage() {
 
   const openEditModal = async (cat: Category) => {
     setEditingCategory(cat);
-    setName(cat.name);
-    setDescription(cat.description || "");
-    setIcon(cat.icon || "");
-    setIsActive(cat.is_active ?? true);
+    const initData = {
+      name: cat.name || "",
+      description: cat.description || "",
+      icon: cat.icon || "",
+      isActive: cat.is_active ?? true,
+    };
+    setInitialCategoryData(initData);
+    setName(initData.name);
+    setDescription(initData.description);
+    setIcon(initData.icon);
+    setIsActive(initData.isActive);
     setIsModalOpen(true);
     setIsLoadingDetails(true);
 
@@ -180,10 +194,17 @@ export default function AdminCategoriesPage() {
       const res = await getCategory(cat.id);
       if (res?.data) {
         setEditingCategory(res.data);
-        setName(res.data.name || cat.name);
-        setDescription(res.data.description || "");
-        setIcon(res.data.icon || "");
-        setIsActive(res.data.is_active ?? true);
+        const detailedData = {
+          name: res.data.name || cat.name || "",
+          description: res.data.description || "",
+          icon: res.data.icon || "",
+          isActive: res.data.is_active ?? true,
+        };
+        setInitialCategoryData(detailedData);
+        setName(detailedData.name);
+        setDescription(detailedData.description);
+        setIcon(detailedData.icon);
+        setIsActive(detailedData.isActive);
       }
     } catch {
       // Fallback to initial values if request fails
@@ -195,6 +216,7 @@ export default function AdminCategoriesPage() {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingCategory(null);
+    setInitialCategoryData(null);
     setIsLoadingDetails(false);
   };
 
@@ -216,6 +238,21 @@ export default function AdminCategoriesPage() {
     };
 
     if (editingCategory) {
+      if (initialCategoryData) {
+        const isUnchanged =
+          name.trim() === initialCategoryData.name.trim() &&
+          (description.trim() || null) ===
+            (initialCategoryData.description.trim() || null) &&
+          finalIcon === (initialCategoryData.icon.trim() || null) &&
+          isActive === initialCategoryData.isActive;
+
+        if (isUnchanged) {
+          toast.info("No changes detected.");
+          closeModal();
+          return;
+        }
+      }
+
       updateMutation.mutate({
         id: editingCategory.id,
         data: payload,

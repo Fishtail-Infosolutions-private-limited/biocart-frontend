@@ -189,6 +189,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     description: "",
     is_active: true,
   });
+  const [initialCollectionForm, setInitialCollectionForm] = useState<
+    typeof collectionForm | null
+  >(null);
 
   // 1. User Query
   const { data: userData, isLoading: isUserLoading } = useQuery({
@@ -2018,11 +2021,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       <button
                         onClick={() => {
                           setEditingCollection(col);
-                          setCollectionForm({
-                            name: col.name,
+                          const initData = {
+                            name: col.name || "",
                             description: col.description || "",
                             is_active: col.is_active,
-                          });
+                          };
+                          setInitialCollectionForm(initData);
+                          setCollectionForm(initData);
                         }}
                         className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
                         title="Edit Collection"
@@ -2589,11 +2594,29 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!collectionForm.name) {
+                if (!collectionForm.name.trim()) {
                   toast.error("Collection name is required.");
                   return;
                 }
                 if (editingCollection) {
+                  if (initialCollectionForm) {
+                    const isUnchanged =
+                      collectionForm.name.trim() ===
+                        initialCollectionForm.name.trim() &&
+                      (collectionForm.description.trim() || "") ===
+                        (initialCollectionForm.description.trim() || "") &&
+                      collectionForm.is_active ===
+                        initialCollectionForm.is_active;
+
+                    if (isUnchanged) {
+                      toast.info("No changes detected.");
+                      setIsCreateCollectionModalOpen(false);
+                      setEditingCollection(null);
+                      setInitialCollectionForm(null);
+                      return;
+                    }
+                  }
+
                   updateCollectionMutation.mutate({
                     id: editingCollection.id,
                     data: collectionForm,
