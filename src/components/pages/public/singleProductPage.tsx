@@ -331,7 +331,7 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
 
             {/* Short Description */}
             {product.short_description && (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              <p className="text-xs sm:text-sm text-foreground/80 dark:text-foreground/85 leading-relaxed">
                 {product.short_description}
               </p>
             )}
@@ -446,7 +446,7 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                     About This Product
                   </h3>
                 </div>
-                <div className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line bg-card/60 rounded-xl border border-border/50 p-4">
+                <div className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line bg-muted/30 dark:bg-muted/20 rounded-xl border border-border/70 p-4 shadow-2xs">
                   {product.full_description}
                 </div>
               </div>
