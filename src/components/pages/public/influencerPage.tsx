@@ -170,25 +170,32 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }
 
+  const trendingList =
+    trending_products.length > 0
+      ? trending_products
+      : productsList.filter((p) => Boolean(p.is_trending));
+
+  const featuredList =
+    featured_products.length > 0
+      ? featured_products
+      : productsList.filter((p) => Boolean(p.is_featured));
+
+  const hasTrending = trendingList.length > 0;
+  const hasFeatured = featuredList.length > 0;
+
   // Determine active products list per active tab (All, Trending, Featured)
   let activeProducts: Product[] = [];
   let showPagination = false;
 
-  if (activeTab === "all") {
+  if (activeTab === "trending" && hasTrending) {
+    activeProducts = trendingList;
+    showPagination = false;
+  } else if (activeTab === "featured" && hasFeatured) {
+    activeProducts = featuredList;
+    showPagination = false;
+  } else {
     activeProducts = productsList;
     showPagination = Boolean(meta && meta.last_page > 1);
-  } else if (activeTab === "trending") {
-    activeProducts =
-      trending_products.length > 0
-        ? trending_products
-        : productsList.filter((p) => Boolean(p.is_trending));
-    showPagination = false;
-  } else if (activeTab === "featured") {
-    activeProducts =
-      featured_products.length > 0
-        ? featured_products
-        : productsList.filter((p) => Boolean(p.is_featured));
-    showPagination = false;
   }
 
   // Extract Collections list safely
@@ -206,51 +213,57 @@ export default function InfluencerPage({ username }: { username: string }) {
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
-      {/* 2. Navigation Tab Pills: All, Trending, Featured (Text Only) */}
-      <div
-        id="storefront-tabs-section"
-        className="bg-background pt-3 pb-2 border-b border-border/40"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
-            {/* All Tab */}
-            <button
-              onClick={() => handleTabChange("all")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === "all"
-                  ? "border border-foreground bg-background text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              }`}
-            >
-              All
-            </button>
+      {/* 2. Navigation Tab Pills: All, Trending, Featured (Only rendered if Trending / Featured products exist) */}
+      {(hasTrending || hasFeatured) && (
+        <div
+          id="storefront-tabs-section"
+          className="bg-background pt-3 pb-2 border-b border-border/40"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+              {/* All Tab */}
+              <button
+                onClick={() => handleTabChange("all")}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === "all"
+                    ? "border border-foreground bg-background text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                }`}
+              >
+                All
+              </button>
 
-            {/* Trending Tab */}
-            <button
-              onClick={() => handleTabChange("trending")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === "trending"
-                  ? "border border-foreground bg-background text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              }`}
-            >
-              Trending
-            </button>
+              {/* Trending Tab - Only if trending products exist */}
+              {hasTrending && (
+                <button
+                  onClick={() => handleTabChange("trending")}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === "trending"
+                      ? "border border-foreground bg-background text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  }`}
+                >
+                  Trending
+                </button>
+              )}
 
-            {/* Featured Tab */}
-            <button
-              onClick={() => handleTabChange("featured")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === "featured"
-                  ? "border border-foreground bg-background text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              }`}
-            >
-              Featured
-            </button>
+              {/* Featured Tab - Only if featured products exist */}
+              {hasFeatured && (
+                <button
+                  onClick={() => handleTabChange("featured")}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === "featured"
+                      ? "border border-foreground bg-background text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  }`}
+                >
+                  Featured
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* 3. Product Catalog Grid */}
       <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-12">

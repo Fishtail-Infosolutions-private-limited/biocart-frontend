@@ -134,85 +134,44 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
     ? primaryAffiliate.store_name.toUpperCase()
     : "OFFICIAL WEBSITE";
 
-  // Reusable Creator Review Card Component
+  // Reusable Creator Review Component (only rendered if product has a review)
   const renderCreatorReview = () => {
-    if (product.review) {
-      return (
-        <div className="w-full rounded-2xl border border-primary/20 bg-primary/[0.03] dark:bg-primary/[0.07] p-4 sm:p-5 shadow-xs">
-          {/* Creator Header */}
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {product.influencer?.avatar ? (
-                <img
-                  src={product.influencer.avatar}
-                  alt={product.influencer.name}
-                  className="size-9 rounded-full object-cover ring-2 ring-primary/20 shrink-0"
-                />
-              ) : (
-                <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs ring-2 ring-primary/20 shrink-0">
-                  {product.influencer?.name?.charAt(0) || <LuUser className="size-4" />}
-                </div>
-              )}
-              <div className="min-w-0 flex flex-col">
-                <span className="text-xs font-bold text-foreground truncate">
-                  {product.influencer?.name || "Creator Review"}
-                </span>
-                {product.influencer?.username && (
-                  <Link
-                    href={`/${product.influencer.username}`}
-                    className="text-[11px] font-medium text-primary hover:underline truncate"
-                  >
-                    @{product.influencer.username}
-                  </Link>
-                )}
-              </div>
+    if (!product.review?.trim()) return null;
+
+    return (
+      <div className="flex flex-col gap-2 rounded-xl bg-muted/30 dark:bg-muted/20 p-3.5 sm:p-4 border border-border/50">
+        <div className="flex items-center gap-2.5">
+          {product.influencer?.avatar ? (
+            <img
+              src={product.influencer.avatar}
+              alt={product.influencer.name}
+              className="size-8 rounded-full object-cover shrink-0"
+            />
+          ) : (
+            <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs shrink-0">
+              {product.influencer?.name?.charAt(0) || <LuUser className="size-3.5" />}
             </div>
-            <LuQuote className="size-5 text-primary/40 shrink-0" />
-          </div>
-
-          {/* Review Text */}
-          <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed italic">
-            "{product.review}"
-          </p>
-        </div>
-      );
-    }
-
-    if (product.influencer) {
-      return (
-        <div className="w-full rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            {product.influencer.avatar ? (
-              <img
-                src={product.influencer.avatar}
-                alt={product.influencer.name}
-                className="size-10 rounded-full object-cover ring-2 ring-border shrink-0"
-              />
-            ) : (
-              <div className="flex size-10 items-center justify-center rounded-full bg-muted text-foreground font-bold text-xs shrink-0">
-                {product.influencer.name?.charAt(0) || <LuUser className="size-4" />}
-              </div>
-            )}
-            <div className="min-w-0 flex flex-col flex-1">
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                Curated By
-              </span>
-              <span className="text-xs font-bold text-foreground truncate">
-                {product.influencer.name}
-              </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-bold text-foreground truncate block">
+              {product.influencer?.name}
+            </span>
+            {product.influencer?.username && (
               <Link
                 href={`/${product.influencer.username}`}
-                className="text-[11px] font-semibold text-primary hover:underline"
+                className="text-[11px] font-medium text-primary hover:underline truncate block"
               >
                 @{product.influencer.username}
               </Link>
-            </div>
+            )}
           </div>
+          <LuQuote className="size-4 text-primary/40 shrink-0" />
         </div>
-      );
-    }
-
-    return null;
+        <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic">
+          "{product.review.trim()}"
+        </p>
+      </div>
+    );
   };
 
   return (
@@ -271,15 +230,29 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
              ═════════════════════════════════════════════════════════ */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
             
-            {/* Gallery Wrapper: Mobile: Main image on left, vertical thumbnails on right top; Laptop: Main image on top, horizontal thumbnails below */}
-            <div className="flex flex-row items-start justify-center gap-2 sm:gap-3 w-full lg:flex-col lg:items-start">
-              {/* Main Product Image Box (Border-free seamless canvas on mobile, card box on laptop) */}
-              <div className="relative aspect-square flex-1 min-w-0 max-w-[340px] overflow-hidden border-0 bg-transparent shadow-none p-1 sm:p-2 lg:border lg:border-border/80 lg:bg-card lg:p-5 lg:shadow-xs lg:rounded-2xl flex items-center justify-center">
+            {/* Gallery Wrapper:
+                - When multiple images: mobile uses side-by-side vertical thumbnails + main image; laptop uses main image + horizontal thumbnails below.
+                - When single image: centered full width cleanly without extra empty gap. */}
+            <div
+              className={`w-full flex ${
+                validImages.length > 1
+                  ? "flex-row items-start justify-center gap-2 sm:gap-3 lg:flex-col lg:items-start"
+                  : "flex-col items-center lg:items-start"
+              }`}
+            >
+              {/* Main Product Image Box */}
+              <div
+                className={`relative aspect-square w-full ${
+                  validImages.length > 1
+                    ? "flex-1 min-w-0 max-w-[340px] lg:max-w-[420px]"
+                    : "max-w-[420px]"
+                } overflow-hidden rounded-2xl bg-muted/20 dark:bg-muted/10 p-3 sm:p-5 flex items-center justify-center`}
+              >
                 {currentImage ? (
                   <img
                     src={currentImage}
                     alt={product.title}
-                    className="max-h-full max-w-full object-contain filter drop-shadow-md transition-transform duration-300 hover:scale-105"
+                    className="h-full w-full object-contain"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-muted-foreground/30">
@@ -288,24 +261,24 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                 )}
               </div>
 
-              {/* Thumbnails: Vertical column on Right Top on mobile (< lg), Horizontal row below on laptop (lg:flex-row lg:mt-3) */}
+              {/* Thumbnails: Rendered ONLY when multiple images exist */}
               {validImages.length > 1 && (
-                <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
+                <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[420px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
                   {validImages.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`relative size-14 sm:size-16 lg:size-14 shrink-0 overflow-hidden rounded-md sm:rounded-lg lg:rounded-xl p-0.5 sm:p-1 transition-all cursor-pointer bg-transparent lg:bg-card flex items-center justify-center ${
+                      className={`relative size-14 sm:size-16 lg:size-16 shrink-0 overflow-hidden rounded-xl p-1 transition-all cursor-pointer bg-muted/20 dark:bg-muted/10 flex items-center justify-center ${
                         selectedImageIndex === idx
-                          ? "border-2 border-foreground lg:border-primary lg:ring-2 lg:ring-primary/20 shadow-xs"
-                          : "border border-border/40 lg:border-border/60 opacity-60 hover:opacity-100 hover:border-foreground/50 lg:hover:border-border"
+                          ? "ring-2 ring-primary opacity-100"
+                          : "opacity-60 hover:opacity-100"
                       }`}
                     >
                       <img
                         src={imgUrl}
                         alt={`${product.title} thumb ${idx + 1}`}
-                        className="max-h-full max-w-full object-contain"
+                        className="h-full w-full object-contain"
                       />
                     </button>
                   ))}
@@ -313,10 +286,18 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
               )}
             </div>
 
-            {/* ─── CREATOR REVIEW TESTIMONIAL CARD (Visible on Laptop Left Column) ─── */}
-            <div className="hidden lg:block mt-6 w-full max-w-[340px]">
-              {renderCreatorReview()}
-            </div>
+            {/* ─── CREATOR REVIEW TESTIMONIAL (Visible on Laptop Left Column only if review exists) ─── */}
+            {Boolean(product.review?.trim()) && (
+              <div className="hidden lg:block mt-6 w-full max-w-[420px]">
+                <div className="flex items-center gap-1.5 text-foreground mb-2">
+                  <LuQuote className="size-4 text-primary shrink-0" />
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
+                    Creator Review
+                  </h3>
+                </div>
+                {renderCreatorReview()}
+              </div>
+            )}
           </div>
 
           {/* ═════════════════════════════════════════════════════════
@@ -437,31 +418,33 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
               </div>
             )}
 
-            {/* ─── ABOUT THIS PRODUCT / FULL SPECIFICATIONS SECTION ─── */}
+            {/* ─── ABOUT THIS PRODUCT SECTION ─── */}
             {product.full_description && (
-              <div className="flex flex-col gap-2.5 pt-4 mt-2 border-t border-border/60">
+              <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-border/60">
                 <div className="flex items-center gap-1.5 text-foreground">
                   <LuInfo className="size-4 text-primary shrink-0" />
                   <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
                     About This Product
                   </h3>
                 </div>
-                <div className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line bg-muted/30 dark:bg-muted/20 rounded-xl border border-border/70 p-4 shadow-2xs">
+                <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line">
                   {product.full_description}
-                </div>
+                </p>
               </div>
             )}
 
-            {/* ─── CREATOR REVIEW TESTIMONIAL CARD (Visible on Mobile at the very end after description) ─── */}
-            <div className="block lg:hidden pt-4 mt-2 border-t border-border/60">
-              <div className="flex items-center gap-1.5 text-foreground mb-2.5">
-                <LuQuote className="size-4 text-primary shrink-0" />
-                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
-                  Creator Review
-                </h3>
+            {/* ─── CREATOR REVIEW TESTIMONIAL (Visible on Mobile at the end only if review exists) ─── */}
+            {Boolean(product.review?.trim()) && (
+              <div className="block lg:hidden pt-4 mt-2 border-t border-border/60">
+                <div className="flex items-center gap-1.5 text-foreground mb-2.5">
+                  <LuQuote className="size-4 text-primary shrink-0" />
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
+                    Creator Review
+                  </h3>
+                </div>
+                {renderCreatorReview()}
               </div>
-              {renderCreatorReview()}
-            </div>
+            )}
 
           </div>
         </div>
