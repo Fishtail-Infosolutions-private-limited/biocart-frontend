@@ -53,10 +53,6 @@ export function ProductCard({ product }: ProductCardProps) {
     }
   };
 
-  const categoryName = product.category?.name || "Product";
-  const brandName = product.influencer?.name || "";
-  const subtitle = brandName ? `${categoryName} – ${brandName}` : categoryName;
-
   return (
     <article className="group relative flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3.5 sm:p-4 transition-all duration-200 sm:rounded-2xl sm:hover:border-primary/40 sm:hover:shadow-md sm:hover:-translate-y-1">
       {/* Clickable Card Link Overlay */}
@@ -98,18 +94,14 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content: Subtitle, Title, Short Description, Price */}
+      {/* Content: Title, Short Description, Price */}
       <div className="mt-2 flex flex-col gap-0.5">
-        <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground truncate">
-          {subtitle}
-        </span>
-
         <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
 
         {product.short_description && (
-          <p className="hidden sm:block text-[11px] text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
+          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
             {product.short_description}
           </p>
         )}

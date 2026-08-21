@@ -232,11 +232,11 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
             
             {/* Gallery Wrapper:
                 - When multiple images: mobile uses side-by-side vertical thumbnails + main image; laptop uses main image + horizontal thumbnails below.
-                - When single image: centered full width cleanly without extra empty gap. */}
+                - When single image: clean enlarged full-width container properly fitting the column without leftover thumbnail space. */}
             <div
               className={`w-full flex ${
                 validImages.length > 1
-                  ? "flex-row items-start justify-center gap-2 sm:gap-3 lg:flex-col lg:items-start"
+                  ? "flex-row items-start justify-center gap-2.5 sm:gap-3 lg:flex-col lg:items-start"
                   : "flex-col items-center lg:items-start"
               }`}
             >
@@ -244,9 +244,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
               <div
                 className={`relative aspect-square w-full ${
                   validImages.length > 1
-                    ? "flex-1 min-w-0 max-w-[340px] lg:max-w-[420px]"
-                    : "max-w-[420px]"
-                } overflow-hidden rounded-2xl bg-muted/20 dark:bg-muted/10 p-3 sm:p-5 flex items-center justify-center`}
+                    ? "flex-1 min-w-0 max-w-[340px] lg:max-w-[440px]"
+                    : "max-w-[460px]"
+                } overflow-hidden rounded-2xl bg-muted/20 dark:bg-muted/10 p-3 sm:p-6 flex items-center justify-center`}
               >
                 {currentImage ? (
                   <img
@@ -263,16 +263,16 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
 
               {/* Thumbnails: Rendered ONLY when multiple images exist */}
               {validImages.length > 1 && (
-                <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[420px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
+                <div className="flex flex-col lg:flex-row items-center justify-start gap-2 overflow-y-auto lg:overflow-x-auto max-h-[340px] lg:max-h-none lg:max-w-[440px] w-auto lg:w-full scrollbar-thin shrink-0 lg:mt-3">
                   {validImages.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`relative size-14 sm:size-16 lg:size-16 shrink-0 overflow-hidden rounded-xl p-1 transition-all cursor-pointer bg-muted/20 dark:bg-muted/10 flex items-center justify-center ${
+                      className={`relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl p-1 transition-all cursor-pointer bg-muted/20 dark:bg-muted/10 flex items-center justify-center border ${
                         selectedImageIndex === idx
-                          ? "ring-2 ring-primary opacity-100"
-                          : "opacity-60 hover:opacity-100"
+                          ? "border-primary opacity-100 shadow-2xs"
+                          : "border-border/70 dark:border-border/50 opacity-60 hover:opacity-100 hover:border-foreground/40"
                       }`}
                     >
                       <img
