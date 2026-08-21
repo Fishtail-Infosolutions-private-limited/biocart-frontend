@@ -375,6 +375,9 @@ export function ProductManagementPage() {
     is_trending: false,
     is_active: true,
   });
+  const [initialFormData, setInitialFormData] = useState<typeof formData | null>(
+    null,
+  );
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
@@ -534,10 +537,20 @@ export function ProductManagementPage() {
       toast.success(res.message || "Product saved successfully!");
       setIsModalOpen(false);
       setEditingProduct(null);
+      setInitialFormData(null);
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
+      if (err.response?.data?.errors) {
+        const errorList: string[] = Object.values(
+          err.response.data.errors,
+        ).flat() as string[];
+        if (errorList.length > 0) {
+          errorList.forEach((msg) => toast.error(msg));
+          return;
+        }
+      }
       toast.error(err.response?.data?.message || "Failed to save product.");
     },
   });
@@ -562,6 +575,7 @@ export function ProductManagementPage() {
   // Modal Handlers
   const handleOpenAddModal = () => {
     setEditingProduct(null);
+    setInitialFormData(null);
     setFormData({
       title: "",
       category_id: "",
@@ -586,7 +600,7 @@ export function ProductManagementPage() {
       (img: string | null): img is string => Boolean(img && img.trim()),
     );
 
-    setFormData({
+    const initialData = {
       title: prod.title || "",
       category_id: prod.category_id
         ? String(prod.category_id)
@@ -596,14 +610,16 @@ export function ProductManagementPage() {
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
       review: prod.review || "",
-      price: prod.price || "",
-      discount_price: prod.discount_price || "",
+      price: prod.price ? String(prod.price) : "",
+      discount_price: prod.discount_price ? String(prod.discount_price) : "",
       coupon_code: prod.coupon_code || "",
       images: imageList,
       is_featured: Boolean(prod.is_featured),
       is_trending: Boolean(prod.is_trending),
       is_active: prod.is_active !== false,
-    });
+    };
+    setInitialFormData(initialData);
+    setFormData(initialData);
     setIsModalOpen(true);
   };
 
@@ -613,9 +629,23 @@ export function ProductManagementPage() {
       toast.error("Product title is required.");
       return;
     }
-    if (!formData.price || isNaN(Number(formData.price))) {
-      toast.error("Valid product price is required.");
+
+    const priceNum = parseFloat(formData.price);
+    if (!formData.price || isNaN(priceNum) || priceNum < 0) {
+      toast.error("Regular price must be 0 or greater.");
       return;
+    }
+
+    if (formData.discount_price !== "") {
+      const discountNum = parseFloat(formData.discount_price);
+      if (isNaN(discountNum) || discountNum < 0) {
+        toast.error("Discount price must be 0 or greater.");
+        return;
+      }
+      if (discountNum >= priceNum) {
+        toast.error("Discount price must be less than regular price.");
+        return;
+      }
     }
 
     const validImages = formData.images.filter((img) =>
@@ -626,6 +656,34 @@ export function ProductManagementPage() {
       return;
     }
 
+    // BC-TC-021: Verify changes were made when editing
+    if (editingProduct && initialFormData) {
+      const isUnchanged =
+        formData.title.trim() === initialFormData.title.trim() &&
+        String(formData.category_id) === String(initialFormData.category_id) &&
+        formData.short_description.trim() ===
+          initialFormData.short_description.trim() &&
+        formData.full_description.trim() ===
+          initialFormData.full_description.trim() &&
+        formData.review.trim() === initialFormData.review.trim() &&
+        Number(formData.price) === Number(initialFormData.price) &&
+        Number(formData.discount_price || 0) ===
+          Number(initialFormData.discount_price || 0) &&
+        formData.coupon_code.trim() === initialFormData.coupon_code.trim() &&
+        formData.is_featured === initialFormData.is_featured &&
+        formData.is_trending === initialFormData.is_trending &&
+        formData.is_active === initialFormData.is_active &&
+        JSON.stringify(validImages) === JSON.stringify(initialFormData.images);
+
+      if (isUnchanged) {
+        toast.info("No changes detected.");
+        setIsModalOpen(false);
+        setEditingProduct(null);
+        setInitialFormData(null);
+        return;
+      }
+    }
+
     const payload = {
       title: formData.title.trim(),
       category_id: formData.category_id ? Number(formData.category_id) : null,
@@ -633,9 +691,9 @@ export function ProductManagementPage() {
       full_description: formData.full_description.trim() || null,
       review: formData.review.trim() || null,
       images: validImages,
-      price: Number(formData.price),
+      price: priceNum,
       discount_price: formData.discount_price
-        ? Number(formData.discount_price)
+        ? parseFloat(formData.discount_price)
         : null,
       coupon_code: formData.coupon_code.trim() || null,
       is_featured: formData.is_featured,
@@ -946,14 +1004,28 @@ export function ProductManagementPage() {
                   </label>
                   <Input
                     type="number"
+                    min="0"
                     step="0.01"
                     placeholder="99.99"
                     value={formData.price}
-                    onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value })
-                    }
+                    onKeyDown={(e) => {
+                      if (["-", "e", "E", "+"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "" || Number(val) >= 0) {
+                        setFormData({ ...formData, price: val });
+                      }
+                    }}
                     required
                   />
+                  {formData.price !== "" && Number(formData.price) < 0 && (
+                    <span className="text-[11px] font-medium text-destructive">
+                      Price must be 0 or greater.
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-foreground">
@@ -961,16 +1033,40 @@ export function ProductManagementPage() {
                   </label>
                   <Input
                     type="number"
+                    min="0"
                     step="0.01"
                     placeholder="79.99 (Optional)"
                     value={formData.discount_price}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        discount_price: e.target.value,
-                      })
-                    }
+                    onKeyDown={(e) => {
+                      if (["-", "e", "E", "+"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "" || Number(val) >= 0) {
+                        setFormData({
+                          ...formData,
+                          discount_price: val,
+                        });
+                      }
+                    }}
                   />
+                  {formData.discount_price !== "" &&
+                    Number(formData.discount_price) < 0 && (
+                      <span className="text-[11px] font-medium text-destructive">
+                        Discount price must be 0 or greater.
+                      </span>
+                    )}
+                  {formData.price !== "" &&
+                    formData.discount_price !== "" &&
+                    Number(formData.discount_price) >=
+                      Number(formData.price) && (
+                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                        Discount price should be less than regular price ($
+                        {formData.price}).
+                      </span>
+                    )}
                 </div>
               </div>
 

@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/lib/store";
 import Link from "next/link";
-import { LuMenu, LuSun, LuMoon, LuBell, LuUser } from "react-icons/lu";
+import { LuMenu, LuSun, LuMoon, LuUser } from "react-icons/lu";
 
 interface AdminHeaderProps {
   onToggleSidebar: () => void;
@@ -34,17 +34,8 @@ function AdminHeader({
         </h1>
       </div>
 
-      {/* Right: Notifications, Theme & Profile */}
+      {/* Right: Theme & Profile */}
       <div className="flex items-center gap-2.5">
-        {/* Notifications */}
-        <button
-          className="relative flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Notifications"
-        >
-          <LuBell className="size-4" />
-          <span className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
-        </button>
-
         {/* Theme Toggle */}
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

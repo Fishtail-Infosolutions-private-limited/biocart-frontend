@@ -171,6 +171,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     is_featured: false,
     is_trending: false,
   });
+  const [initialProductForm, setInitialProductForm] = useState<
+    typeof productForm | null
+  >(null);
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
@@ -430,9 +433,19 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setIsCreateProductModalOpen(false);
       resetProductForm();
+      setInitialProductForm(null);
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
+      if (err.response?.data?.errors) {
+        const errorList: string[] = Object.values(
+          err.response.data.errors,
+        ).flat() as string[];
+        if (errorList.length > 0) {
+          errorList.forEach((msg) => toast.error(msg));
+          return;
+        }
+      }
       toast.error(err.response?.data?.message || "Failed to create product.");
     },
   });
@@ -448,10 +461,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       });
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setEditingProduct(null);
+      setInitialProductForm(null);
       resetProductForm();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
+      if (err.response?.data?.errors) {
+        const errorList: string[] = Object.values(
+          err.response.data.errors,
+        ).flat() as string[];
+        if (errorList.length > 0) {
+          errorList.forEach((msg) => toast.error(msg));
+          return;
+        }
+      }
       toast.error(err.response?.data?.message || "Failed to update product.");
     },
   });
@@ -774,15 +797,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   const openEditProductModal = (prod: AdminProduct) => {
     setEditingProduct(prod);
-    setProductForm({
+    const initialData = {
       title: prod.title || "",
       category_id: prod.category_id
         ? String(prod.category_id)
         : prod.category?.id
           ? String(prod.category.id)
           : "",
-      price: prod.price || "",
-      discount_price: prod.discount_price || "",
+      price: prod.price ? String(prod.price) : "",
+      discount_price: prod.discount_price ? String(prod.discount_price) : "",
       coupon_code: prod.coupon_code || "",
       short_description: prod.short_description || "",
       full_description: prod.full_description || prod.description || "",
@@ -793,14 +816,34 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       is_active: prod.is_active,
       is_featured: prod.is_featured,
       is_trending: prod.is_trending,
-    });
+    };
+    setInitialProductForm(initialData);
+    setProductForm(initialData);
   };
 
   const handleProductSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!productForm.title || !productForm.price) {
+    if (!productForm.title.trim() || !productForm.price) {
       toast.error("Please fill in required fields (Title and Price).");
       return;
+    }
+
+    const priceNum = parseFloat(productForm.price);
+    if (isNaN(priceNum) || priceNum < 0) {
+      toast.error("Regular price must be 0 or greater.");
+      return;
+    }
+
+    if (productForm.discount_price !== "") {
+      const discountNum = parseFloat(productForm.discount_price);
+      if (isNaN(discountNum) || discountNum < 0) {
+        toast.error("Discount price must be 0 or greater.");
+        return;
+      }
+      if (discountNum >= priceNum) {
+        toast.error("Discount price must be less than regular price.");
+        return;
+      }
     }
 
     const validImages = productForm.images.filter((img) =>
@@ -811,12 +854,42 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       return;
     }
 
+    // BC-TC-021: Check for unchanged product upon editing
+    if (editingProduct && initialProductForm) {
+      const isUnchanged =
+        productForm.title.trim() === initialProductForm.title.trim() &&
+        String(productForm.category_id) ===
+          String(initialProductForm.category_id) &&
+        Number(productForm.price) === Number(initialProductForm.price) &&
+        Number(productForm.discount_price || 0) ===
+          Number(initialProductForm.discount_price || 0) &&
+        productForm.coupon_code.trim() ===
+          initialProductForm.coupon_code.trim() &&
+        productForm.short_description.trim() ===
+          initialProductForm.short_description.trim() &&
+        productForm.full_description.trim() ===
+          initialProductForm.full_description.trim() &&
+        productForm.review.trim() === initialProductForm.review.trim() &&
+        productForm.is_active === initialProductForm.is_active &&
+        productForm.is_featured === initialProductForm.is_featured &&
+        productForm.is_trending === initialProductForm.is_trending &&
+        JSON.stringify(validImages) ===
+          JSON.stringify(initialProductForm.images.filter(Boolean));
+
+      if (isUnchanged) {
+        toast.info("No changes detected.");
+        setEditingProduct(null);
+        setInitialProductForm(null);
+        return;
+      }
+    }
+
     const payload = {
       title: productForm.title.trim(),
       category_id: productForm.category_id
         ? Number(productForm.category_id)
         : undefined,
-      price: productForm.price,
+      price: String(priceNum),
       discount_price: productForm.discount_price || undefined,
       coupon_code: productForm.coupon_code || undefined,
       short_description: productForm.short_description || undefined,
@@ -2082,15 +2155,29 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   </label>
                   <input
                     type="number"
+                    min="0"
                     step="0.01"
                     placeholder="99.99"
                     value={productForm.price}
-                    onChange={(e) =>
-                      setProductForm((p) => ({ ...p, price: e.target.value }))
-                    }
+                    onKeyDown={(e) => {
+                      if (["-", "e", "E", "+"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "" || Number(val) >= 0) {
+                        setProductForm((p) => ({ ...p, price: val }));
+                      }
+                    }}
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     required
                   />
+                  {productForm.price !== "" && Number(productForm.price) < 0 && (
+                    <span className="text-[11px] font-medium text-destructive mt-1 block">
+                      Price must be 0 or greater.
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -2101,17 +2188,40 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   </label>
                   <input
                     type="number"
+                    min="0"
                     step="0.01"
                     placeholder="79.99 (Optional)"
                     value={productForm.discount_price}
-                    onChange={(e) =>
-                      setProductForm((p) => ({
-                        ...p,
-                        discount_price: e.target.value,
-                      }))
-                    }
+                    onKeyDown={(e) => {
+                      if (["-", "e", "E", "+"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "" || Number(val) >= 0) {
+                        setProductForm((p) => ({
+                          ...p,
+                          discount_price: val,
+                        }));
+                      }
+                    }}
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
+                  {productForm.discount_price !== "" &&
+                    Number(productForm.discount_price) < 0 && (
+                      <span className="text-[11px] font-medium text-destructive mt-1 block">
+                        Discount price must be 0 or greater.
+                      </span>
+                    )}
+                  {productForm.price !== "" &&
+                    productForm.discount_price !== "" &&
+                    Number(productForm.discount_price) >=
+                      Number(productForm.price) && (
+                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-1 block">
+                        Discount price should be less than regular price.
+                      </span>
+                    )}
                 </div>
 
                 <div>

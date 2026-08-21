@@ -26,7 +26,6 @@ import {
   LuStore,
   LuGlobe,
   LuSmartphone,
-  LuDownload,
   LuRefreshCw,
   LuInbox,
   LuMonitor,
@@ -120,26 +119,6 @@ function AnalyticsPage() {
     toast.success("Analytics refreshed");
   };
 
-  const handleExport = () => {
-    const reportData = {
-      summary,
-      daily_clicks: dailyList,
-      top_products: topProducts,
-      stores: storeList,
-      countries: countriesList,
-      devices: devicesList,
-    };
-    const jsonStr = JSON.stringify(reportData, null, 2);
-    const blob = new Blob([jsonStr], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `analytics-report-${days}days.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Exported analytics report JSON");
-  };
-
   const totalClicks = summary?.total_clicks ?? 0;
   const uniqueVisitors = summary?.unique_visitors ?? 0;
   const avgDaily = summary?.average_clicks_per_day
@@ -227,14 +206,6 @@ function AnalyticsPage() {
             <LuRefreshCw
               className={`size-4 ${isRefreshing ? "animate-spin text-primary" : ""}`}
             />
-          </button>
-
-          <button
-            onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm hover:bg-muted transition-colors"
-          >
-            <LuDownload className="size-4" />
-            <span className="hidden sm:inline">Export Report</span>
           </button>
         </div>
       </div>
