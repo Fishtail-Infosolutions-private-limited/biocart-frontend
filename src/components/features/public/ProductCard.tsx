@@ -82,13 +82,13 @@ export function ProductCard({ product }: ProductCardProps) {
         </button>
       </div>
 
-      {/* Centered Image Container with Drop Shadow */}
-      <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2 sm:p-3">
+      {/* Centered Image Container */}
+      <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2 sm:p-2.5">
         {primaryImage ? (
           <img
             src={primaryImage}
             alt={product.title}
-            className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 filter drop-shadow-md"
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
           />
         ) : (
