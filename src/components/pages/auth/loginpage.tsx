@@ -30,10 +30,6 @@ function LoginPage() {
         <h1 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           Welcome back to Bio<span className="text-primary">Cart</span>
         </h1>
-        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-          <span>Log in to manage your storefront</span>
-          <LuSparkles className="size-3 text-primary" />
-        </p>
       </div>
 
       {/* Form */}

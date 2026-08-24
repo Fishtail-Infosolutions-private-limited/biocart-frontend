@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTheme } from "next-themes";
 import {
   influencerHome,
   getPublicCollections,
@@ -25,13 +26,28 @@ import {
   LuX,
   LuLoader,
   LuChevronRight,
+  LuSun,
+  LuMoon,
 } from "react-icons/lu";
+import {
+  FaInstagram,
+  FaYoutube,
+  FaTwitter,
+  FaTiktok,
+  FaFacebookF,
+} from "react-icons/fa";
 
 type TabType = "all" | "trending" | "featured";
 
 export default function InfluencerPage({ username }: { username: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const urlPage = parseInt(searchParams.get("page") || "1", 10);
   const [page, setPage] = useState<number>(urlPage > 0 ? urlPage : 1);
@@ -140,6 +156,9 @@ export default function InfluencerPage({ username }: { username: string }) {
     trending_products = [],
     products,
   } = storefront;
+
+  const socialLinks = influencer?.profile?.social_links || {};
+  const hasSocials = Object.values(socialLinks).some((v) => Boolean(v));
 
   // Extract products list & pagination metadata safely
   let productsList: Product[] = [];
@@ -459,6 +478,106 @@ export default function InfluencerPage({ username }: { username: string }) {
           </div>
         </div>
       )}
+
+      {/* 6. Mobile Only Footer: Social Links + Dark Mode Toggle (Hidden on sm/desktop) */}
+      <footer className="sm:hidden mt-8 border-t border-border/60 bg-muted/20 px-4 py-8 flex flex-col items-center gap-5 text-center">
+        {/* Social Links on Mobile */}
+        {hasSocials && (
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {socialLinks.instagram && (
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-pink-600 hover:border-pink-600/40 transition-all shadow-2xs"
+                title="Instagram"
+                aria-label="Instagram"
+              >
+                <FaInstagram className="size-4" />
+              </a>
+            )}
+            {socialLinks.youtube && (
+              <a
+                href={socialLinks.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-red-600 hover:border-red-600/40 transition-all shadow-2xs"
+                title="YouTube"
+                aria-label="YouTube"
+              >
+                <FaYoutube className="size-4" />
+              </a>
+            )}
+            {socialLinks.twitter && (
+              <a
+                href={socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-sky-500 hover:border-sky-500/40 transition-all shadow-2xs"
+                title="Twitter / X"
+                aria-label="Twitter / X"
+              >
+                <FaTwitter className="size-4" />
+              </a>
+            )}
+            {socialLinks.tiktok && (
+              <a
+                href={socialLinks.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground transition-all shadow-2xs"
+                title="TikTok"
+                aria-label="TikTok"
+              >
+                <FaTiktok className="size-4" />
+              </a>
+            )}
+            {socialLinks.facebook && (
+              <a
+                href={socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-blue-600 hover:border-blue-600/40 transition-all shadow-2xs"
+                title="Facebook"
+                aria-label="Facebook"
+              >
+                <FaFacebookF className="size-4" />
+              </a>
+            )}
+          </div>
+        )}
+
+        {/* Mobile Dark Mode Toggle + Powered by BioCart */}
+        <div className="flex items-center justify-between w-full max-w-xs pt-3 border-t border-border/40 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 font-medium">
+            <span>Powered by</span>
+            <Link
+              href="/"
+              className="font-bold text-foreground hover:text-primary transition-colors"
+            >
+              Bio<span className="text-primary">Cart</span>
+            </Link>
+          </div>
+
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted active:scale-95 transition-all cursor-pointer"
+            aria-label="Toggle theme"
+          >
+            {mounted && theme === "dark" ? (
+              <>
+                <LuSun className="size-3.5 text-amber-500" />
+                <span>Light Mode</span>
+              </>
+            ) : (
+              <>
+                <LuMoon className="size-3.5 text-indigo-500" />
+                <span>Dark Mode</span>
+              </>
+            )}
+          </button>
+        </div>
+      </footer>
     </main>
   );
 }
