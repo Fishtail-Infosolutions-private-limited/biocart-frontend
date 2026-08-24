@@ -228,7 +228,8 @@ export default function InfluencerPage({ username }: { username: string }) {
   const activeCollectionDetail = collectionDetailData?.data;
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-16">
+    <main className="min-h-screen bg-background text-foreground pb-16 pt-4">
+      
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
@@ -327,20 +328,20 @@ export default function InfluencerPage({ username }: { username: string }) {
 
       {/* 4. Curated Collections Section at the bottom of the page (GET /api/collections?username=...) */}
       {collectionsList.length > 0 && (
-        <section className="border-t border-border/60 bg-muted/20 py-10 sm:py-14">
+        <section className="border-t border-border/60 bg-muted/15 py-8 sm:py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-3 mb-6">
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+            <div className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
                   Collections
                 </h2>
-                <span className="rounded-full bg-muted border border-border/60 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                   {collectionsList.length}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {collectionsList.map((collection: any) => {
                 const productCount = Array.isArray(collection.products)
                   ? collection.products.length
@@ -350,66 +351,30 @@ export default function InfluencerPage({ username }: { username: string }) {
                   <div
                     key={collection.id}
                     onClick={() => setSelectedCollectionId(collection.id)}
-                    className="group relative flex flex-col justify-between rounded-2xl border border-border/70 bg-card p-5 shadow-xs hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-2xs hover:border-primary/50 hover:bg-muted/30 active:scale-[0.99] transition-all duration-150 cursor-pointer"
                   >
-                    <div className="flex flex-col">
-                      <div className="flex items-center justify-between gap-2 mb-3.5">
-                        <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform group-hover:scale-105">
-                          <LuLayers className="size-5" />
-                        </div>
-                        {productCount !== null && (
-                          <span className="rounded-full bg-muted/80 border border-border/50 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                            {productCount} {productCount === 1 ? "Product" : "Products"}
-                          </span>
-                        )}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:scale-105">
+                        <LuLayers className="size-4.5" />
                       </div>
-
-                      <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                        {collection.name}
-                      </h3>
-                      {collection.description ? (
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1.5 leading-relaxed">
-                          {collection.description}
-                        </p>
-                      ) : (
-                        <p className="text-xs text-muted-foreground/60 mt-1.5">
-                          Curated collection by {influencer.name}
-                        </p>
-                      )}
-
-                      {/* Product Image Thumbnails Preview */}
-                      {Array.isArray(collection.products) && collection.products.length > 0 && (
-                        <div className="mt-4 flex items-center -space-x-2 overflow-hidden py-1">
-                          {collection.products.slice(0, 4).map((p: any, idx: number) => {
-                            const img =
-                              p.main_image ||
-                              p.image ||
-                              (Array.isArray(p.images) && p.images[0]?.url) ||
-                              (Array.isArray(p.images) && p.images[0]);
-                            if (!img) return null;
-                            return (
-                              <img
-                                key={idx}
-                                src={typeof img === "string" ? img : img.url}
-                                alt={p.name || "item"}
-                                className="size-8 rounded-full border-2 border-card object-cover bg-muted shrink-0 shadow-2xs"
-                              />
-                            );
-                          })}
-                          {collection.products.length > 4 && (
-                            <div className="flex size-8 items-center justify-center rounded-full border-2 border-card bg-muted text-[10px] font-bold text-muted-foreground shrink-0 shadow-2xs">
-                              +{collection.products.length - 4}
-                            </div>
-                          )}
-                        </div>
-                      )}
+                      <div className="min-w-0">
+                        <h3 className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                          {collection.name}
+                        </h3>
+                        {collection.description ? (
+                          <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                            {collection.description}
+                          </p>
+                        ) : productCount !== null ? (
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            {productCount} {productCount === 1 ? "product" : "products"}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
 
-                    <div className="mt-5 pt-3.5 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-primary">
-                      <span className="group-hover:underline">View Collection</span>
-                      <div className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                        <LuChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </div>
+                    <div className="flex size-6 shrink-0 items-center justify-center text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all">
+                      <LuChevronRight className="size-4" />
                     </div>
                   </div>
                 );
