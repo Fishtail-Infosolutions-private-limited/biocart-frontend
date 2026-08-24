@@ -327,46 +327,93 @@ export default function InfluencerPage({ username }: { username: string }) {
 
       {/* 4. Curated Collections Section at the bottom of the page (GET /api/collections?username=...) */}
       {collectionsList.length > 0 && (
-        <section className="border-t border-border bg-muted/20 py-12">
+        <section className="border-t border-border/60 bg-muted/20 py-10 sm:py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-              <div>
-                <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
                   Collections
                 </h2>
+                <span className="rounded-full bg-muted border border-border/60 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                  {collectionsList.length}
+                </span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {collectionsList.map((collection: any) => (
-                <div
-                  key={collection.id}
-                  onClick={() => setSelectedCollectionId(collection.id)}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
-                        Collection
-                      </span>
+              {collectionsList.map((collection: any) => {
+                const productCount = Array.isArray(collection.products)
+                  ? collection.products.length
+                  : null;
+
+                return (
+                  <div
+                    key={collection.id}
+                    onClick={() => setSelectedCollectionId(collection.id)}
+                    className="group relative flex flex-col justify-between rounded-2xl border border-border/70 bg-card p-5 shadow-xs hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
+                  >
+                    <div className="flex flex-col">
+                      <div className="flex items-center justify-between gap-2 mb-3.5">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform group-hover:scale-105">
+                          <LuLayers className="size-5" />
+                        </div>
+                        {productCount !== null && (
+                          <span className="rounded-full bg-muted/80 border border-border/50 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                            {productCount} {productCount === 1 ? "Product" : "Products"}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                        {collection.name}
+                      </h3>
+                      {collection.description ? (
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1.5 leading-relaxed">
+                          {collection.description}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground/60 mt-1.5">
+                          Curated collection by {influencer.name}
+                        </p>
+                      )}
+
+                      {/* Product Image Thumbnails Preview */}
+                      {Array.isArray(collection.products) && collection.products.length > 0 && (
+                        <div className="mt-4 flex items-center -space-x-2 overflow-hidden py-1">
+                          {collection.products.slice(0, 4).map((p: any, idx: number) => {
+                            const img =
+                              p.main_image ||
+                              p.image ||
+                              (Array.isArray(p.images) && p.images[0]?.url) ||
+                              (Array.isArray(p.images) && p.images[0]);
+                            if (!img) return null;
+                            return (
+                              <img
+                                key={idx}
+                                src={typeof img === "string" ? img : img.url}
+                                alt={p.name || "item"}
+                                className="size-8 rounded-full border-2 border-card object-cover bg-muted shrink-0 shadow-2xs"
+                              />
+                            );
+                          })}
+                          {collection.products.length > 4 && (
+                            <div className="flex size-8 items-center justify-center rounded-full border-2 border-card bg-muted text-[10px] font-bold text-muted-foreground shrink-0 shadow-2xs">
+                              +{collection.products.length - 4}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
-                    <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                      {collection.name}
-                    </h3>
-                    {collection.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                        {collection.description}
-                      </p>
-                    )}
+                    <div className="mt-5 pt-3.5 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-primary">
+                      <span className="group-hover:underline">View Collection</span>
+                      <div className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                        <LuChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs font-semibold text-primary">
-                    <span>View Products</span>
-                    <LuChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -476,77 +523,78 @@ export default function InfluencerPage({ username }: { username: string }) {
       )}
 
       {/* 6. Mobile Only Footer: Social Links + Dark Mode Toggle (Hidden on sm/desktop) */}
-      <footer className="sm:hidden mt-8 px-4 pb-10 pt-4 flex flex-col items-center justify-center text-center">
-        <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-2 shadow-xs backdrop-blur-md">
-          {socialLinks.instagram && (
-            <a
-              href={socialLinks.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9.5 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:bg-pink-500/20 active:scale-95 transition-all shadow-2xs"
-              title="Instagram"
-              aria-label="Instagram"
-            >
-              <FaInstagram className="size-4.5" />
-            </a>
-          )}
-          {socialLinks.youtube && (
-            <a
-              href={socialLinks.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9.5 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 active:scale-95 transition-all shadow-2xs"
-              title="YouTube"
-              aria-label="YouTube"
-            >
-              <FaYoutube className="size-4.5" />
-            </a>
-          )}
-          {socialLinks.twitter && (
-            <a
-              href={socialLinks.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9.5 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all shadow-2xs"
-              title="Twitter / X"
-              aria-label="Twitter / X"
-            >
-              <FaTwitter className="size-4" />
-            </a>
-          )}
-          {socialLinks.tiktok && (
-            <a
-              href={socialLinks.tiktok}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9.5 items-center justify-center rounded-xl bg-foreground/10 text-foreground hover:bg-foreground/20 active:scale-95 transition-all shadow-2xs"
-              title="TikTok"
-              aria-label="TikTok"
-            >
-              <FaTiktok className="size-4" />
-            </a>
-          )}
-          {socialLinks.facebook && (
-            <a
-              href={socialLinks.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9.5 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 active:scale-95 transition-all shadow-2xs"
-              title="Facebook"
-              aria-label="Facebook"
-            >
-              <FaFacebookF className="size-3.5" />
-            </a>
-          )}
-
+      <footer className="sm:hidden mt-8 px-4 pb-12 pt-4 flex items-center justify-center">
+        <div className="flex items-center gap-3.5">
+          {/* Social Links Dock on Mobile (Colorful Platform Theme Badges) */}
           {hasSocials && (
-            <div className="h-6 w-[1px] bg-border/80 mx-0.5" />
+            <div className="flex items-center gap-2 rounded-full border border-border/80 bg-card/95 p-2 shadow-xs backdrop-blur-md">
+              {socialLinks.instagram && (
+                <a
+                  href={socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="Instagram"
+                  aria-label="Instagram"
+                >
+                  <FaInstagram className="size-4.5" />
+                </a>
+              )}
+              {socialLinks.youtube && (
+                <a
+                  href={socialLinks.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="YouTube"
+                  aria-label="YouTube"
+                >
+                  <FaYoutube className="size-4.5" />
+                </a>
+              )}
+              {socialLinks.twitter && (
+                <a
+                  href={socialLinks.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#0f1419] dark:bg-white text-white dark:text-black shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="Twitter / X"
+                  aria-label="Twitter / X"
+                >
+                  <FaTwitter className="size-4.5" />
+                </a>
+              )}
+              {socialLinks.tiktok && (
+                <a
+                  href={socialLinks.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="TikTok"
+                  aria-label="TikTok"
+                >
+                  <FaTiktok className="size-4.5" />
+                </a>
+              )}
+              {socialLinks.facebook && (
+                <a
+                  href={socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="Facebook"
+                  aria-label="Facebook"
+                >
+                  <FaFacebookF className="size-4" />
+                </a>
+              )}
+            </div>
           )}
 
-          {/* Theme Toggle Button (On the side of social media links) */}
+          {/* Theme Toggle Button (Separated by horizontal gap) */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="relative flex size-9.5 items-center justify-center rounded-xl bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted active:scale-90 transition-all shadow-2xs cursor-pointer"
+            className="relative flex size-10.5 items-center justify-center rounded-full border border-border/80 bg-card/95 text-foreground hover:bg-muted active:scale-90 transition-all shadow-xs backdrop-blur-md cursor-pointer"
             aria-label="Toggle theme"
             title="Toggle theme"
           >
