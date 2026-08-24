@@ -117,7 +117,7 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
             {/* Left: Overlapping Avatar + Text Details */}
             <div className="flex items-start gap-5 lg:gap-6 min-w-0 flex-1">
               {/* Overlapping Avatar */}
-              <div className="relative -mt-14 md:-mt-16 lg:-mt-18 size-24 md:size-28 lg:size-32 shrink-0 overflow-hidden rounded-full border-4 border-background bg-card shadow-xl ring-1 ring-border/40 z-10">
+              <div className="relative -mt-14 md:-mt-16 lg:-mt-8 size-24 md:size-28 lg:size-32 shrink-0 overflow-hidden rounded-full border-4 border-background bg-card shadow-xl ring-1 ring-border/40 z-10">
                 {influencer.avatar ? (
                   <img
                     src={influencer.avatar}

@@ -209,7 +209,7 @@ export default function InfluencerPage({ username }: { username: string }) {
   const activeCollectionDetail = collectionDetailData?.data;
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-16">
+    <main className="min-h-screen bg-background text-foreground pb-16 py-4">
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
