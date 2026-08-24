@@ -56,7 +56,7 @@ function Navbar() {
   // Public nav links (non-authenticated)
   const publicLinks = [
     { name: "Home", href: "/" },
-    { name: "Browse", href: "/search" },
+    // { name: "Browse", href: "/search" },
   ];
 
   // Authenticated nav links
@@ -105,6 +105,22 @@ function Navbar() {
               );
             })}
 
+            {!isUserAuthenticated && (
+              <Link
+                href="/login"
+                className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg hover:bg-muted ${
+                  pathname === "/login"
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Login
+                {pathname === "/login" && (
+                  <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
+                )}
+              </Link>
+            )}
+
             {isUserAuthenticated && (
               <Link
                 href={dashboardHref}
@@ -116,6 +132,10 @@ function Navbar() {
                 }`}
               >
                 Dashboard
+                {(pathname.startsWith("/dashboard") ||
+                  pathname.startsWith("/admin")) && (
+                  <span className="absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full bg-primary" />
+                )}
               </Link>
             )}
           </nav>
@@ -160,21 +180,13 @@ function Navbar() {
                 </button>
               </>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
-                >
-                  <span>Get Started</span>
-                  <LuArrowRight className="size-4" />
-                </Link>
-              </>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
+              >
+                <span>Get Started</span>
+                <LuArrowRight className="size-4" />
+              </Link>
             )}
           </div>
 
