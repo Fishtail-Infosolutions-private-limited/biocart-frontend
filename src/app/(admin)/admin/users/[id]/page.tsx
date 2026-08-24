@@ -525,7 +525,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     queryFn: () =>
       getAdminUserProducts(userId, {
         page: productPage,
-        per_page: 10,
+        per_page: 10000,
         search: productSearch || undefined,
         is_active: activeFilter === "all" ? undefined : activeFilter === "true",
         is_featured:
