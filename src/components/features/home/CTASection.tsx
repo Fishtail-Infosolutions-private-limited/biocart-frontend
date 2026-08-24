@@ -12,10 +12,6 @@ export function CTASection() {
           <div className="absolute inset-0 bg-black/15 backdrop-blur-[2px]" />
 
           <div className="relative z-10 mx-auto max-w-2xl flex flex-col items-center">
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
-              <LuSparkles className="size-3.5" />
-              <span>Start Earning Today</span>
-            </div>
 
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-4xl leading-tight">
               Ready to Launch Your Storefront?

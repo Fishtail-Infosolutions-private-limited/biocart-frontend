@@ -10,14 +10,24 @@ function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           {/* Section 1: Brand & Tagline */}
           <div className="flex flex-col gap-3">
-            <Link href="/" className="flex items-center gap-2.5">
-              <img
-                src="/images/logo.png"
-                alt="Bio-Cart Logo"
-                className="h-8 w-auto object-contain"
-              />
-              <span className="text-lg font-semibold text-foreground">
-                Bio-Cart
+            <Link href="/" className="group flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25 transition-transform group-hover:scale-105">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4.5 text-primary-foreground"
+                >
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+              </div>
+              <span className="text-lg font-bold tracking-tight text-foreground">
+                Bio<span className="text-primary">Cart</span>
               </span>
             </Link>
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground max-w-sm">
@@ -37,14 +47,14 @@ function Footer() {
                   Home
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link
                   href="/search"
                   className="hover:text-primary transition-colors"
                 >
                   Browse Products
                 </Link>
-              </li>
+              </li> */}
             </ul>
           </div>
 

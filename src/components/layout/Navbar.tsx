@@ -71,14 +71,24 @@ function Navbar() {
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Logo (Left) */}
           <Link href="/" className="group flex items-center gap-2.5">
-            <img
-              src="/images/logo.png"
-              alt="Bio-Cart Logo"
-              className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
-            />
-            <div className="flex flex-col">
-              <span className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                Bio-Cart
+            <div className="flex size-8.5 sm:size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25 transition-transform group-hover:scale-105">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4.5 sm:size-5 text-primary-foreground"
+              >
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </div>
+            <div className="flex items-center">
+              <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                Bio<span className="text-primary">Cart</span>
               </span>
             </div>
           </Link>
@@ -237,12 +247,24 @@ function Navbar() {
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
-              <img
-                src="/images/logo.png"
-                alt="Bio-Cart Logo"
-                className="h-7 w-auto object-contain"
-              />
-              <span className="font-semibold text-foreground">Bio-Cart</span>
+              <div className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4 text-primary-foreground"
+                >
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+              </div>
+              <span className="text-base font-bold text-foreground">
+                Bio<span className="text-primary">Cart</span>
+              </span>
             </div>
             <button
               onClick={toggleMenu}
