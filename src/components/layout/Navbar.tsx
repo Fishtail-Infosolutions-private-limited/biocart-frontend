@@ -179,7 +179,9 @@ function Navbar() {
                   <LuLogOut className="size-4" />
                 </button>
               </>
-            ) : (
+            ) : null}
+            {/*
+            : (
               <Link
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow active:scale-95"
@@ -187,7 +189,8 @@ function Navbar() {
                 <span>Get Started</span>
                 <LuArrowRight className="size-4" />
               </Link>
-            )}
+            )
+            */}
           </div>
 
           {/* Mobile Hamburger & Theme Toggle (Right) */}
@@ -315,31 +318,33 @@ function Navbar() {
             )}
 
             {!isUserAuthenticated && (
-              <>
-                <Link
-                  href="/login"
-                  onClick={toggleMenu}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                    pathname === "/login"
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  <span>Login</span>
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={toggleMenu}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                    pathname === "/register"
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  <span>Register</span>
-                </Link>
-              </>
+              <Link
+                href="/login"
+                onClick={toggleMenu}
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                  pathname === "/login"
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <span>Login</span>
+              </Link>
             )}
+            {/*
+            {!isUserAuthenticated && (
+              <Link
+                href="/register"
+                onClick={toggleMenu}
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                  pathname === "/register"
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <span>Register</span>
+              </Link>
+            )}
+            */}
           </nav>
         </div>
 
@@ -357,19 +362,14 @@ function Navbar() {
               <span>Logout</span>
             </button>
           ) : (
-            <>
-              <Link
-                href="/register"
-                onClick={toggleMenu}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-md transition-all active:scale-95"
-              >
-                <span>Get Started Free</span>
-                <LuArrowRight className="size-4" />
-              </Link>
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                One link for all your products
-              </p>
-            </>
+            <Link
+              href="/login"
+              onClick={toggleMenu}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-md transition-all active:scale-95"
+            >
+              <span>Login</span>
+              <LuArrowRight className="size-4" />
+            </Link>
           )}
         </div>
       </div>

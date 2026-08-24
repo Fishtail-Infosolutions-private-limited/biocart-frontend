@@ -29,6 +29,7 @@ function LoginPage() {
       {/* <GoogleAuthButton label="Sign in with Google" /> */}
 
       {/* Register Link */}
+      {/*
       <div className="mt-6 border-t border-border pt-4 text-center">
         <p className="text-xs text-muted-foreground">
           Don&apos;t have an account?{" "}
@@ -40,6 +41,7 @@ function LoginPage() {
           </Link>
         </p>
       </div>
+      */}
     </div>
   );
 }
