@@ -332,12 +332,8 @@ export default function InfluencerPage({ username }: { username: string }) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
               <div>
                 <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-                  <LuLayers className="size-5 text-primary" />
                   Collections
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Themed sets and hand-picked gear by {influencer.name}
-                </p>
               </div>
             </div>
 
@@ -480,101 +476,82 @@ export default function InfluencerPage({ username }: { username: string }) {
       )}
 
       {/* 6. Mobile Only Footer: Social Links + Dark Mode Toggle (Hidden on sm/desktop) */}
-      <footer className="sm:hidden mt-8 border-t border-border/60 bg-muted/20 px-4 py-8 flex flex-col items-center gap-5 text-center">
-        {/* Social Links on Mobile */}
-        {hasSocials && (
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {socialLinks.instagram && (
-              <a
-                href={socialLinks.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-pink-600 hover:border-pink-600/40 transition-all shadow-2xs"
-                title="Instagram"
-                aria-label="Instagram"
-              >
-                <FaInstagram className="size-4" />
-              </a>
-            )}
-            {socialLinks.youtube && (
-              <a
-                href={socialLinks.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-red-600 hover:border-red-600/40 transition-all shadow-2xs"
-                title="YouTube"
-                aria-label="YouTube"
-              >
-                <FaYoutube className="size-4" />
-              </a>
-            )}
-            {socialLinks.twitter && (
-              <a
-                href={socialLinks.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-sky-500 hover:border-sky-500/40 transition-all shadow-2xs"
-                title="Twitter / X"
-                aria-label="Twitter / X"
-              >
-                <FaTwitter className="size-4" />
-              </a>
-            )}
-            {socialLinks.tiktok && (
-              <a
-                href={socialLinks.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground transition-all shadow-2xs"
-                title="TikTok"
-                aria-label="TikTok"
-              >
-                <FaTiktok className="size-4" />
-              </a>
-            )}
-            {socialLinks.facebook && (
-              <a
-                href={socialLinks.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-blue-600 hover:border-blue-600/40 transition-all shadow-2xs"
-                title="Facebook"
-                aria-label="Facebook"
-              >
-                <FaFacebookF className="size-4" />
-              </a>
-            )}
-          </div>
-        )}
-
-        {/* Mobile Dark Mode Toggle + Powered by BioCart */}
-        <div className="flex items-center justify-between w-full max-w-xs pt-3 border-t border-border/40 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5 font-medium">
-            <span>Powered by</span>
-            <Link
-              href="/"
-              className="font-bold text-foreground hover:text-primary transition-colors"
+      <footer className="sm:hidden mt-8 px-4 pb-10 pt-4 flex flex-col items-center justify-center text-center">
+        <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-2 shadow-xs backdrop-blur-md">
+          {socialLinks.instagram && (
+            <a
+              href={socialLinks.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex size-9.5 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:bg-pink-500/20 active:scale-95 transition-all shadow-2xs"
+              title="Instagram"
+              aria-label="Instagram"
             >
-              Bio<span className="text-primary">Cart</span>
-            </Link>
-          </div>
+              <FaInstagram className="size-4.5" />
+            </a>
+          )}
+          {socialLinks.youtube && (
+            <a
+              href={socialLinks.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex size-9.5 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 active:scale-95 transition-all shadow-2xs"
+              title="YouTube"
+              aria-label="YouTube"
+            >
+              <FaYoutube className="size-4.5" />
+            </a>
+          )}
+          {socialLinks.twitter && (
+            <a
+              href={socialLinks.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex size-9.5 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all shadow-2xs"
+              title="Twitter / X"
+              aria-label="Twitter / X"
+            >
+              <FaTwitter className="size-4" />
+            </a>
+          )}
+          {socialLinks.tiktok && (
+            <a
+              href={socialLinks.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex size-9.5 items-center justify-center rounded-xl bg-foreground/10 text-foreground hover:bg-foreground/20 active:scale-95 transition-all shadow-2xs"
+              title="TikTok"
+              aria-label="TikTok"
+            >
+              <FaTiktok className="size-4" />
+            </a>
+          )}
+          {socialLinks.facebook && (
+            <a
+              href={socialLinks.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex size-9.5 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 active:scale-95 transition-all shadow-2xs"
+              title="Facebook"
+              aria-label="Facebook"
+            >
+              <FaFacebookF className="size-3.5" />
+            </a>
+          )}
 
+          {hasSocials && (
+            <div className="h-6 w-[1px] bg-border/80 mx-0.5" />
+          )}
+
+          {/* Theme Toggle Button (On the side of social media links) */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted active:scale-95 transition-all cursor-pointer"
+            className="relative flex size-9.5 items-center justify-center rounded-xl bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted active:scale-90 transition-all shadow-2xs cursor-pointer"
             aria-label="Toggle theme"
+            title="Toggle theme"
           >
-            {mounted && theme === "dark" ? (
-              <>
-                <LuSun className="size-3.5 text-amber-500" />
-                <span>Light Mode</span>
-              </>
-            ) : (
-              <>
-                <LuMoon className="size-3.5 text-indigo-500" />
-                <span>Dark Mode</span>
-              </>
-            )}
+            <LuSun className="size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
+            <LuMoon className="absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
           </button>
         </div>
       </footer>
