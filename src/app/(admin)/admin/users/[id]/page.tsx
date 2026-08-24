@@ -46,8 +46,6 @@ import Link from "next/link";
 import { getProductUrl } from "@/lib/utils";
 import {
   LuArrowLeft,
-  LuArrowUp,
-  LuArrowDown,
   LuLoader,
   LuUsers,
   LuShieldCheck,
@@ -79,7 +77,287 @@ import {
   LuYoutube,
   LuTwitter,
   LuShare2,
+  LuGripVertical,
 } from "react-icons/lu";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
+// ─── DnD Sortable Components ────────────────────────────────────────
+
+interface SortableUserProductRowProps {
+  prod: AdminProduct;
+  idx: number;
+  onToggleActive: (id: number) => void;
+  onToggleFeatured: (id: number) => void;
+  onToggleTrending: (id: number) => void;
+  onEdit: (product: AdminProduct) => void;
+  onManageAffiliates: (product: AdminProduct) => void;
+  onDelete: (product: AdminProduct) => void;
+}
+
+function SortableUserProductRow({
+  prod,
+  idx,
+  onToggleActive,
+  onToggleFeatured,
+  onToggleTrending,
+  onEdit,
+  onManageAffiliates,
+  onDelete,
+}: SortableUserProductRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: prod.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : 1,
+    opacity: isDragging ? 0.6 : 1,
+  };
+
+  return (
+    <tr
+      ref={setNodeRef}
+      style={style}
+      className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${
+        isDragging ? "bg-muted/60 ring-1 ring-primary/40 shadow-md" : ""
+      }`}
+    >
+      {/* Product Thumbnail & Title + Drag Handle */}
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            {...attributes}
+            {...listeners}
+            type="button"
+            className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing cursor-grab transition-colors"
+            title="Drag to reorder"
+            aria-label="Drag to reorder"
+          >
+            <LuGripVertical className="size-4" />
+          </button>
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
+            {idx + 1}
+          </span>
+          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+            {prod.images?.[0] ? (
+              <img
+                src={prod.images[0]}
+                alt={prod.title}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <LuPackage className="size-4 text-muted-foreground" />
+            )}
+          </div>
+          <div className="overflow-hidden">
+            <p className="truncate font-semibold text-foreground max-w-[180px] sm:max-w-[240px]">
+              {prod.title}
+            </p>
+            <p className="truncate text-[10px] text-muted-foreground">
+              slug: {prod.slug}
+            </p>
+          </div>
+        </div>
+      </td>
+
+      {/* Category */}
+      <td className="px-4 py-3 text-muted-foreground font-medium">
+        {prod.category?.name || "—"}
+      </td>
+
+      {/* Price */}
+      <td className="px-4 py-3 font-semibold text-foreground">
+        ${prod.price}
+      </td>
+
+      {/* Active Status Toggle */}
+      <td className="px-4 py-3 text-center">
+        <button
+          type="button"
+          onClick={() => onToggleActive(prod.id)}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+            prod.is_active
+              ? "bg-green-500/10 text-green-600 hover:bg-green-500/20"
+              : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
+          }`}
+        >
+          {prod.is_active ? (
+            <LuCircleCheck className="size-3" />
+          ) : (
+            <LuCircleX className="size-3" />
+          )}
+          {prod.is_active ? "Active" : "Inactive"}
+        </button>
+      </td>
+
+      {/* Featured Toggle */}
+      <td className="px-4 py-3 text-center">
+        <button
+          type="button"
+          onClick={() => onToggleFeatured(prod.id)}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+            prod.is_featured
+              ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20"
+              : "bg-muted text-muted-foreground hover:bg-muted/80"
+          }`}
+        >
+          <LuStar
+            className={`size-3 ${prod.is_featured ? "fill-amber-600" : ""}`}
+          />
+          {prod.is_featured ? "Featured" : "No"}
+        </button>
+      </td>
+
+      {/* Trending Toggle */}
+      <td className="px-4 py-3 text-center">
+        <button
+          type="button"
+          onClick={() => onToggleTrending(prod.id)}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
+            prod.is_trending
+              ? "bg-primary/10 text-primary hover:bg-primary/20"
+              : "bg-muted text-muted-foreground hover:bg-muted/80"
+          }`}
+        >
+          <LuTrendingUp className="size-3" />
+          {prod.is_trending ? "Trending" : "No"}
+        </button>
+      </td>
+
+      {/* Actions */}
+      <td className="px-4 py-3 text-right">
+        <div className="flex items-center justify-end gap-1">
+          <a
+            href={getProductUrl(prod)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            title="View Public Product Page"
+          >
+            <LuExternalLink className="size-3.5" />
+          </a>
+          <button
+            type="button"
+            onClick={() => onEdit(prod)}
+            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+            title="Edit Product"
+          >
+            <LuPencil className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onManageAffiliates(prod)}
+            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary/10 hover:text-secondary transition-colors cursor-pointer"
+            title="Affiliate Links"
+          >
+            <LuLink className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(prod)}
+            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
+            title="Delete Product"
+          >
+            <LuTrash2 className="size-3.5" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+interface SortableCollectionProductItemProps {
+  prod: AdminProduct;
+  idx: number;
+  onRemove: (productId: number) => void;
+  isRemovingPending: boolean;
+}
+
+function SortableCollectionProductItem({
+  prod,
+  idx,
+  onRemove,
+  isRemovingPending,
+}: SortableCollectionProductItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: prod.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : 1,
+    opacity: isDragging ? 0.6 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-2.5 text-xs transition-colors ${
+        isDragging ? "bg-muted/60 ring-1 ring-primary/40 shadow-md" : ""
+      }`}
+    >
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <button
+          {...attributes}
+          {...listeners}
+          type="button"
+          className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing cursor-grab"
+          title="Drag to reorder"
+          aria-label="Drag to reorder"
+        >
+          <LuGripVertical className="size-3.5" />
+        </button>
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
+          {idx + 1}
+        </span>
+        <span className="font-semibold text-foreground truncate">
+          {prod.title}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onRemove(prod.id)}
+          disabled={isRemovingPending}
+          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 cursor-pointer"
+          title="Remove from Collection"
+        >
+          <LuTrash2 className="size-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 interface UserDetailPageProps {
   params: Promise<{ id: string }>;
@@ -713,31 +991,6 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
   });
 
-  const handleMoveCollectionProduct = (
-    index: number,
-    direction: "up" | "down",
-    productsList: AdminProduct[],
-  ) => {
-    if (!managingCollectionProducts) return;
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= productsList.length) return;
-
-    const updated = [...productsList];
-    const temp = updated[index];
-    updated[index] = updated[targetIndex];
-    updated[targetIndex] = temp;
-
-    const ordersPayload = updated.map((prod, idx) => ({
-      product_id: prod.id,
-      display_order: idx,
-    }));
-
-    reorderProductsMutation.mutate({
-      collectionId: managingCollectionProducts.id,
-      orders: ordersPayload,
-    });
-  };
-
   const reorderGlobalProductsMutation = useMutation({
     mutationFn: ({
       userId,
@@ -758,23 +1011,104 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     },
   });
 
-  const handleMoveGlobalProduct = (index: number, direction: "up" | "down") => {
-    if (!userProducts || userProducts.length === 0) return;
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= userProducts.length) return;
+  // DnD Sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
-    const updated = [...userProducts];
-    const temp = updated[index];
-    updated[index] = updated[targetIndex];
-    updated[targetIndex] = temp;
+  const handleDragEndGlobalProduct = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id || !userProducts || userProducts.length === 0) return;
 
-    const ordersPayload = updated.map((prod, idx) => ({
+    const oldIndex = userProducts.findIndex((p) => p.id === active.id);
+    const newIndex = userProducts.findIndex((p) => p.id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = arrayMove(userProducts, oldIndex, newIndex);
+
+    // Optimistic cache update
+    queryClient.setQueryData(
+      [
+        "admin-user-products",
+        userId,
+        productPage,
+        productSearch,
+        activeFilter,
+        featuredFilter,
+        trendingFilter,
+      ],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (old: any) => {
+        if (!old) return old;
+        if (Array.isArray(old.data)) {
+          return { ...old, data: reordered };
+        } else if (old.data && Array.isArray(old.data.data)) {
+          return { ...old, data: { ...old.data, data: reordered } };
+        }
+        return old;
+      }
+    );
+
+    const ordersPayload = reordered.map((prod, idx) => ({
       id: prod.id,
       display_order: idx,
     }));
 
     reorderGlobalProductsMutation.mutate({
       userId,
+      orders: ordersPayload,
+    });
+  };
+
+  const handleDragEndCollectionProduct = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (
+      !over ||
+      active.id === over.id ||
+      !managingCollectionProducts ||
+      !collectionProducts ||
+      collectionProducts.length === 0
+    )
+      return;
+
+    const oldIndex = collectionProducts.findIndex((p) => p.id === active.id);
+    const newIndex = collectionProducts.findIndex((p) => p.id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = arrayMove(collectionProducts, oldIndex, newIndex);
+
+    // Optimistic cache update
+    queryClient.setQueryData(
+      ["admin-collection-detail", managingCollectionProducts.id],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (old: any) => {
+        if (!old?.data) return old;
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            products: reordered,
+          },
+        };
+      }
+    );
+
+    const ordersPayload = reordered.map((prod, idx) => ({
+      product_id: prod.id,
+      display_order: idx,
+    }));
+
+    reorderProductsMutation.mutate({
+      collectionId: managingCollectionProducts.id,
       orders: ordersPayload,
     });
   };
@@ -1251,188 +1585,65 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-muted/50">
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                      Product
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                      Category
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                      Price
-                    </th>
-                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
-                      Active
-                    </th>
-                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
-                      Featured
-                    </th>
-                    <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
-                      Trending
-                    </th>
-                    <th className="px-4 py-3 text-right font-semibold text-muted-foreground">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {userProducts.map((prod, idx) => (
-                    <tr
-                      key={prod.id}
-                      className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
-                    >
-                      {/* Product Thumbnail & Title */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
-                            {idx + 1}
-                          </span>
-                          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
-                            {prod.images?.[0] ? (
-                              <img
-                                src={prod.images[0]}
-                                alt={prod.title}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <LuPackage className="size-4 text-muted-foreground" />
-                            )}
-                          </div>
-                          <div className="overflow-hidden">
-                            <p className="truncate font-semibold text-foreground max-w-[180px] sm:max-w-[240px]">
-                              {prod.title}
-                            </p>
-                            <p className="truncate text-[10px] text-muted-foreground">
-                              slug: {prod.slug}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Category */}
-                      <td className="px-4 py-3 text-muted-foreground font-medium">
-                        {prod.category?.name || "—"}
-                      </td>
-
-                      {/* Price */}
-                      <td className="px-4 py-3 font-semibold text-foreground">
-                        ${prod.price}
-                      </td>
-
-                      {/* Active Status Toggle */}
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => toggleActiveMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_active
-                              ? "bg-green-500/10 text-green-600 hover:bg-green-500/20"
-                              : "bg-red-500/10 text-red-600 hover:bg-red-500/20"
-                          }`}
-                        >
-                          {prod.is_active ? (
-                            <LuCircleCheck className="size-3" />
-                          ) : (
-                            <LuCircleX className="size-3" />
-                          )}
-                          {prod.is_active ? "Active" : "Inactive"}
-                        </button>
-                      </td>
-
-                      {/* Featured Toggle */}
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => toggleFeaturedMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_featured
-                              ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/20"
-                              : "bg-muted text-muted-foreground hover:bg-muted/80"
-                          }`}
-                        >
-                          <LuStar
-                            className={`size-3 ${prod.is_featured ? "fill-amber-600" : ""}`}
-                          />
-                          {prod.is_featured ? "Featured" : "No"}
-                        </button>
-                      </td>
-
-                      {/* Trending Toggle */}
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => toggleTrendingMutation.mutate(prod.id)}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-transform active:scale-95 cursor-pointer ${
-                            prod.is_trending
-                              ? "bg-primary/10 text-primary hover:bg-primary/20"
-                              : "bg-muted text-muted-foreground hover:bg-muted/80"
-                          }`}
-                        >
-                          <LuTrendingUp className="size-3" />
-                          {prod.is_trending ? "Trending" : "No"}
-                        </button>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => handleMoveGlobalProduct(idx, "up")}
-                            disabled={
-                              idx === 0 ||
-                              reorderGlobalProductsMutation.isPending
-                            }
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
-                            title="Move Up"
-                          >
-                            <LuArrowUp className="size-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleMoveGlobalProduct(idx, "down")}
-                            disabled={
-                              idx === userProducts.length - 1 ||
-                              reorderGlobalProductsMutation.isPending
-                            }
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
-                            title="Move Down"
-                          >
-                            <LuArrowDown className="size-3.5" />
-                          </button>
-                          <a
-                            href={getProductUrl(prod)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
-                            title="View Public Product Page"
-                          >
-                            <LuExternalLink className="size-3.5" />
-                          </a>
-                          <button
-                            onClick={() => openEditProductModal(prod)}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-                            title="Edit Product"
-                          >
-                            <LuPencil className="size-3.5" />
-                          </button>
-                          <button
-                            onClick={() => setManagingAffiliateProduct(prod)}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary/10 hover:text-secondary transition-colors cursor-pointer"
-                            title="Affiliate Links"
-                          >
-                            <LuLink className="size-3.5" />
-                          </button>
-                          <button
-                            onClick={() => setDeletingProduct(prod)}
-                            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer"
-                            title="Delete Product"
-                          >
-                            <LuTrash2 className="size-3.5" />
-                          </button>
-                        </div>
-                      </td>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEndGlobalProduct}
+              >
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border bg-muted/50">
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                        Product
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                        Category
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                        Price
+                      </th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                        Active
+                      </th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                        Featured
+                      </th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">
+                        Trending
+                      </th>
+                      <th className="px-4 py-3 text-right font-semibold text-muted-foreground">
+                        Actions
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <SortableContext
+                    items={userProducts.map((p) => p.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <tbody>
+                      {userProducts.map((prod, idx) => (
+                        <SortableUserProductRow
+                          key={prod.id}
+                          prod={prod}
+                          idx={idx}
+                          onToggleActive={(id) =>
+                            toggleActiveMutation.mutate(id)
+                          }
+                          onToggleFeatured={(id) =>
+                            toggleFeaturedMutation.mutate(id)
+                          }
+                          onToggleTrending={(id) =>
+                            toggleTrendingMutation.mutate(id)
+                          }
+                          onEdit={openEditProductModal}
+                          onManageAffiliates={setManagingAffiliateProduct}
+                          onDelete={setDeletingProduct}
+                        />
+                      ))}
+                    </tbody>
+                  </SortableContext>
+                </table>
+              </DndContext>
             </div>
           )}
 
@@ -2785,72 +2996,35 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     No products in this collection yet.
                   </p>
                 ) : (
-                  collectionProducts.map((prod, idx) => (
-                    <div
-                      key={prod.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-2.5 text-xs"
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEndCollectionProduct}
+                  >
+                    <SortableContext
+                      items={collectionProducts.map((p) => p.id)}
+                      strategy={verticalListSortingStrategy}
                     >
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
-                          {idx + 1}
-                        </span>
-                        <span className="font-semibold text-foreground truncate">
-                          {prod.title}
-                        </span>
+                      <div className="flex flex-col gap-2">
+                        {collectionProducts.map((prod, idx) => (
+                          <SortableCollectionProductItem
+                            key={prod.id}
+                            prod={prod}
+                            idx={idx}
+                            onRemove={(productId) =>
+                              removeProductFromCollectionMutation.mutate({
+                                collectionId: managingCollectionProducts!.id,
+                                productId,
+                              })
+                            }
+                            isRemovingPending={
+                              removeProductFromCollectionMutation.isPending
+                            }
+                          />
+                        ))}
                       </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() =>
-                            handleMoveCollectionProduct(
-                              idx,
-                              "up",
-                              collectionProducts,
-                            )
-                          }
-                          disabled={
-                            idx === 0 || reorderProductsMutation.isPending
-                          }
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
-                          title="Move Up"
-                        >
-                          <LuArrowUp className="size-3.5" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            handleMoveCollectionProduct(
-                              idx,
-                              "down",
-                              collectionProducts,
-                            )
-                          }
-                          disabled={
-                            idx === collectionProducts.length - 1 ||
-                            reorderProductsMutation.isPending
-                          }
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20 cursor-pointer"
-                          title="Move Down"
-                        >
-                          <LuArrowDown className="size-3.5" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            removeProductFromCollectionMutation.mutate({
-                              collectionId: managingCollectionProducts!.id,
-                              productId: prod.id,
-                            })
-                          }
-                          disabled={
-                            removeProductFromCollectionMutation.isPending
-                          }
-                          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-                          title="Remove from Collection"
-                        >
-                          <LuTrash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))
+                    </SortableContext>
+                  </DndContext>
                 )}
               </div>
             </div>
