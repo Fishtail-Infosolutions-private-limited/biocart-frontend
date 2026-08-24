@@ -5,10 +5,10 @@ import { LuUser, LuShare2, LuCheck, LuBadgeCheck } from "react-icons/lu";
 import {
   FaInstagram,
   FaYoutube,
-  FaTwitter,
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -166,16 +166,17 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
             <div className="flex flex-wrap items-center gap-3 shrink-0 pt-2 sm:pt-3">
               {/* Social Links */}
               {hasSocials && (
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="flex items-center gap-2">
                   {socialLinks.instagram && (
                     <a
                       href={socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-8.5 items-center justify-center rounded-xl border border-border bg-card hover:text-pink-600 hover:border-pink-600/40 hover:bg-muted/40 transition-all shadow-2xs"
+                      className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
                       title="Instagram"
+                      aria-label="Instagram"
                     >
-                      <FaInstagram className="size-4" />
+                      <FaInstagram className="size-4.5" />
                     </a>
                   )}
                   {socialLinks.youtube && (
@@ -183,10 +184,11 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
                       href={socialLinks.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-8.5 items-center justify-center rounded-xl border border-border bg-card hover:text-red-600 hover:border-red-600/40 hover:bg-muted/40 transition-all shadow-2xs"
+                      className="flex size-9 items-center justify-center rounded-xl bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
                       title="YouTube"
+                      aria-label="YouTube"
                     >
-                      <FaYoutube className="size-4" />
+                      <FaYoutube className="size-4.5" />
                     </a>
                   )}
                   {socialLinks.twitter && (
@@ -194,10 +196,11 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
                       href={socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-8.5 items-center justify-center rounded-xl border border-border bg-card hover:text-sky-500 hover:border-sky-500/40 hover:bg-muted/40 transition-all shadow-2xs"
-                      title="Twitter / X"
+                      className="flex size-9 items-center justify-center rounded-xl bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                      title="X"
+                      aria-label="X"
                     >
-                      <FaTwitter className="size-4" />
+                      <FaXTwitter className="size-4" />
                     </a>
                   )}
                   {socialLinks.tiktok && (
@@ -205,10 +208,11 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
                       href={socialLinks.tiktok}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-8.5 items-center justify-center rounded-xl border border-border bg-card hover:text-foreground hover:border-foreground hover:bg-muted/40 transition-all shadow-2xs"
+                      className="flex size-9 items-center justify-center rounded-xl bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
                       title="TikTok"
+                      aria-label="TikTok"
                     >
-                      <FaTiktok className="size-4" />
+                      <FaTiktok className="size-4.5" />
                     </a>
                   )}
                   {socialLinks.facebook && (
@@ -216,8 +220,9 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
                       href={socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-8.5 items-center justify-center rounded-xl border border-border bg-card hover:text-blue-600 hover:border-blue-600/40 hover:bg-muted/40 transition-all shadow-2xs"
+                      className="flex size-9 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
                       title="Facebook"
+                      aria-label="Facebook"
                     >
                       <FaFacebookF className="size-4" />
                     </a>

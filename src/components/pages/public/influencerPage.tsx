@@ -32,10 +32,10 @@ import {
 import {
   FaInstagram,
   FaYoutube,
-  FaTwitter,
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 type TabType = "all" | "trending" | "featured";
 
@@ -228,7 +228,7 @@ export default function InfluencerPage({ username }: { username: string }) {
   const activeCollectionDetail = collectionDetailData?.data;
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-16 pt-4">
+    <main className="min-h-screen bg-background text-foreground pb-16 pt-4 sm:pt-0">
       
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
@@ -522,11 +522,11 @@ export default function InfluencerPage({ username }: { username: string }) {
                   href={socialLinks.twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#0f1419] dark:bg-white text-white dark:text-black shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="Twitter / X"
-                  aria-label="Twitter / X"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                  title="X"
+                  aria-label="X"
                 >
-                  <FaTwitter className="size-4.5" />
+                  <FaXTwitter className="size-4" />
                 </a>
               )}
               {socialLinks.tiktok && (
