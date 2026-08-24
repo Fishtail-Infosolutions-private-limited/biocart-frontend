@@ -25,6 +25,7 @@ import Link from "next/link";
 import { getProductUrl } from "@/lib/utils";
 import { ImageUpload } from "@/components/common/ImageUpload";
 import { MultiImageUpload } from "@/components/common/MultiImageUpload";
+import ProductDetailPreviewModal from "@/components/common/ProductDetailPreviewModal";
 import {
   LuSearch,
   LuLoader,
@@ -43,6 +44,7 @@ import {
   LuLink,
   LuExternalLink,
   LuCheck,
+  LuEye,
 } from "react-icons/lu";
 
 function AdminProductsContent() {
@@ -67,6 +69,7 @@ function AdminProductsContent() {
   );
   const [managingAffiliateProduct, setManagingAffiliateProduct] =
     useState<AdminProduct | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // Product Form State for Edit
   const [productForm, setProductForm] = useState({
@@ -979,6 +982,15 @@ function AdminProductsContent() {
                   Cancel
                 </button>
                 <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                  title="Preview product page"
+                >
+                  <LuEye className="size-4 text-primary" />
+                  <span>Preview</span>
+                </button>
+                <button
                   type="submit"
                   disabled={updateProductMutation.isPending}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
@@ -995,6 +1007,32 @@ function AdminProductsContent() {
           </div>
         </div>
       )}
+
+      {/* PRODUCT PREVIEW MODAL */}
+      <ProductDetailPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        product={{
+          title: productForm.title || "Untitled Product",
+          categoryName: categoriesList.find(
+            (c: Category) => String(c.id) === String(productForm.category_id),
+          )?.name,
+          price: productForm.price,
+          discount_price: productForm.discount_price,
+          coupon_code: productForm.coupon_code,
+          short_description: productForm.short_description,
+          full_description: productForm.full_description,
+          review: productForm.review,
+          images: productForm.images.filter(Boolean),
+          influencer: editingProduct?.influencer
+            ? {
+                name: editingProduct.influencer.name,
+                username: editingProduct.influencer.username,
+                avatar: (editingProduct.influencer as any).avatar,
+              }
+            : undefined,
+        }}
+      />
 
       {/* AFFILIATE LINKS MODAL */}
       {Boolean(managingAffiliateProduct) && (

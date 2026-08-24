@@ -39,6 +39,7 @@ import { Pagination } from "@/components/ui/pagination";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
+import ProductDetailPreviewModal from "@/components/common/ProductDetailPreviewModal";
 import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -78,6 +79,7 @@ import {
   LuTwitter,
   LuShare2,
   LuGripVertical,
+  LuEye,
 } from "react-icons/lu";
 import {
   DndContext,
@@ -392,6 +394,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
     null,
   );
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [managingAffiliateProduct, setManagingAffiliateProduct] =
     useState<AdminProduct | null>(null);
 
@@ -2579,6 +2582,15 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   Cancel
                 </button>
                 <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                  title="Preview product page"
+                >
+                  <LuEye className="size-4 text-primary" />
+                  <span>Preview</span>
+                </button>
+                <button
                   type="submit"
                   disabled={
                     createProductMutation.isPending ||
@@ -2601,6 +2613,32 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           </div>
         </div>
       )}
+
+      {/* PRODUCT PREVIEW MODAL */}
+      <ProductDetailPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        product={{
+          title: productForm.title || "Untitled Product",
+          categoryName: categoriesList.find(
+            (c: Category) => String(c.id) === String(productForm.category_id),
+          )?.name,
+          price: productForm.price,
+          discount_price: productForm.discount_price,
+          coupon_code: productForm.coupon_code,
+          short_description: productForm.short_description,
+          full_description: productForm.full_description,
+          review: productForm.review,
+          images: productForm.images.filter(Boolean),
+          influencer: user
+            ? {
+                name: user.name,
+                username: user.username,
+                avatar: (user.profile as any)?.avatar || (user as any).avatar,
+              }
+            : undefined,
+        }}
+      />
 
       {/* AFFILIATE LINKS MODAL */}
       {Boolean(managingAffiliateProduct) && (
