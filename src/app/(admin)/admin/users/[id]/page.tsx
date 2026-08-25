@@ -2403,7 +2403,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-foreground mb-1">
-                    Discount Price ($)
+                    Sales after Discount ($)
                   </label>
                   <input
                     type="number"
