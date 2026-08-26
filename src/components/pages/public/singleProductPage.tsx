@@ -167,9 +167,10 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
           </div>
           <LuQuote className="size-4 text-primary/40 shrink-0" />
         </div>
-        <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic">
-          "{product.review.trim()}"
-        </p>
+        <div
+          className="product-rich-text text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic"
+          dangerouslySetInnerHTML={{ __html: product.review.trim() }}
+        />
       </div>
     );
   };
@@ -427,9 +428,12 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                     About This Product
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line">
-                  {product.full_description}
-                </p>
+                <div
+                  className="product-rich-text leading-relaxed break-words"
+                  dangerouslySetInnerHTML={{
+                    __html: product.full_description,
+                  }}
+                />
               </div>
             )}
 

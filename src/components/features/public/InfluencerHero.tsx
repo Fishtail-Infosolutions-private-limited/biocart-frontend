@@ -1,7 +1,7 @@
 "use client";
 
 import { Influencer } from "@/lib/types";
-import { LuUser, LuShare2, LuCheck, LuBadgeCheck } from "react-icons/lu";
+import { LuUser, LuShare2, LuCheck, LuBadgeCheck, LuSun, LuMoon } from "react-icons/lu";
 import {
   FaInstagram,
   FaYoutube,
@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { useState } from "react";
+import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
 interface InfluencerHeroProps {
@@ -18,6 +19,7 @@ interface InfluencerHeroProps {
 
 export function InfluencerHero({ influencer }: InfluencerHeroProps) {
   const [copied, setCopied] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   const handleShare = async () => {
     try {
@@ -243,8 +245,21 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
                 ) : (
                   <>
                     <LuShare2 className="size-4 text-primary" />
+                    <span>Share</span>
                   </>
                 )}
+              </button>
+
+              {/* Dark and Light Mode Toggle - Laptop Screen Only beside Share Button */}
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="relative flex size-9 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-2xs hover:border-primary/40 hover:bg-muted/40 active:scale-95 transition-all cursor-pointer"
+                aria-label="Toggle theme"
+                title="Toggle dark/light mode"
+              >
+                <LuSun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
+                <LuMoon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
               </button>
             </div>
           </div>

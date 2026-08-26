@@ -39,6 +39,8 @@ import { Pagination } from "@/components/ui/pagination";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
+import RichTextEditor from "@/components/common/RichTextEditor";
+import ProductDetailPreviewModal from "@/components/common/ProductDetailPreviewModal";
 import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -78,6 +80,7 @@ import {
   LuTwitter,
   LuShare2,
   LuGripVertical,
+  LuEye,
 } from "react-icons/lu";
 import {
   DndContext,
@@ -106,6 +109,7 @@ interface SortableUserProductRowProps {
   onToggleFeatured: (id: number) => void;
   onToggleTrending: (id: number) => void;
   onEdit: (product: AdminProduct) => void;
+  onPreview: (product: AdminProduct) => void;
   onManageAffiliates: (product: AdminProduct) => void;
   onDelete: (product: AdminProduct) => void;
 }
@@ -117,6 +121,7 @@ function SortableUserProductRow({
   onToggleFeatured,
   onToggleTrending,
   onEdit,
+  onPreview,
   onManageAffiliates,
   onDelete,
 }: SortableUserProductRowProps) {
@@ -249,6 +254,14 @@ function SortableUserProductRow({
       {/* Actions */}
       <td className="px-4 py-3 text-right">
         <div className="flex items-center justify-end gap-1">
+          <button
+            type="button"
+            onClick={() => onPreview(prod)}
+            className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+            title="Preview Product Details Page"
+          >
+            <LuEye className="size-3.5 text-primary" />
+          </button>
           <a
             href={getProductUrl(prod)}
             target="_blank"
@@ -393,6 +406,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     null,
   );
   const [managingAffiliateProduct, setManagingAffiliateProduct] =
+    useState<AdminProduct | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewProductData, setPreviewProductData] =
     useState<AdminProduct | null>(null);
 
   // Collection Modals state
@@ -1636,6 +1652,10 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                             toggleTrendingMutation.mutate(id)
                           }
                           onEdit={openEditProductModal}
+                          onPreview={(product) => {
+                            setPreviewProductData(product);
+                            setIsPreviewOpen(true);
+                          }}
                           onManageAffiliates={setManagingAffiliateProduct}
                           onDelete={setDeletingProduct}
                         />
@@ -2302,7 +2322,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       {/* CREATE / EDIT PRODUCT MODAL */}
       {(isCreateProductModalOpen || Boolean(editingProduct)) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl my-8">
+          <div className="relative w-full max-w-3xl lg:max-w-4xl rounded-2xl border border-border bg-card p-6 shadow-xl my-8">
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
               <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <LuPackage className="size-5 text-primary" />
@@ -2478,35 +2498,34 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Influencer's Honest Review
                 </label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. These are my top pick!"
+                <RichTextEditor
                   value={productForm.review}
-                  onChange={(e) =>
-                    setProductForm((p) => ({ ...p, review: e.target.value }))
+                  onChange={(val) =>
+                    setProductForm((p) => ({ ...p, review: val }))
                   }
-                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                  placeholder="e.g. These are my top pick for gaming and music! Super comfortable..."
+                  minHeight="110px"
+                  compact={true}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Full Product Description
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                  Full Product Details & Specifications
                 </label>
-                <textarea
-                  rows={3}
-                  placeholder="e.g. Noise cancelling, comfortable fit, long battery life."
+                <RichTextEditor
                   value={productForm.full_description}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setProductForm((p) => ({
                       ...p,
-                      full_description: e.target.value,
+                      full_description: val,
                     }))
                   }
-                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                  placeholder="Add product specifications, bullet points, headings, details..."
+                  minHeight="180px"
                 />
               </div>
 
@@ -2579,6 +2598,18 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   Cancel
                 </button>
                 <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewProductData(null);
+                    setIsPreviewOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                  title="Preview product details page"
+                >
+                  <LuEye className="size-4 text-primary" />
+                  <span>Preview</span>
+                </button>
+                <button
                   type="submit"
                   disabled={
                     createProductMutation.isPending ||
@@ -2601,6 +2632,59 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
           </div>
         </div>
       )}
+
+      {/* PRODUCT PREVIEW MODAL */}
+      <ProductDetailPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => {
+          setIsPreviewOpen(false);
+          setPreviewProductData(null);
+        }}
+        product={
+          previewProductData
+            ? {
+                title: previewProductData.title || "Untitled Product",
+                categoryName: previewProductData.category?.name,
+                price: previewProductData.price,
+                discount_price: previewProductData.discount_price,
+                coupon_code: previewProductData.coupon_code,
+                short_description: previewProductData.short_description,
+                full_description: previewProductData.full_description || "",
+                review: previewProductData.review,
+                images: previewProductData.images || [],
+                influencer: user
+                  ? {
+                      name: user.name,
+                      username: user.username,
+                      avatar:
+                        (user.profile as any)?.avatar || (user as any).avatar,
+                    }
+                  : undefined,
+              }
+            : {
+                title: productForm.title || "Untitled Product",
+                categoryName: categoriesList.find(
+                  (c: Category) =>
+                    String(c.id) === String(productForm.category_id),
+                )?.name,
+                price: productForm.price,
+                discount_price: productForm.discount_price,
+                coupon_code: productForm.coupon_code,
+                short_description: productForm.short_description,
+                full_description: productForm.full_description,
+                review: productForm.review,
+                images: productForm.images.filter(Boolean),
+                influencer: user
+                  ? {
+                      name: user.name,
+                      username: user.username,
+                      avatar:
+                        (user.profile as any)?.avatar || (user as any).avatar,
+                    }
+                  : undefined,
+              }
+        }
+      />
 
       {/* AFFILIATE LINKS MODAL */}
       {Boolean(managingAffiliateProduct) && (
