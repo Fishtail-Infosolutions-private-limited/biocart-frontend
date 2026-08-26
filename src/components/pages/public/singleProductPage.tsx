@@ -167,9 +167,10 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
           </div>
           <LuQuote className="size-4 text-primary/40 shrink-0" />
         </div>
-        <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic">
-          "{product.review.trim()}"
-        </p>
+        <div
+          className="product-rich-text text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic"
+          dangerouslySetInnerHTML={{ __html: product.review.trim() }}
+        />
       </div>
     );
   };
@@ -427,9 +428,12 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                     About This Product
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line">
-                  {product.full_description}
-                </p>
+                <div
+                  className="product-rich-text leading-relaxed break-words"
+                  dangerouslySetInnerHTML={{
+                    __html: product.full_description,
+                  }}
+                />
               </div>
             )}
 
@@ -456,99 +460,56 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
 export function ProductDetailSkeleton() {
   return (
     <div className="min-h-screen bg-background text-foreground animate-pulse pb-20">
-      {/* Top Header Bar Skeleton */}
+      {/* 1. Top Header Bar Skeleton */}
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border/40 px-4 sm:px-6 lg:px-8 py-3.5">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
-          <div className="h-7 w-16 rounded-full bg-muted" />
-          <div className="h-5 w-32 rounded-lg bg-muted" />
-          <div className="size-8 rounded-full bg-muted" />
+          <div className="h-7 w-16 sm:w-20 rounded-full bg-muted/80" />
+          <div className="h-5 w-36 sm:w-48 rounded-md bg-muted/80" />
+          <div className="size-8 sm:size-9 rounded-full bg-muted/80" />
         </div>
       </header>
 
-      {/* Main Content Skeleton */}
+      {/* 2. Main Content 2-Column Skeleton matching SingleProductPage */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* Left Column: Gallery + Review (Laptop) Skeleton */}
+          {/* ═════════════════════════════════════════════════════════
+              LEFT COLUMN (5 Cols): Product Image Gallery + Creator Review (Desktop)
+             ═════════════════════════════════════════════════════════ */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-start w-full">
-            <div className="flex flex-row items-start justify-center gap-2 sm:gap-3 w-full lg:flex-col lg:items-start">
-              {/* Main Image Box (Flex-1 on mobile, max-w-[340px] on laptop) */}
-              <div className="aspect-square flex-1 min-w-0 max-w-[340px] rounded-xl lg:rounded-2xl bg-muted/60" />
+            <div className="w-full flex flex-row items-start justify-center gap-2.5 sm:gap-3 lg:flex-col lg:items-start">
+              {/* Main Product Image Box */}
+              <div className="relative aspect-square w-full flex-1 min-w-0 max-w-[340px] lg:max-w-[440px] overflow-hidden rounded-2xl bg-muted/20 dark:bg-muted/10 p-3 sm:p-6 flex items-center justify-center border border-border/40">
+                <div className="h-full w-full rounded-xl bg-muted/70" />
+              </div>
 
-              {/* Vertical Thumbnails Skeleton on Mobile (Right Top), Horizontal on Desktop (Below) */}
-              <div className="flex flex-col lg:flex-row items-center justify-start gap-1.5 sm:gap-2 max-h-[340px] lg:max-h-none lg:max-w-[340px] w-auto lg:w-full shrink-0 lg:mt-3">
+              {/* Thumbnails (Vertical on mobile, horizontal on desktop) */}
+              <div className="flex flex-col lg:flex-row items-center justify-start gap-2 max-h-[340px] lg:max-h-none lg:max-w-[440px] w-auto lg:w-full shrink-0 lg:mt-3">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="size-14 sm:size-16 lg:size-14 shrink-0 rounded-md sm:rounded-lg lg:rounded-xl bg-muted/60"
-                  />
+                    className="size-14 sm:size-16 shrink-0 rounded-xl bg-muted/20 dark:bg-muted/10 border border-border/50 p-1 flex items-center justify-center"
+                  >
+                    <div className="h-full w-full rounded-lg bg-muted/60" />
+                  </div>
                 ))}
               </div>
             </div>
 
             {/* Creator Review Card Skeleton on Left (Desktop only) */}
-            <div className="hidden lg:block mt-6 w-full max-w-[340px] rounded-2xl border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-muted" />
-                <div className="space-y-1.5 flex-1">
-                  <div className="h-3.5 w-24 rounded bg-muted" />
-                  <div className="h-2.5 w-16 rounded bg-muted" />
-                </div>
+            <div className="hidden lg:block mt-6 w-full max-w-[420px]">
+              <div className="flex items-center gap-1.5 mb-2">
+                <div className="size-4 rounded bg-primary/20" />
+                <div className="h-4 w-28 rounded bg-muted/80" />
               </div>
-              <div className="space-y-1.5 pt-1">
-                <div className="h-3 w-full rounded bg-muted/70" />
-                <div className="h-3 w-4/5 rounded bg-muted/70" />
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Info, Buy Buttons, About This Product & Review (Mobile) Skeleton */}
-          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
-            {/* Title */}
-            <div className="space-y-2">
-              <div className="h-7 sm:h-8 w-4/5 rounded-lg bg-muted" />
-              <div className="h-7 sm:h-8 w-2/3 rounded-lg bg-muted" />
-            </div>
-
-            {/* Short Description */}
-            <div className="space-y-1.5 pt-1">
-              <div className="h-3.5 w-full rounded bg-muted/70" />
-              <div className="h-3.5 w-5/6 rounded bg-muted/70" />
-            </div>
-
-            {/* Price Row */}
-            <div className="flex items-center gap-3 py-1">
-              <div className="h-9 w-28 rounded-lg bg-muted" />
-              <div className="h-5 w-16 rounded-full bg-muted/80" />
-            </div>
-
-            {/* Primary Buy Button */}
-            <div className="h-12 sm:h-14 w-full rounded-xl bg-muted" />
-
-            {/* Promo Code Skeleton */}
-            <div className="h-10 w-full rounded-xl bg-muted/60" />
-
-            {/* About This Product Skeleton on Right */}
-            <div className="space-y-2.5 pt-4 mt-2 border-t border-border/60">
-              <div className="h-4 w-36 rounded bg-muted/80" />
-              <div className="rounded-xl bg-muted/30 p-4 space-y-2">
-                <div className="h-3.5 w-full rounded bg-muted/60" />
-                <div className="h-3.5 w-5/6 rounded bg-muted/60" />
-                <div className="h-3.5 w-4/5 rounded bg-muted/60" />
-                <div className="h-3.5 w-2/3 rounded bg-muted/60" />
-              </div>
-            </div>
-
-            {/* Mobile Review Skeleton (at the bottom) */}
-            <div className="block lg:hidden pt-4 mt-2 border-t border-border/60 space-y-3">
-              <div className="h-4 w-28 rounded bg-muted/80" />
-              <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-full bg-muted" />
-                  <div className="space-y-1.5 flex-1">
-                    <div className="h-3.5 w-24 rounded bg-muted" />
-                    <div className="h-2.5 w-16 rounded bg-muted" />
+              <div className="flex flex-col gap-2 rounded-xl bg-muted/30 dark:bg-muted/20 p-3.5 sm:p-4 border border-border/50">
+                <div className="flex items-center gap-2.5">
+                  <div className="size-8 rounded-full bg-muted shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="h-3.5 w-24 rounded bg-muted/80" />
+                    <div className="h-2.5 w-16 rounded bg-muted/60" />
                   </div>
+                  <div className="size-4 rounded bg-muted/40 shrink-0" />
                 </div>
                 <div className="space-y-1.5 pt-1">
                   <div className="h-3 w-full rounded bg-muted/70" />
@@ -556,6 +517,85 @@ export function ProductDetailSkeleton() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* ═════════════════════════════════════════════════════════
+              RIGHT COLUMN (7 Cols): Info, Pricing, Buy Button, Promo,
+              About Product & Creator Review (Mobile)
+             ═════════════════════════════════════════════════════════ */}
+          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
+            {/* Title */}
+            <div className="h-8 sm:h-9 w-4/5 rounded-xl bg-muted/80" />
+
+            {/* Short Description */}
+            <div className="space-y-1.5 pt-0.5">
+              <div className="h-3.5 w-full rounded bg-muted/70" />
+              <div className="h-3.5 w-5/6 rounded bg-muted/70" />
+            </div>
+
+            {/* Price & Discount Row */}
+            <div className="flex items-baseline gap-3 py-1">
+              <div className="h-10 w-28 rounded-xl bg-muted/90" />
+              <div className="h-6 w-20 rounded-full bg-muted/60" />
+            </div>
+
+            {/* Primary Buy Button */}
+            <div className="h-12 sm:h-14 w-full rounded-xl bg-primary/20 border border-primary/30" />
+
+            {/* Secondary Buy Stores */}
+            <div className="flex flex-col gap-1.5 pt-1">
+              <div className="h-3 w-24 rounded bg-muted/60" />
+              <div className="flex flex-wrap gap-2">
+                <div className="h-9 w-32 rounded-xl bg-muted/30 border border-border/60" />
+                <div className="h-9 w-32 rounded-xl bg-muted/30 border border-border/60" />
+              </div>
+            </div>
+
+            {/* Promo Code Box */}
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-primary/5 px-4 py-2.5 border border-primary/10">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="size-3.5 rounded bg-primary/30 shrink-0" />
+                <div className="h-3.5 w-28 rounded bg-muted/70" />
+              </div>
+              <div className="h-6 w-14 rounded-lg bg-primary/15" />
+            </div>
+
+            {/* About This Product */}
+            <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-border/60">
+              <div className="flex items-center gap-1.5">
+                <div className="size-4 rounded bg-primary/30 shrink-0" />
+                <div className="h-4 w-36 rounded bg-muted/80" />
+              </div>
+              <div className="space-y-2 pt-1">
+                <div className="h-3.5 w-full rounded bg-muted/70" />
+                <div className="h-3.5 w-full rounded bg-muted/70" />
+                <div className="h-3.5 w-4/5 rounded bg-muted/60" />
+                <div className="h-3.5 w-2/3 rounded bg-muted/50" />
+              </div>
+            </div>
+
+            {/* Mobile Review Skeleton (at the bottom on mobile) */}
+            <div className="block lg:hidden pt-4 mt-2 border-t border-border/60">
+              <div className="flex items-center gap-1.5 mb-2.5">
+                <div className="size-4 rounded bg-primary/20 shrink-0" />
+                <div className="h-4 w-28 rounded bg-muted/80" />
+              </div>
+              <div className="flex flex-col gap-2 rounded-xl bg-muted/30 dark:bg-muted/20 p-3.5 sm:p-4 border border-border/50">
+                <div className="flex items-center gap-2.5">
+                  <div className="size-8 rounded-full bg-muted shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="h-3.5 w-24 rounded bg-muted/80" />
+                    <div className="h-2.5 w-16 rounded bg-muted/60" />
+                  </div>
+                  <div className="size-4 rounded bg-muted/40 shrink-0" />
+                </div>
+                <div className="space-y-1.5 pt-1">
+                  <div className="h-3 w-full rounded bg-muted/70" />
+                  <div className="h-3 w-4/5 rounded bg-muted/70" />
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

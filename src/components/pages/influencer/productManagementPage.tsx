@@ -19,9 +19,12 @@ import { getPublicCategories } from "@/lib/api/public";
 import { Product, AffiliateLink } from "@/lib/types";
 import ImageUpload from "@/components/common/ImageUpload";
 import MultiImageUpload from "@/components/common/MultiImageUpload";
+import RichTextEditor from "@/components/common/RichTextEditor";
+import ProductDetailPreviewModal from "@/components/common/ProductDetailPreviewModal";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { Input } from "@/components/ui/input";
+import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import {
   LuPlus,
@@ -71,6 +74,7 @@ interface SortableProductCardProps {
   idx: number;
   isReordering: boolean;
   onEdit: (product: Product) => void;
+  onPreview: (product: Product) => void;
   onDelete: (product: Product) => void;
   onManageAffiliates: (product: Product) => void;
   onToggleFeatured: (id: number) => void;
@@ -86,6 +90,7 @@ function SortableProductCard({
   idx,
   isReordering,
   onEdit,
+  onPreview,
   onDelete,
   onManageAffiliates,
   onToggleFeatured,
@@ -181,6 +186,14 @@ function SortableProductCard({
           {/* Quick Actions (Top Right Overlay) */}
           {!isReordering && (
             <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-90 group-hover:opacity-100 transition-opacity">
+              <button
+                type="button"
+                onClick={() => onPreview(product)}
+                className="flex size-7 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-xs backdrop-blur-md hover:bg-background hover:text-primary transition-all cursor-pointer"
+                title="Preview Product Details Page"
+              >
+                <LuEye className="size-3.5 text-primary" />
+              </button>
               <button
                 type="button"
                 onClick={() => onManageAffiliates(product)}
@@ -343,6 +356,7 @@ function SortableProductCard({
 
 export function ProductManagementPage() {
   const queryClient = useQueryClient();
+  const loggedInUser = useAuthStore((state) => state.user);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "all" | "active" | "hidden" | "featured" | "trending"
@@ -359,6 +373,10 @@ export function ProductManagementPage() {
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
   const [managingAffiliateProduct, setManagingAffiliateProduct] =
     useState<Product | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewProductData, setPreviewProductData] = useState<Product | null>(
+    null,
+  );
 
   // Product Form State (Cleaned - without affiliate link inputs)
   const [formData, setFormData] = useState({
@@ -907,6 +925,10 @@ export function ProductManagementPage() {
                   idx={idx}
                   isReordering={isReordering || hasPendingOrderChanges}
                   onEdit={handleOpenEditModal}
+                  onPreview={(prod) => {
+                    setPreviewProductData(prod);
+                    setIsPreviewOpen(true);
+                  }}
                   onDelete={(prod) => setDeletingProduct(prod)}
                   onManageAffiliates={(prod) =>
                     setManagingAffiliateProduct(prod)
@@ -938,7 +960,7 @@ export function ProductManagementPage() {
          ───────────────────────────────────────────────────────────── */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
+          <div className="flex max-h-[90vh] w-full max-w-3xl lg:max-w-4xl flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <h2 className="text-base font-semibold text-foreground">
@@ -1109,14 +1131,14 @@ export function ProductManagementPage() {
                   <LuQuote className="size-3.5 text-primary" />
                   <span>Influencer's Honest Review</span>
                 </label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. These are my top pick for gaming and music!"
+                <RichTextEditor
                   value={formData.review}
-                  onChange={(e) =>
-                    setFormData({ ...formData, review: e.target.value })
+                  onChange={(val) =>
+                    setFormData({ ...formData, review: val })
                   }
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  placeholder="e.g. These are my top pick for gaming and music! Super comfortable..."
+                  minHeight="110px"
+                  compact={true}
                 />
               </div>
 
@@ -1126,17 +1148,16 @@ export function ProductManagementPage() {
                   <LuFileText className="size-3.5 text-muted-foreground" />
                   <span>Full Product Details & Specifications</span>
                 </label>
-                <textarea
-                  rows={3}
-                  placeholder="Noise cancelling, comfortable fit, long battery life, premium sound..."
+                <RichTextEditor
                   value={formData.full_description}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setFormData({
                       ...formData,
-                      full_description: e.target.value,
+                      full_description: val,
                     })
                   }
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  placeholder="Noise cancelling, comfortable fit, long battery life, premium sound..."
+                  minHeight="180px"
                 />
               </div>
 
@@ -1203,6 +1224,15 @@ export function ProductManagementPage() {
                   Cancel
                 </button>
                 <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                  title="Preview product page"
+                >
+                  <LuEye className="size-4 text-primary" />
+                  <span>Preview</span>
+                </button>
+                <button
                   type="submit"
                   disabled={saveMutation.isPending}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
@@ -1221,6 +1251,60 @@ export function ProductManagementPage() {
           </div>
         </div>
       )}
+
+      {/* PRODUCT PREVIEW MODAL */}
+      <ProductDetailPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => {
+          setIsPreviewOpen(false);
+          setPreviewProductData(null);
+        }}
+        product={
+          previewProductData
+            ? {
+                title: previewProductData.title || "Untitled Product",
+                categoryName: previewProductData.category?.name,
+                price: previewProductData.price,
+                discount_price: previewProductData.discount_price,
+                coupon_code: previewProductData.coupon_code,
+                short_description: previewProductData.short_description,
+                full_description: previewProductData.full_description || "",
+                review: previewProductData.review || "",
+                images: previewProductData.images || [],
+                influencer: loggedInUser
+                  ? {
+                      name: loggedInUser.name,
+                      username: loggedInUser.username,
+                      avatar:
+                        (loggedInUser as any)?.avatar ||
+                        (loggedInUser as any)?.profile?.avatar,
+                    }
+                  : undefined,
+              }
+            : {
+                title: formData.title || "Untitled Product",
+                categoryName: categories.find(
+                  (c) => String(c.id) === String(formData.category_id),
+                )?.name,
+                price: formData.price,
+                discount_price: formData.discount_price,
+                coupon_code: formData.coupon_code,
+                short_description: formData.short_description,
+                full_description: formData.full_description,
+                review: formData.review,
+                images: formData.images.filter(Boolean),
+                influencer: loggedInUser
+                  ? {
+                      name: loggedInUser.name,
+                      username: loggedInUser.username,
+                      avatar:
+                        (loggedInUser as any)?.avatar ||
+                        (loggedInUser as any)?.profile?.avatar,
+                    }
+                  : undefined,
+              }
+        }
+      />
 
       {/* ─────────────────────────────────────────────────────────────
           2. DEDICATED MANAGE AFFILIATE LINKS MODAL FOR INFLUENCER

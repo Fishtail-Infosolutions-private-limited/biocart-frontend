@@ -22,19 +22,19 @@ import { copyToClipboard } from "@/lib/utils";
 
 export interface ProductPreviewData {
   title: string;
-  categoryName?: string;
+  categoryName?: string | null;
   price: string | number;
-  discount_price?: string | number;
-  coupon_code?: string;
-  short_description?: string;
-  full_description?: string;
-  review?: string;
-  images?: string[];
+  discount_price?: string | number | null;
+  coupon_code?: string | null;
+  short_description?: string | null;
+  full_description?: string | null;
+  review?: string | null;
+  images?: (string | null)[];
   influencer?: {
     name?: string;
     username?: string;
-    avatar?: string;
-  };
+    avatar?: string | null;
+  } | null;
 }
 
 interface ProductDetailPreviewModalProps {
@@ -126,9 +126,10 @@ export default function ProductDetailPreviewModal({
           </div>
           <LuQuote className="size-4 text-primary/40 shrink-0" />
         </div>
-        <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic">
-          "{product.review.trim()}"
-        </p>
+        <div
+          className="product-rich-text text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed italic"
+          dangerouslySetInnerHTML={{ __html: product.review.trim() }}
+        />
       </div>
     );
   };
@@ -149,8 +150,8 @@ export default function ProductDetailPreviewModal({
               <LuEye className="size-4" />
             </span>
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-                <span>Product Preview</span>
+              <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                Product Preview
               </h3>
             </div>
           </div>
@@ -426,7 +427,7 @@ export default function ProductDetailPreviewModal({
                   </div>
                 )}
 
-                {/* About This Product */}
+                {/* About This Product with Rich Text HTML rendering */}
                 {product.full_description && (
                   <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-border/60">
                     <div className="flex items-center gap-1.5 text-foreground">
@@ -435,9 +436,12 @@ export default function ProductDetailPreviewModal({
                         About This Product
                       </h3>
                     </div>
-                    <p className="text-xs sm:text-sm text-foreground/85 dark:text-foreground/90 leading-relaxed whitespace-pre-line">
-                      {product.full_description}
-                    </p>
+                    <div
+                      className="product-rich-text leading-relaxed break-words"
+                      dangerouslySetInnerHTML={{
+                        __html: product.full_description,
+                      }}
+                    />
                   </div>
                 )}
 
