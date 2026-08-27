@@ -1,10 +1,7 @@
-import { PublicLayout } from "@/components/layout";
-import { HomePage } from "@/components/pages/public";
+
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return (
-    <PublicLayout>
-      <HomePage />
-    </PublicLayout>
-  );
+  redirect("/login");
 }
+
