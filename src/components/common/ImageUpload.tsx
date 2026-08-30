@@ -166,7 +166,7 @@ export function ImageUpload({
 
       onChange(uploadedUrl);
       setUrlInput(uploadedUrl);
-      toast.success("Image uploaded & optimized (WebP) successfully!");
+      toast.success("Image uploaded successfully!");
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error ? err.message : "Image upload failed.";
@@ -366,7 +366,23 @@ export function ImageUpload({
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-foreground">
-                      Click to upload banner image
+                      {(() => {
+                        if (!label) return "Click to upload image";
+                        const lower = label.toLowerCase();
+                        if (lower.includes("avatar") || lower.includes("profile")) {
+                          return "Click to upload profile image";
+                        }
+                        if (lower.includes("cover") || lower.includes("banner")) {
+                          return "Click to upload banner image";
+                        }
+                        if (lower.includes("logo")) {
+                          return "Click to upload store logo";
+                        }
+                        if (lower.includes("icon")) {
+                          return "Click to upload category icon";
+                        }
+                        return `Click to upload ${lower}`;
+                      })()}
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       {recommendedDimensions ? (

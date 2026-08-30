@@ -65,7 +65,7 @@ export function MultiImageUpload({
         });
 
         newUploadedUrls.push(uploadedUrl);
-        toast.success(`"${file.name}" uploaded & converted to WebP!`);
+        toast.success(`"${file.name}" uploaded successfully!`);
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : "Upload failed.";
         toast.error(`Upload failed for "${file.name}"`, { description: errorMsg });
