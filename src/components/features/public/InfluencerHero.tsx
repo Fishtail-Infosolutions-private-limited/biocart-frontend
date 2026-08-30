@@ -1,6 +1,7 @@
 "use client";
 
 import { Influencer } from "@/lib/types";
+import Image from "next/image";
 import { LuUser, LuShare2, LuCheck, LuBadgeCheck, LuSun, LuMoon } from "react-icons/lu";
 import {
   FaInstagram,
@@ -55,12 +56,15 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
       <div className="sm:hidden pt-4 pb-3 px-4 flex items-start justify-between gap-3">
         {/* Avatar + Info */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-16 shrink-0 overflow-hidden rounded-full border-2 border-border bg-muted shadow-xs">
+          <div className="relative size-16 shrink-0 overflow-hidden rounded-full border-2 border-border bg-muted shadow-xs">
             {influencer.avatar ? (
-              <img
+              <Image
                 src={influencer.avatar}
                 alt={influencer.name}
+                width={64}
+                height={64}
                 className="h-full w-full object-cover"
+                priority
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground font-semibold text-lg">
@@ -102,10 +106,13 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
         {/* Cover Banner */}
         <div className="relative h-32 md:h-40 lg:h-44 w-full overflow-hidden bg-gradient-to-r from-primary/15 via-accent/15 to-secondary/15">
           {coverImage ? (
-            <img
+            <Image
               src={coverImage}
               alt={`${influencer.name} cover`}
+              fill
+              sizes="100vw"
               className="h-full w-full object-cover"
+              priority
             />
           ) : (
             <div className="h-full w-full bg-gradient-to-r from-primary/10 via-card to-secondary/10" />
@@ -121,10 +128,13 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
               {/* Overlapping Avatar */}
               <div className="relative -mt-14 md:-mt-16 lg:-mt-8 size-24 md:size-28 lg:size-32 shrink-0 overflow-hidden rounded-full border-4 border-background bg-card shadow-xl ring-1 ring-border/40 z-10">
                 {influencer.avatar ? (
-                  <img
+                  <Image
                     src={influencer.avatar}
                     alt={influencer.name}
+                    width={128}
+                    height={128}
                     className="h-full w-full object-cover"
+                    priority
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground font-semibold text-2xl">

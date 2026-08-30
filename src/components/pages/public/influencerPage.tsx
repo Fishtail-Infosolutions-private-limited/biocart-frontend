@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import {
   influencerHome,
+  getInfluencerFeatured,
+  getInfluencerTrending,
   getPublicCollections,
   getPublicCollection,
 } from "@/lib/api/public";
@@ -14,6 +16,7 @@ import {
   ProductGrid,
   ProductCard,
   StorefrontSkeleton,
+  ProductGridSkeleton,
 } from "@/components/features/public";
 import { Pagination } from "@/components/ui/pagination";
 import Link from "next/link";
@@ -77,20 +80,35 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }, [searchParams]);
 
-  // 1. Fetch Storefront Data
+  // 1. Fetch Influencer Profile & All Products (Paginated endpoint: /api/influencers/{username}/profile?page={page})
   const { data, isLoading, isError, error } = useQuery<StorefrontResponse>({
     queryKey: ["influencer-home", username, page],
     queryFn: () => influencerHome({ username, page }),
   });
 
-  // 2. Fetch Influencer Collections for bottom section (GET /api/collections?username={username})
+  // 2. Fetch Featured Products (endpoint: /api/influencers/{username}/featured)
+  const { data: featuredData, isLoading: isFeaturedLoading } = useQuery({
+    queryKey: ["influencer-featured", username],
+    queryFn: () => getInfluencerFeatured(username),
+    enabled: activeTab === "featured",
+  });
+
+  // 3. Fetch Trending Products (endpoint: /api/influencers/{username}/trending)
+  const { data: trendingData, isLoading: isTrendingLoading } = useQuery({
+    queryKey: ["influencer-trending", username],
+    queryFn: () => getInfluencerTrending(username),
+    enabled: activeTab === "trending",
+  });
+
+  // 4. Fetch Influencer Collections - Executed AFTER products/profile are fetched
   const { data: collectionsData, isLoading: isCollectionsLoading } = useQuery({
     queryKey: ["public-collections", username],
     queryFn: () => getPublicCollections(username),
+    enabled: !isLoading && Boolean(data?.data),
     staleTime: 60 * 1000,
   });
 
-  // 3. Fetch Single Collection Detail when user clicks a collection (GET /api/collections/{id})
+  // 5. Fetch Single Collection Detail when user clicks a collection (GET /api/public/collections/{id})
   const { data: collectionDetailData, isLoading: isLoadingCollectionDetail } =
     useQuery({
       queryKey: ["public-collection-detail", selectedCollectionId],
@@ -189,27 +207,43 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }
 
-  const trendingList =
-    trending_products.length > 0
-      ? trending_products
-      : productsList.filter((p) => Boolean(p.is_trending));
-
-  const featuredList =
-    featured_products.length > 0
-      ? featured_products
+  // Get dedicated featured list if available from featuredData or fallback to profile data
+  const rawFeaturedProducts = featuredData?.data?.products || featured_products;
+  const featuredList: Product[] = Array.isArray(rawFeaturedProducts)
+    ? rawFeaturedProducts
+    : Array.isArray((rawFeaturedProducts as any)?.data)
+      ? (rawFeaturedProducts as any).data
       : productsList.filter((p) => Boolean(p.is_featured));
 
-  const hasTrending = trendingList.length > 0;
-  const hasFeatured = featuredList.length > 0;
+  // Get dedicated trending list if available from trendingData or fallback to profile data
+  const rawTrendingProducts = trendingData?.data?.products || trending_products;
+  const trendingList: Product[] = Array.isArray(rawTrendingProducts)
+    ? rawTrendingProducts
+    : Array.isArray((rawTrendingProducts as any)?.data)
+      ? (rawTrendingProducts as any).data
+      : productsList.filter((p) => Boolean(p.is_trending));
+
+  const hasTrending =
+    trendingList.length > 0 ||
+    trending_products.length > 0 ||
+    productsList.some((p) => Boolean(p.is_trending));
+
+  const hasFeatured =
+    featuredList.length > 0 ||
+    featured_products.length > 0 ||
+    productsList.some((p) => Boolean(p.is_featured));
 
   // Determine active products list per active tab (All, Trending, Featured)
   let activeProducts: Product[] = [];
   let showPagination = false;
+  const isCurrentTabLoading =
+    (activeTab === "featured" && isFeaturedLoading) ||
+    (activeTab === "trending" && isTrendingLoading);
 
-  if (activeTab === "trending" && hasTrending) {
+  if (activeTab === "trending") {
     activeProducts = trendingList;
     showPagination = false;
-  } else if (activeTab === "featured" && hasFeatured) {
+  } else if (activeTab === "featured") {
     activeProducts = featuredList;
     showPagination = false;
   } else {
@@ -287,7 +321,9 @@ export default function InfluencerPage({ username }: { username: string }) {
 
       {/* 3. Product Catalog Grid */}
       <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-12">
-        {activeProducts.length > 0 ? (
+        {isCurrentTabLoading ? (
+          <ProductGridSkeleton count={8} />
+        ) : activeProducts.length > 0 ? (
           <>
             <ProductGrid products={activeProducts} hideHeader />
 
@@ -468,7 +504,7 @@ export default function InfluencerPage({ username }: { username: string }) {
                   {activeCollectionDetail.products.map((product: Product) => (
                     <div
                       key={product.id}
-                      className="[&>article]:rounded-2xl [&>article]:border [&>article]:border-border/80 [&>article]:shadow-xs"
+                      className="[&>article]:border [&>article]:border-border/80 [&>article]:shadow-xs"
                     >
                       <ProductCard product={product} />
                     </div>

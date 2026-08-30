@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { uploadImage, deleteImage } from "@/lib/upload";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -102,8 +102,8 @@ export function ImageUpload({
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size must be under 10MB.");
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("File size must be under 15MB.");
       return;
     }
 
@@ -149,13 +149,20 @@ export function ImageUpload({
         return;
       }
 
-      // 2. Upload to Cloudinary
+      // 2. Upload locally with Sharp WebP compression
       setIsUploading(true);
-      setUploadProgress(10);
+      setUploadProgress(15);
 
-      const uploadedUrl = await uploadToCloudinary(file, (percent) => {
+      const oldImageToDelete = value;
+
+      const uploadedUrl = await uploadImage(file, (percent) => {
         setUploadProgress(percent);
       });
+
+      // If there was an old image replaced, clean it up from storage
+      if (oldImageToDelete && oldImageToDelete !== uploadedUrl) {
+        deleteImage(oldImageToDelete);
+      }
 
       onChange(uploadedUrl);
       setUrlInput(uploadedUrl);
@@ -233,6 +240,9 @@ export function ImageUpload({
   };
 
   const handleRemove = () => {
+    if (value) {
+      deleteImage(value);
+    }
     onChange("");
     setUrlInput("");
   };
@@ -241,7 +251,7 @@ export function ImageUpload({
     <div className={`flex flex-col gap-2 ${className}`}>
       {label && (
         <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <label className="text-xs font-semibold text-foreground">
               {label}
             </label>
@@ -255,10 +265,10 @@ export function ImageUpload({
           <button
             type="button"
             onClick={() => setIsUrlMode(!isUrlMode)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0 whitespace-nowrap ml-auto"
           >
             <LuLink className="size-3" />
-            {isUrlMode ? "Upload File" : "Paste URL"}
+            <span>{isUrlMode ? "Upload File" : "Paste URL"}</span>
           </button>
         </div>
       )}
@@ -356,7 +366,23 @@ export function ImageUpload({
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-foreground">
-                      Click to upload banner image
+                      {(() => {
+                        if (!label) return "Click to upload image";
+                        const lower = label.toLowerCase();
+                        if (lower.includes("avatar") || lower.includes("profile")) {
+                          return "Click to upload profile image";
+                        }
+                        if (lower.includes("cover") || lower.includes("banner")) {
+                          return "Click to upload banner image";
+                        }
+                        if (lower.includes("logo")) {
+                          return "Click to upload store logo";
+                        }
+                        if (lower.includes("icon")) {
+                          return "Click to upload category icon";
+                        }
+                        return `Click to upload ${lower}`;
+                      })()}
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       {recommendedDimensions ? (

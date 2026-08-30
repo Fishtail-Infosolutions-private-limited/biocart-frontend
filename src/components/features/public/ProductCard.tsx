@@ -1,6 +1,7 @@
 "use client";
 
 import { Product } from "@/lib/types";
+import Image from "next/image";
 import { LuCheck, LuShare2, LuShoppingCart } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
@@ -10,9 +11,10 @@ import { shareOrCopyUrl, getProductUrl } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
+  priority?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, priority = false }: ProductCardProps) {
   const [copiedShare, setCopiedShare] = useState(false);
 
   const price = parseFloat(product.price || "0");
@@ -28,42 +30,39 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const imagesList = Array.isArray(product.images) ? product.images : [];
   const primaryImage = imagesList.find((img) => Boolean(img)) || null;
+
   const productUrl = getProductUrl(product);
 
   const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (typeof window === "undefined") return;
-    const fullUrl = `${window.location.origin}${productUrl}`;
 
-    const result = await shareOrCopyUrl({
+    const success = await shareOrCopyUrl({
       title: product.title,
-      text: product.short_description || product.title,
-      url: fullUrl,
+      text:
+        product.short_description ||
+        `Check out ${product.title} on ${product.influencer?.name || "our"}'s storefront!`,
+      url: productUrl,
     });
 
-    if (result === "copied") {
+    if (success) {
       setCopiedShare(true);
       toast.success("Product link copied!");
       setTimeout(() => setCopiedShare(false), 2000);
-    } else if (result === "shared") {
-      // Native share completed
-    } else {
-      toast.error("Failed to copy link");
     }
   };
 
   return (
-    <article className="group relative flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3.5 sm:p-4 transition-all duration-200 sm:rounded-2xl sm:hover:border-primary/40 sm:hover:shadow-md sm:hover:-translate-y-1">
-      {/* Clickable Card Link Overlay */}
+    <article className="group relative flex flex-col justify-between rounded-none border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md cursor-pointer">
+      {/* Clickable Overlay covering the entire card */}
       <Link
         href={productUrl}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-10"
         aria-label={product.title}
       />
 
-      {/* Top Header: Share Button (Top Right) */}
-      <div className="relative z-10 flex items-center justify-end mb-1">
+      {/* Top Header: Share Button (Top Right, z-20 to stay above link overlay) */}
+      <div className="relative z-20 flex items-center justify-end mb-1">
         <button
           onClick={handleShareProduct}
           className="flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground cursor-pointer shrink-0 ml-auto"
@@ -81,11 +80,13 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Centered Image Container */}
       <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2 sm:p-2.5">
         {primaryImage ? (
-          <img
+          <Image
             src={primaryImage}
             alt={product.title}
+            fill
+            priority={priority}
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
           />
         ) : (
           <div className="flex size-16 items-center justify-center rounded-xl bg-muted text-muted-foreground/40">
@@ -94,15 +95,20 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content: Title, Short Description, Price */}
+      {/* Content: Title, Category, Price */}
       <div className="mt-2 flex flex-col gap-0.5">
         <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
 
-        {product.short_description && (
-          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
-            {product.short_description}
+        {/* Category instead of short_description */}
+        {(product.category?.name ||
+          product.category_name ||
+          (typeof product.category === "string" ? product.category : null)) && (
+          <p className="text-[11px] font-medium text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
+            {product.category?.name ||
+              product.category_name ||
+              (typeof product.category === "string" ? product.category : "")}
           </p>
         )}
 

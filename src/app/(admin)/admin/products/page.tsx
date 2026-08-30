@@ -1152,7 +1152,7 @@ function AdminProductsContent() {
                   setAffiliateForm((a) => ({ ...a, store_logo: url }))
                 }
                 label="Store Logo (Upload or Paste URL)"
-                placeholder="https://res.cloudinary.com/..."
+                placeholder="https://example.com/logo.png"
               />
 
               <div className="flex items-center justify-between">

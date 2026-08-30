@@ -35,29 +35,76 @@ export const influencerHome = async (data: {
   username: string;
   page?: number;
 }): Promise<StorefrontResponse> => {
-  const response = await axiosInstance.get<StorefrontResponse>(
-    `/influencers/${data.username}`,
-    {
-      params: { page: data.page || 1 },
+  try {
+    const response = await axiosInstance.get<StorefrontResponse>(
+      `/influencers/${data.username}/profile`,
+      {
+        params: { page: data.page || 1 },
+      }
+    );
+    return response.data;
+  } catch (err: any) {
+    // Fallback if backend does not use /profile sub-path
+    if (err?.response?.status === 404) {
+      const fallback = await axiosInstance.get<StorefrontResponse>(
+        `/influencers/${data.username}`,
+        {
+          params: { page: data.page || 1 },
+        }
+      );
+      return fallback.data;
     }
+    throw err;
+  }
+};
+
+/**
+ * Public: Get featured products for an influencer
+ * GET /api/influencers/{username}/featured
+ */
+export const getInfluencerFeatured = async (
+  username: string
+): Promise<StorefrontResponse> => {
+  const response = await axiosInstance.get<StorefrontResponse>(
+    `/influencers/${username}/featured`
+  );
+  return response.data;
+};
+
+/**
+ * Public: Get trending products for an influencer
+ * GET /api/influencers/{username}/trending
+ */
+export const getInfluencerTrending = async (
+  username: string
+): Promise<StorefrontResponse> => {
+  const response = await axiosInstance.get<StorefrontResponse>(
+    `/influencers/${username}/trending`
   );
   return response.data;
 };
 
 /**
  * Public: Get collections for an influencer
- * GET /api/public/collections?username={username}
+ * GET /api/public/collections?username={username} or /api/influencers/{username}/collections
  */
 export const getPublicCollections = async (
   username: string
 ): Promise<PublicCollectionsResponse> => {
-  const response = await axiosInstance.get<PublicCollectionsResponse>(
-    "/public/collections",
-    {
-      params: { username },
-    }
-  );
-  return response.data;
+  try {
+    const response = await axiosInstance.get<PublicCollectionsResponse>(
+      "/public/collections",
+      {
+        params: { username },
+      }
+    );
+    return response.data;
+  } catch {
+    const fallback = await axiosInstance.get<PublicCollectionsResponse>(
+      `/influencers/${username}/collections`
+    );
+    return fallback.data;
+  }
 };
 
 /**

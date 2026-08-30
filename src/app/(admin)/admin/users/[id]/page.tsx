@@ -1352,29 +1352,21 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   {user.name}
                 </h1>
 
-                {/* Role Switch Dropdown / Badge */}
-                <div className="relative inline-flex items-center">
-                  <select
-                    value={user.role}
-                    disabled={isSelf || updateRoleMutation.isPending}
-                    onChange={(e) =>
-                      handleRoleChange(e.target.value as "admin" | "influencer")
-                    }
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-semibold border-0 focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed ${
-                      user.role === "admin"
-                        ? "bg-blue-500/10 text-blue-600"
-                        : "bg-purple-500/10 text-purple-600"
-                    }`}
-                    title={
-                      isSelf
-                        ? "You cannot change your own role."
-                        : "Click to change user role"
-                    }
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="influencer">Influencer</option>
-                  </select>
-                </div>
+                {/* Role Badge */}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    user.role === "admin"
+                      ? "bg-blue-500/10 text-blue-600"
+                      : "bg-purple-500/10 text-purple-600"
+                  }`}
+                >
+                  {user.role === "admin" ? (
+                    <LuShieldCheck className="size-3" />
+                  ) : (
+                    <LuSparkles className="size-3" />
+                  )}
+                  <span className="capitalize">{user.role}</span>
+                </span>
 
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -1752,7 +1744,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   minAspectRatio={1.8}
                   maxAspectRatio={4.5}
                   minWidth={800}
-                  recommendedDimensions="1500 × 500px or 1200 × 400px (~3:1 wide cover)"
+                  recommendedDimensions=""
                   aspectRatioMessage="Square or portrait images cannot be uploaded for storefront covers. Please upload a wide cover banner (~3:1 ratio)."
                 />
               </div>
@@ -2073,49 +2065,30 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             </form>
           </div>
 
-          {/* 3. Role & Danger Zone Card */}
-          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-            <div className="border-b border-border pb-3 mb-4">
-              <h2 className="text-base font-semibold text-foreground">
-                Role & Account Security
+          {/* 3. Danger Zone Card */}
+          <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-5 sm:p-6 shadow-sm">
+            <div className="border-b border-destructive/20 pb-3 mb-4">
+              <h2 className="text-base font-semibold text-destructive flex items-center gap-2">
+                <LuTrash2 className="size-5 text-destructive" />
+                Danger Zone
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Manage permissions and deletion
+                Irreversible actions for this user account
               </p>
             </div>
 
-            <div className="flex flex-col gap-5 max-w-2xl">
-              <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Role Management
-                </label>
-                <div className="flex items-center gap-3">
-                  <select
-                    value={user.role}
-                    disabled={isSelf || updateRoleMutation.isPending}
-                    onChange={(e) =>
-                      handleRoleChange(e.target.value as "admin" | "influencer")
-                    }
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
-                  >
-                    <option value="influencer">Influencer</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                  {isSelf && (
-                    <span className="text-[11px] font-medium text-amber-600">
-                      (You cannot change your own role)
-                    </span>
-                  )}
-                </div>
-              </div>
+            <div className="flex flex-col gap-4 max-w-2xl">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Permanently delete this user account along with all associated products, collections, and affiliate links. This action cannot be undone.
+              </p>
 
-              <div className="border-t border-border pt-4 flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   disabled={
                     user.role === "admin" || deleteUserMutation.isPending
                   }
                   onClick={() => setIsDeletingUser(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
                   title={
                     user.role === "admin"
                       ? "Admin accounts cannot be deleted"
@@ -2754,7 +2727,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   setAffiliateForm((a) => ({ ...a, store_logo: url }))
                 }
                 label="Store Logo (Upload or Paste URL)"
-                placeholder="https://res.cloudinary.com/..."
+                placeholder="https://example.com/logo.png"
               />
 
               <div className="flex items-center justify-between">

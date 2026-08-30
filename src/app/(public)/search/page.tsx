@@ -11,6 +11,7 @@ import {
 import { getClickTrackingUrl } from "@/lib/api/public";
 import { Product } from "@/lib/types";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { getProductUrl } from "@/lib/utils";
 import YouTubeSearchInput from "@/components/common/YouTubeSearchInput";
@@ -691,9 +692,11 @@ function SearchContent() {
                         <div className="size-full rounded-full bg-background p-0.5">
                           <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-semibold text-foreground">
                             {influencer.avatar ? (
-                              <img
+                              <Image
                                 src={influencer.avatar}
                                 alt={influencer.name}
+                                fill
+                                sizes="64px"
                                 className="size-full object-cover"
                               />
                             ) : (
@@ -764,9 +767,11 @@ function SearchContent() {
                           <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                             <Link href={getProductUrl(product)}>
                               {firstImage ? (
-                                <img
+                                <Image
                                   src={firstImage}
                                   alt={product.title}
+                                  fill
+                                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
                               ) : (

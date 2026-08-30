@@ -11,6 +11,7 @@ export interface Product {
   coupon_code: string | null;
   category_id?: number | null;
   category?: ProductCategory | null;
+  category_name?: string | null;
   display_order: number;
   is_featured: boolean;
   is_trending: boolean;

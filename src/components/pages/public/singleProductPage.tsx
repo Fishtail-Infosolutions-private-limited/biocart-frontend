@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getProductDetails, getClickTrackingUrl } from "@/lib/api/public";
 import { SingleProductResponse } from "@/lib/types";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -142,9 +143,11 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
       <div className="flex flex-col gap-2 rounded-xl bg-muted/30 dark:bg-muted/20 p-3.5 sm:p-4 border border-border/50">
         <div className="flex items-center gap-2.5">
           {product.influencer?.avatar ? (
-            <img
+            <Image
               src={product.influencer.avatar}
               alt={product.influencer.name}
+              width={32}
+              height={32}
               className="size-8 rounded-full object-cover shrink-0"
             />
           ) : (
@@ -192,9 +195,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
             <span className="hidden sm:inline">Back</span>
           </Link>
 
-          {/* Brand Name Header */}
-          <h1 className="text-sm sm:text-base font-bold tracking-widest text-foreground uppercase truncate max-w-[240px] sm:max-w-[400px] text-center">
-            {brandName}
+          {/* Product Name Header */}
+          <h1 className="text-xs sm:text-sm font-semibold tracking-normal text-foreground truncate max-w-[200px] sm:max-w-[460px] text-center">
+            {product.title}
           </h1>
 
           {/* Share Button */}
@@ -250,9 +253,12 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                 } overflow-hidden rounded-2xl bg-muted/20 dark:bg-muted/10 p-3 sm:p-6 flex items-center justify-center`}
               >
                 {currentImage ? (
-                  <img
+                  <Image
                     src={currentImage}
                     alt={product.title}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 80vw, 440px"
                     className="h-full w-full object-contain"
                   />
                 ) : (
@@ -276,9 +282,11 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                           : "border-border/70 dark:border-border/50 opacity-60 hover:opacity-100 hover:border-foreground/40"
                       }`}
                     >
-                      <img
+                      <Image
                         src={imgUrl}
                         alt={`${product.title} thumb ${idx + 1}`}
+                        fill
+                        sizes="64px"
                         className="h-full w-full object-contain"
                       />
                     </button>
@@ -372,9 +380,11 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                       className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs hover:border-primary hover:text-primary transition-colors"
                     >
                       {link.store_logo && (
-                        <img
+                        <Image
                           src={link.store_logo}
                           alt={link.store_name}
+                          width={16}
+                          height={16}
                           className="size-4 object-contain"
                         />
                       )}
@@ -429,7 +439,7 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                   </h3>
                 </div>
                 <div
-                  className="product-rich-text leading-relaxed break-words"
+                  className="product-rich-text leading-relaxed break-words text-justify"
                   dangerouslySetInnerHTML={{
                     __html: product.full_description,
                   }}
