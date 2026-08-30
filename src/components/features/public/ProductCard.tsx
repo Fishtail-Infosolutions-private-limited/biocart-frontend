@@ -102,9 +102,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </h3>
 
         {/* Category instead of short_description */}
-        {product.category?.name && (
+        {(product.category?.name ||
+          product.category_name ||
+          (typeof product.category === "string" ? product.category : null)) && (
           <p className="text-[11px] font-medium text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
-            {product.category.name}
+            {product.category?.name ||
+              product.category_name ||
+              (typeof product.category === "string" ? product.category : "")}
           </p>
         )}
 

@@ -1,4 +1,32 @@
-"use client";
+export function ProductGridSkeleton({ count = 10 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4 lg:gap-5 border-t border-l sm:border-0 border-border/80 animate-pulse">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3 sm:p-3.5 shadow-2xs space-y-2.5"
+        >
+          {/* Share Icon Placeholder */}
+          <div className="flex justify-end mb-1">
+            <div className="size-6 rounded-full bg-muted/60" />
+          </div>
+
+          {/* Square Image Placeholder */}
+          <div className="aspect-square w-full bg-muted/50 flex items-center justify-center p-2" />
+
+          {/* Product Info Shimmer */}
+          <div className="mt-2 flex flex-col gap-1.5">
+            <div className="h-3.5 w-4/5 rounded bg-muted" />
+            <div className="h-3 w-1/2 rounded bg-muted/60" />
+            <div className="pt-1">
+              <div className="h-4 w-16 rounded bg-muted/80" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function StorefrontSkeleton() {
   return (
@@ -76,30 +104,7 @@ export function StorefrontSkeleton() {
           3. PRODUCTS GRID SKELETON
          ───────────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6">
-        {/* Responsive Grid matching ProductGrid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4 lg:gap-5 border-t border-l sm:border-0 border-border/80">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3.5 sm:p-4 sm:rounded-2xl space-y-3"
-            >
-              {/* Share Icon Placeholder */}
-              <div className="flex justify-end">
-                <div className="size-6 rounded-full bg-muted/70" />
-              </div>
-
-              {/* Square Image Placeholder */}
-              <div className="aspect-square w-full rounded-xl bg-muted/60" />
-
-              {/* Product Info Shimmer */}
-              <div className="space-y-2 pt-1">
-                <div className="h-2.5 w-20 rounded bg-muted/60" />
-                <div className="h-4 w-4/5 rounded bg-muted" />
-                <div className="h-4 w-16 rounded bg-muted/80 pt-1" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <ProductGridSkeleton count={10} />
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
