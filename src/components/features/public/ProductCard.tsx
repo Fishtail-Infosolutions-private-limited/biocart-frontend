@@ -2,7 +2,7 @@
 
 import { Product } from "@/lib/types";
 import Image from "next/image";
-import { LuCheck, LuShare2, LuShoppingCart } from "react-icons/lu";
+import { LuCheck, LuShare2, LuShoppingCart, LuTag } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -32,6 +32,18 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const primaryImage = imagesList.find((img) => Boolean(img)) || null;
 
   const productUrl = getProductUrl(product);
+
+  const categoryName =
+    product.category?.name ||
+    product.category_name ||
+    (typeof product.category === "string" ? product.category : null);
+
+  const categoryIcon =
+    product.category?.icon ||
+    (product as any).category_icon ||
+    (product as any).category_logo ||
+    product.category?.logo ||
+    null;
 
   const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -95,21 +107,32 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content: Title, Category, Price */}
+      {/* Content: Title, Category (with Logo/Icon), Price */}
       <div className="mt-2 flex flex-col gap-0.5">
         <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
 
-        {/* Category instead of short_description */}
-        {(product.category?.name ||
-          product.category_name ||
-          (typeof product.category === "string" ? product.category : null)) && (
-          <p className="text-[11px] font-medium text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
-            {product.category?.name ||
-              product.category_name ||
-              (typeof product.category === "string" ? product.category : "")}
-          </p>
+        {/* Category with Logo / Icon */}
+        {categoryName && (
+          <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+            {categoryIcon ? (
+              <div className="relative size-3.5 shrink-0 overflow-hidden rounded-xs">
+                <Image
+                  src={categoryIcon}
+                  alt={categoryName}
+                  width={14}
+                  height={14}
+                  className="size-3.5 object-contain"
+                />
+              </div>
+            ) : (
+              <LuTag className="size-3 text-muted-foreground/70 shrink-0" />
+            )}
+            <span className="text-[11px] font-medium text-muted-foreground line-clamp-1 leading-normal truncate">
+              {categoryName}
+            </span>
+          </div>
         )}
 
         {/* Price Row (With Discount & Percentage if applicable) */}

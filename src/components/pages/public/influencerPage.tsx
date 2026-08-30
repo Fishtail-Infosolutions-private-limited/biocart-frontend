@@ -7,6 +7,7 @@ import {
   influencerHome,
   getInfluencerFeatured,
   getInfluencerTrending,
+  searchInfluencerProducts,
   getPublicCollections,
   getPublicCollection,
 } from "@/lib/api/public";
@@ -31,6 +32,7 @@ import {
   LuChevronRight,
   LuSun,
   LuMoon,
+  LuSearch,
 } from "react-icons/lu";
 import {
   FaInstagram,
@@ -55,10 +57,23 @@ export default function InfluencerPage({ username }: { username: string }) {
   const urlPage = parseInt(searchParams.get("page") || "1", 10);
   const [page, setPage] = useState<number>(urlPage > 0 ? urlPage : 1);
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedCollectionId, setSelectedCollectionId] = useState<
     number | null
   >(null);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+  // Debounce search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+      if (searchQuery.trim()) {
+        setPage(1);
+      }
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
   // Lock body scroll when collection modal is open on mobile/desktop
   useEffect(() => {
@@ -90,17 +105,31 @@ export default function InfluencerPage({ username }: { username: string }) {
   const { data: featuredData, isLoading: isFeaturedLoading } = useQuery({
     queryKey: ["influencer-featured", username],
     queryFn: () => getInfluencerFeatured(username),
-    enabled: activeTab === "featured",
+    enabled: activeTab === "featured" && !debouncedQuery,
   });
 
   // 3. Fetch Trending Products (endpoint: /api/influencers/{username}/trending)
   const { data: trendingData, isLoading: isTrendingLoading } = useQuery({
     queryKey: ["influencer-trending", username],
     queryFn: () => getInfluencerTrending(username),
-    enabled: activeTab === "trending",
+    enabled: activeTab === "trending" && !debouncedQuery,
   });
 
-  // 4. Fetch Influencer Collections - Executed AFTER products/profile are fetched
+  // 4. Search Products (endpoint: /api/influencers/{username}/search?q={q}&page={page})
+  const isSearching = debouncedQuery.length > 0;
+  const { data: searchData, isLoading: isSearchLoading } = useQuery<StorefrontResponse>({
+    queryKey: ["influencer-search", username, debouncedQuery, page],
+    queryFn: () =>
+      searchInfluencerProducts({
+        username,
+        q: debouncedQuery,
+        page: isSearching ? page : 1,
+        per_page: 12,
+      }),
+    enabled: isSearching,
+  });
+
+  // 5. Fetch Influencer Collections - Executed AFTER products/profile are fetched
   const { data: collectionsData, isLoading: isCollectionsLoading } = useQuery({
     queryKey: ["public-collections", username],
     queryFn: () => getPublicCollections(username),
@@ -108,7 +137,7 @@ export default function InfluencerPage({ username }: { username: string }) {
     staleTime: 60 * 1000,
   });
 
-  // 5. Fetch Single Collection Detail when user clicks a collection (GET /api/public/collections/{id})
+  // 6. Fetch Single Collection Detail when user clicks a collection (GET /api/public/collections/{id})
   const { data: collectionDetailData, isLoading: isLoadingCollectionDetail } =
     useQuery({
       queryKey: ["public-collection-detail", selectedCollectionId],
@@ -120,13 +149,17 @@ export default function InfluencerPage({ username }: { username: string }) {
     setPage(newPage);
     router.push(`/${username}?page=${newPage}`, { scroll: false });
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-      document.body.scrollTop = 0;
-      document.documentElement.scrollTop = 0;
+      const tabsEl = document.getElementById("storefront-tabs-section");
+      if (tabsEl) {
+        tabsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      }
     }
   };
 
   const handleTabChange = (tab: TabType) => {
+    setSearchQuery("");
     setActiveTab(tab);
     setPage(1);
     router.push(`/${username}`, { scroll: false });
@@ -207,6 +240,30 @@ export default function InfluencerPage({ username }: { username: string }) {
     }
   }
 
+  // Extract search results products list
+  const rawSearchProducts = searchData?.data?.products;
+  let searchProductsList: Product[] = [];
+  let searchMeta:
+    | { current_page: number; last_page: number; total: number }
+    | undefined = undefined;
+
+  if (Array.isArray(rawSearchProducts)) {
+    searchProductsList = rawSearchProducts;
+  } else if (rawSearchProducts && typeof rawSearchProducts === "object") {
+    const rawSP = rawSearchProducts as Record<string, unknown>;
+    searchProductsList = Array.isArray(rawSP.data)
+      ? (rawSP.data as Product[])
+      : [];
+    if (rawSP.meta && typeof rawSP.meta === "object") {
+      const rawMeta = rawSP.meta as Record<string, number>;
+      searchMeta = {
+        current_page: Number(rawMeta.current_page || 1),
+        last_page: Number(rawMeta.last_page || 1),
+        total: Number(rawMeta.total || 0),
+      };
+    }
+  }
+
   // Get dedicated featured list if available from featuredData or fallback to profile data
   const rawFeaturedProducts = featuredData?.data?.products || featured_products;
   const featuredList: Product[] = Array.isArray(rawFeaturedProducts)
@@ -223,24 +280,21 @@ export default function InfluencerPage({ username }: { username: string }) {
       ? (rawTrendingProducts as any).data
       : productsList.filter((p) => Boolean(p.is_trending));
 
-  const hasTrending =
-    trendingList.length > 0 ||
-    trending_products.length > 0 ||
-    productsList.some((p) => Boolean(p.is_trending));
-
-  const hasFeatured =
-    featuredList.length > 0 ||
-    featured_products.length > 0 ||
-    productsList.some((p) => Boolean(p.is_featured));
-
-  // Determine active products list per active tab (All, Trending, Featured)
+  // Determine active products list per active tab/search state
   let activeProducts: Product[] = [];
   let showPagination = false;
-  const isCurrentTabLoading =
-    (activeTab === "featured" && isFeaturedLoading) ||
-    (activeTab === "trending" && isTrendingLoading);
+  let activeMeta = meta;
 
-  if (activeTab === "trending") {
+  const isCurrentTabLoading =
+    (isSearching && isSearchLoading) ||
+    (!isSearching && activeTab === "featured" && isFeaturedLoading) ||
+    (!isSearching && activeTab === "trending" && isTrendingLoading);
+
+  if (isSearching) {
+    activeProducts = searchProductsList;
+    showPagination = Boolean(searchMeta && searchMeta.last_page > 1);
+    activeMeta = searchMeta;
+  } else if (activeTab === "trending") {
     activeProducts = trendingList;
     showPagination = false;
   } else if (activeTab === "featured") {
@@ -249,6 +303,7 @@ export default function InfluencerPage({ username }: { username: string }) {
   } else {
     activeProducts = productsList;
     showPagination = Boolean(meta && meta.last_page > 1);
+    activeMeta = meta;
   }
 
   // Extract Collections list safely
@@ -262,24 +317,49 @@ export default function InfluencerPage({ username }: { username: string }) {
   const activeCollectionDetail = collectionDetailData?.data;
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-16 pt-4 sm:pt-0">
+    <main className="min-h-screen bg-background text-foreground pb-16 pt-0">
       
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
-      {/* 2. Navigation Tab Pills: All, Trending, Featured (Only rendered if Trending / Featured products exist) */}
-      {(hasTrending || hasFeatured) && (
-        <div
-          id="storefront-tabs-section"
-          className="bg-background pt-3 pb-2 border-b border-border/40"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* 2. Mobile Search Bar: Positioned below Influencer Bio on Mobile */}
+      <div className="sm:hidden px-4 py-3 bg-background border-b border-border/40">
+        <div className="relative flex items-center w-full">
+          <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search products..."
+            className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
+          />
+          {searchQuery ? (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
+              title="Clear search"
+              aria-label="Clear search"
+            >
+              <LuX className="size-4" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* 3. Navigation Tab Pills & Laptop Search Bar (Side by side on laptop/desktop) */}
+      <div
+        id="storefront-tabs-section"
+        className="bg-background pt-3 pb-2 border-b border-border/40 sticky top-0 sm:static z-20 sm:z-auto"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Tabs: All, Trending, Featured */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
               {/* All Tab */}
               <button
                 onClick={() => handleTabChange("all")}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === "all"
+                  activeTab === "all" && !isSearching
                     ? "border border-foreground bg-background text-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                 }`}
@@ -287,39 +367,71 @@ export default function InfluencerPage({ username }: { username: string }) {
                 All
               </button>
 
-              {/* Trending Tab - Only if trending products exist */}
-              {hasTrending && (
-                <button
-                  onClick={() => handleTabChange("trending")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === "trending"
-                      ? "border border-foreground bg-background text-foreground shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                  }`}
-                >
-                  Trending
-                </button>
-              )}
+              {/* Trending Tab */}
+              <button
+                onClick={() => handleTabChange("trending")}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === "trending" && !isSearching
+                    ? "border border-foreground bg-background text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                }`}
+              >
+                Trending
+              </button>
 
-              {/* Featured Tab - Only if featured products exist */}
-              {hasFeatured && (
+              {/* Featured Tab */}
+              <button
+                onClick={() => handleTabChange("featured")}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === "featured" && !isSearching
+                    ? "border border-foreground bg-background text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                }`}
+              >
+                Featured
+              </button>
+
+              {/* Active Search Tag Pill (if searching) */}
+              {isSearching && (
+                <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary border border-primary/20 shrink-0">
+                  <LuSearch className="size-3" />
+                  <span className="truncate max-w-[140px]">&ldquo;{debouncedQuery}&rdquo;</span>
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="hover:text-primary-foreground hover:bg-primary/80 rounded-full p-0.5 ml-0.5 cursor-pointer"
+                    title="Clear search"
+                  >
+                    <LuX className="size-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Laptop / Desktop Search Bar: On side of All, Trending, Featured */}
+            <div className="hidden sm:flex relative items-center max-w-xs w-full">
+              <LuSearch className="absolute left-3 size-3.5 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full rounded-full border border-border bg-muted/30 py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+              />
+              {searchQuery && (
                 <button
-                  onClick={() => handleTabChange("featured")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === "featured"
-                      ? "border border-foreground bg-background text-foreground shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                  }`}
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                  title="Clear search"
                 >
-                  Featured
+                  <LuX className="size-3" />
                 </button>
               )}
             </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* 3. Product Catalog Grid */}
+      {/* 4. Product Catalog Grid */}
       <section className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-12">
         {isCurrentTabLoading ? (
           <ProductGridSkeleton count={8} />
@@ -327,13 +439,13 @@ export default function InfluencerPage({ username }: { username: string }) {
           <>
             <ProductGrid products={activeProducts} hideHeader />
 
-            {/* Pagination Controls - ONLY for All Products tab */}
-            {activeTab === "all" && showPagination && meta && (
+            {/* Pagination Controls - for All Products or Search Results */}
+            {showPagination && activeMeta && (
               <div className="mt-8 px-4 sm:px-0">
                 <Pagination
-                  currentPage={meta.current_page}
-                  totalPages={meta.last_page}
-                  totalItems={meta.total}
+                  currentPage={activeMeta.current_page}
+                  totalPages={activeMeta.last_page}
+                  totalItems={activeMeta.total}
                   onPageChange={handlePageChange}
                 />
               </div>
@@ -345,19 +457,32 @@ export default function InfluencerPage({ username }: { username: string }) {
               <LuPackage className="size-7" />
             </div>
             <h3 className="text-base font-semibold text-foreground">
-              {activeTab === "all"
-                ? "No Products Found"
-                : activeTab === "trending"
-                  ? "No Trending Products"
-                  : "No Featured Products"}
+              {isSearching
+                ? "No Search Results"
+                : activeTab === "all"
+                  ? "No Products Found"
+                  : activeTab === "trending"
+                    ? "No Trending Products"
+                    : "No Featured Products"}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground max-w-xs leading-relaxed">
-              {activeTab === "all"
-                ? "No product items are currently available on this storefront."
-                : activeTab === "trending"
-                  ? "This creator hasn't marked any items as trending yet."
-                  : "This creator hasn't marked any items as featured yet."}
+              {isSearching
+                ? `No products found matching "${debouncedQuery}". Try another search term.`
+                : activeTab === "all"
+                  ? "No product items are currently available on this storefront."
+                  : activeTab === "trending"
+                    ? "This creator hasn't marked any items as trending yet."
+                    : "This creator hasn't marked any items as featured yet."}
             </p>
+            {isSearching && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer"
+              >
+                <LuX className="size-3.5" />
+                <span>Clear Search</span>
+              </button>
+            )}
           </div>
         )}
       </section>

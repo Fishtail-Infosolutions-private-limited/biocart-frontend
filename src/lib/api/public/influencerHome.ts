@@ -108,6 +108,29 @@ export const getPublicCollections = async (
 };
 
 /**
+ * Public: Search products for an influencer
+ * GET /api/influencers/{username}/search?q={q}&page={page}&per_page={per_page}
+ */
+export const searchInfluencerProducts = async (params: {
+  username: string;
+  q: string;
+  page?: number;
+  per_page?: number;
+}): Promise<StorefrontResponse> => {
+  const response = await axiosInstance.get<StorefrontResponse>(
+    `/influencers/${params.username}/search`,
+    {
+      params: {
+        q: params.q,
+        page: params.page || 1,
+        per_page: params.per_page || 12,
+      },
+    }
+  );
+  return response.data;
+};
+
+/**
  * Public: Get single collection with its products
  * GET /api/public/collections/{id}
  */
