@@ -51,6 +51,8 @@ export interface ProductCategory {
   id: number;
   name: string;
   slug: string;
+  icon?: string | null;
+  logo?: string | null;
 }
 
 export interface SingleProduct extends Product {
