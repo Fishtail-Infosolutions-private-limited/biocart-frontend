@@ -468,7 +468,7 @@ export default function InfluencerPage({ username }: { username: string }) {
                   {activeCollectionDetail.products.map((product: Product) => (
                     <div
                       key={product.id}
-                      className="[&>article]:rounded-2xl [&>article]:border [&>article]:border-border/80 [&>article]:shadow-xs"
+                      className="[&>article]:border [&>article]:border-border/80 [&>article]:shadow-xs"
                     >
                       <ProductCard product={product} />
                     </div>

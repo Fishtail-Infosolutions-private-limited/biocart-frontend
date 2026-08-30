@@ -53,16 +53,16 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   };
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md">
-      {/* Invisible Link Overlay to Single Product Page */}
+    <article className="group relative flex flex-col justify-between rounded-none border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md cursor-pointer">
+      {/* Clickable Overlay covering the entire card */}
       <Link
         href={productUrl}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-10"
         aria-label={product.title}
       />
 
-      {/* Top Header: Share Button (Top Right) */}
-      <div className="relative z-10 flex items-center justify-end mb-1">
+      {/* Top Header: Share Button (Top Right, z-20 to stay above link overlay) */}
+      <div className="relative z-20 flex items-center justify-end mb-1">
         <button
           onClick={handleShareProduct}
           className="flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground cursor-pointer shrink-0 ml-auto"
@@ -95,15 +95,16 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content: Title, Short Description, Price */}
+      {/* Content: Title, Category, Price */}
       <div className="mt-2 flex flex-col gap-0.5">
         <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
           {product.title}
         </h3>
 
-        {product.short_description && (
-          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
-            {product.short_description}
+        {/* Category instead of short_description */}
+        {product.category?.name && (
+          <p className="text-[11px] font-medium text-muted-foreground line-clamp-1 mt-0.5 leading-normal">
+            {product.category.name}
           </p>
         )}
 

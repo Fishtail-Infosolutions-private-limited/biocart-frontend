@@ -219,9 +219,9 @@ export default function ProductDetailPreviewModal({
                 </span>
               </div>
 
-              {/* Brand Name Header */}
-              <h1 className="text-sm sm:text-base font-bold tracking-widest text-foreground uppercase truncate max-w-[200px] sm:max-w-[400px] text-center">
-                {brandName}
+              {/* Product Name Header */}
+              <h1 className="text-xs sm:text-sm font-semibold tracking-normal text-foreground truncate max-w-[200px] sm:max-w-[400px] text-center">
+                {product.title || "Product Details"}
               </h1>
 
               {/* Share Button */}
@@ -437,7 +437,7 @@ export default function ProductDetailPreviewModal({
                       </h3>
                     </div>
                     <div
-                      className="product-rich-text leading-relaxed break-words"
+                      className="product-rich-text leading-relaxed break-words text-justify"
                       dangerouslySetInnerHTML={{
                         __html: product.full_description,
                       }}
