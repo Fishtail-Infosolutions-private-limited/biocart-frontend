@@ -130,10 +130,10 @@ export function MultiImageUpload({
         <button
           type="button"
           onClick={() => setIsUrlMode(!isUrlMode)}
-          className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0 whitespace-nowrap ml-auto"
         >
           <LuLink className="size-3" />
-          {isUrlMode ? "Upload Files" : "Add by URL"}
+          <span>{isUrlMode ? "Upload Files" : "Add by URL"}</span>
         </button>
       </div>
 

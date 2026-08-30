@@ -1351,29 +1351,21 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   {user.name}
                 </h1>
 
-                {/* Role Switch Dropdown / Badge */}
-                <div className="relative inline-flex items-center">
-                  <select
-                    value={user.role}
-                    disabled={isSelf || updateRoleMutation.isPending}
-                    onChange={(e) =>
-                      handleRoleChange(e.target.value as "admin" | "influencer")
-                    }
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-semibold border-0 focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed ${
-                      user.role === "admin"
-                        ? "bg-blue-500/10 text-blue-600"
-                        : "bg-purple-500/10 text-purple-600"
-                    }`}
-                    title={
-                      isSelf
-                        ? "You cannot change your own role."
-                        : "Click to change user role"
-                    }
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="influencer">Influencer</option>
-                  </select>
-                </div>
+                {/* Role Badge */}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    user.role === "admin"
+                      ? "bg-blue-500/10 text-blue-600"
+                      : "bg-purple-500/10 text-purple-600"
+                  }`}
+                >
+                  {user.role === "admin" ? (
+                    <LuShieldCheck className="size-3" />
+                  ) : (
+                    <LuSparkles className="size-3" />
+                  )}
+                  <span className="capitalize">{user.role}</span>
+                </span>
 
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${

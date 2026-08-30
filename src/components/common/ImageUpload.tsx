@@ -251,7 +251,7 @@ export function ImageUpload({
     <div className={`flex flex-col gap-2 ${className}`}>
       {label && (
         <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <label className="text-xs font-semibold text-foreground">
               {label}
             </label>
@@ -265,10 +265,10 @@ export function ImageUpload({
           <button
             type="button"
             onClick={() => setIsUrlMode(!isUrlMode)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0 whitespace-nowrap ml-auto"
           >
             <LuLink className="size-3" />
-            {isUrlMode ? "Upload File" : "Paste URL"}
+            <span>{isUrlMode ? "Upload File" : "Paste URL"}</span>
           </button>
         </div>
       )}
