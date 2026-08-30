@@ -44,34 +44,44 @@ export async function POST(request: NextRequest) {
     const filename = `${uniqueSuffix}.webp`;
     const filePath = path.join(UPLOAD_DIR, filename);
 
-    // Process image with Sharp:
-    // 1. Auto-rotate based on EXIF
-    // 2. Resize with a max bounds of 2000x2000 (without enlarging smaller images)
-    // 3. Compress and convert to modern WebP format
+    const originalSize = buffer.length;
+
+    // Process & Compress image with Sharp:
+    // 1. Auto-rotate based on EXIF orientation metadata
+    // 2. Resize with a max bounding box of 1920x1920 (without enlarging smaller images)
+    // 3. Apply advanced lossy WebP compression with maximum CPU effort (6) and smart chroma subsampling
     const processedBuffer = await sharp(buffer)
       .rotate()
       .resize({
-        width: 2000,
-        height: 2000,
+        width: 1920,
+        height: 1920,
         fit: "inside",
         withoutEnlargement: true,
       })
       .webp({
-        quality: 82,
-        effort: 4,
+        quality: 80, // Optimal quality-to-size ratio (recommended by Web.dev/Google Lighthouse)
+        effort: 6, // Maximum compression effort (0-6) for smallest file size
+        smartSubsample: true, // High quality chroma subsampling for text and sharp edges
       })
       .toBuffer();
 
+    const compressedSize = processedBuffer.length;
+    const compressionSavedPercent = Math.round(
+      ((originalSize - compressedSize) / originalSize) * 100
+    );
+
     await writeFile(filePath, processedBuffer);
 
-    // Return the public URL path
+    // Return the public URL path and compression stats
     const publicUrl = `/user-uploads/${filename}`;
 
     return NextResponse.json({
       success: true,
       url: publicUrl,
-      size: processedBuffer.length,
       format: "webp",
+      originalSize,
+      compressedSize,
+      savedPercent: `${compressionSavedPercent}%`,
     });
   } catch (error: any) {
     console.error("Error processing image upload:", error);
