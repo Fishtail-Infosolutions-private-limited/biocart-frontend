@@ -1,6 +1,7 @@
 "use client";
 
 import { Product } from "@/lib/types";
+import Image from "next/image";
 import { LuCheck, LuShare2, LuShoppingCart } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
@@ -10,9 +11,10 @@ import { shareOrCopyUrl, getProductUrl } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
+  priority?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, priority = false }: ProductCardProps) {
   const [copiedShare, setCopiedShare] = useState(false);
 
   const price = parseFloat(product.price || "0");
@@ -28,34 +30,31 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const imagesList = Array.isArray(product.images) ? product.images : [];
   const primaryImage = imagesList.find((img) => Boolean(img)) || null;
+
   const productUrl = getProductUrl(product);
 
   const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (typeof window === "undefined") return;
-    const fullUrl = `${window.location.origin}${productUrl}`;
 
-    const result = await shareOrCopyUrl({
+    const success = await shareOrCopyUrl({
       title: product.title,
-      text: product.short_description || product.title,
-      url: fullUrl,
+      text:
+        product.short_description ||
+        `Check out ${product.title} on ${product.influencer?.name || "our"}'s storefront!`,
+      url: productUrl,
     });
 
-    if (result === "copied") {
+    if (success) {
       setCopiedShare(true);
       toast.success("Product link copied!");
       setTimeout(() => setCopiedShare(false), 2000);
-    } else if (result === "shared") {
-      // Native share completed
-    } else {
-      toast.error("Failed to copy link");
     }
   };
 
   return (
-    <article className="group relative flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3.5 sm:p-4 transition-all duration-200 sm:rounded-2xl sm:hover:border-primary/40 sm:hover:shadow-md sm:hover:-translate-y-1">
-      {/* Clickable Card Link Overlay */}
+    <article className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md">
+      {/* Invisible Link Overlay to Single Product Page */}
       <Link
         href={productUrl}
         className="absolute inset-0 z-0"
@@ -81,11 +80,13 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Centered Image Container */}
       <div className="relative aspect-square w-full overflow-hidden flex items-center justify-center p-2 sm:p-2.5">
         {primaryImage ? (
-          <img
+          <Image
             src={primaryImage}
             alt={product.title}
+            fill
+            priority={priority}
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
           />
         ) : (
           <div className="flex size-16 items-center justify-center rounded-xl bg-muted text-muted-foreground/40">

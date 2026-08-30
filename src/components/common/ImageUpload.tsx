@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { uploadImage, deleteImage } from "@/lib/upload";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -102,8 +102,8 @@ export function ImageUpload({
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size must be under 10MB.");
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("File size must be under 15MB.");
       return;
     }
 
@@ -149,17 +149,24 @@ export function ImageUpload({
         return;
       }
 
-      // 2. Upload to Cloudinary
+      // 2. Upload locally with Sharp WebP compression
       setIsUploading(true);
-      setUploadProgress(10);
+      setUploadProgress(15);
 
-      const uploadedUrl = await uploadToCloudinary(file, (percent) => {
+      const oldImageToDelete = value;
+
+      const uploadedUrl = await uploadImage(file, (percent) => {
         setUploadProgress(percent);
       });
 
+      // If there was an old image replaced, clean it up from storage
+      if (oldImageToDelete && oldImageToDelete !== uploadedUrl) {
+        deleteImage(oldImageToDelete);
+      }
+
       onChange(uploadedUrl);
       setUrlInput(uploadedUrl);
-      toast.success("Image uploaded successfully!");
+      toast.success("Image uploaded & optimized (WebP) successfully!");
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error ? err.message : "Image upload failed.";
@@ -233,6 +240,9 @@ export function ImageUpload({
   };
 
   const handleRemove = () => {
+    if (value) {
+      deleteImage(value);
+    }
     onChange("");
     setUrlInput("");
   };

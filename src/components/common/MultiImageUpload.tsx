@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uploadToCloudinary } from "@/lib/cloudinary";
+import { uploadImage, deleteImage } from "@/lib/upload";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -44,14 +44,15 @@ export function MultiImageUpload({
     if (!files || files.length === 0) return;
 
     const fileList = Array.from(files);
+    const newUploadedUrls: string[] = [];
 
     for (const file of fileList) {
       if (!file.type.startsWith("image/")) {
         toast.error(`"${file.name}" is not a valid image file.`);
         continue;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error(`"${file.name}" exceeds 10MB limit.`);
+      if (file.size > 15 * 1024 * 1024) {
+        toast.error(`"${file.name}" exceeds 15MB limit.`);
         continue;
       }
 
@@ -59,19 +60,23 @@ export function MultiImageUpload({
         setIsUploading(true);
         setUploadProgress(15);
 
-        const uploadedUrl = await uploadToCloudinary(file, (percent) => {
+        const uploadedUrl = await uploadImage(file, (percent) => {
           setUploadProgress(percent);
         });
 
-        onChange([...validImages, uploadedUrl]);
-        toast.success("Image uploaded successfully!");
+        newUploadedUrls.push(uploadedUrl);
+        toast.success(`"${file.name}" uploaded & converted to WebP!`);
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : "Upload failed.";
-        toast.error("Image upload failed", { description: errorMsg });
+        toast.error(`Upload failed for "${file.name}"`, { description: errorMsg });
       } finally {
         setIsUploading(false);
         setUploadProgress(0);
       }
+    }
+
+    if (newUploadedUrls.length > 0) {
+      onChange([...validImages, ...newUploadedUrls]);
     }
 
     // Reset input
@@ -91,6 +96,10 @@ export function MultiImageUpload({
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
+    const imageToDelete = validImages[indexToRemove];
+    if (imageToDelete) {
+      deleteImage(imageToDelete);
+    }
     const updated = validImages.filter((_, idx) => idx !== indexToRemove);
     onChange(updated);
   };
