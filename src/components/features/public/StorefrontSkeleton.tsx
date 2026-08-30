@@ -4,7 +4,7 @@ export function ProductGridSkeleton({ count = 10 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3 sm:p-3.5 shadow-2xs space-y-2.5"
+          className="flex flex-col justify-between border-r border-b sm:border border-border/80 bg-card p-3 sm:p-3.5 shadow-2xs space-y-2.5 rounded-none sm:rounded-2xl"
         >
           {/* Share Icon Placeholder */}
           <div className="flex justify-end mb-1">

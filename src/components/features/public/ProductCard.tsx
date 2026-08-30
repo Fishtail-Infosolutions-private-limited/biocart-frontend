@@ -53,11 +53,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   };
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-none border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md cursor-pointer">
+    <article className="group relative flex flex-col justify-between rounded-none sm:rounded-2xl border border-border bg-card p-3 sm:p-3.5 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:shadow-md cursor-pointer">
       {/* Clickable Overlay covering the entire card */}
       <Link
         href={productUrl}
-        className="absolute inset-0 z-10"
+        className="absolute inset-0 z-10 rounded-none sm:rounded-2xl"
         aria-label={product.title}
       />
 
