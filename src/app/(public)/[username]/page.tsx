@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { InfluencerPage } from "@/components";
-import { StorefrontSkeleton } from "@/components/features/public";
+import InfluencerPage from "@/components/pages/public/influencerPage";
+import { StorefrontSkeleton } from "@/components/features/public/StorefrontSkeleton";
 
 type Props = {
   params: Promise<{

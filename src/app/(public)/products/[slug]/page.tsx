@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { SingleProductPage, ProductDetailSkeleton } from "@/components/pages/public";
+import SingleProductPage, { ProductDetailSkeleton } from "@/components/pages/public/singleProductPage";
 
 type Props = {
   params: Promise<{

@@ -13,6 +13,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
+import { getImageUrl } from "@/lib/utils";
 
 interface InfluencerHeroProps {
   influencer: Influencer;
@@ -46,7 +47,8 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
   };
 
   const profile = influencer.profile;
-  const coverImage = profile?.cover_image;
+  const coverImage = getImageUrl(profile?.cover_image);
+  const avatarImage = getImageUrl(influencer.avatar);
   const socialLinks = profile?.social_links || {};
   const hasSocials = Object.values(socialLinks).some((v) => Boolean(v));
 
@@ -57,9 +59,9 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
         {/* Avatar + Info */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative size-16 shrink-0 overflow-hidden rounded-full border-2 border-border bg-muted shadow-xs">
-            {influencer.avatar ? (
+            {avatarImage ? (
               <Image
-                src={influencer.avatar}
+                src={avatarImage}
                 alt={influencer.name}
                 width={64}
                 height={64}
@@ -127,9 +129,9 @@ export function InfluencerHero({ influencer }: InfluencerHeroProps) {
             <div className="flex items-start gap-5 lg:gap-6 min-w-0 flex-1">
               {/* Overlapping Avatar */}
               <div className="relative -mt-14 md:-mt-16 lg:-mt-8 size-24 md:size-28 lg:size-32 shrink-0 overflow-hidden rounded-full border-4 border-background bg-card shadow-xl ring-1 ring-border/40 z-10">
-                {influencer.avatar ? (
+                {avatarImage ? (
                   <Image
-                    src={influencer.avatar}
+                    src={avatarImage}
                     alt={influencer.name}
                     width={128}
                     height={128}
