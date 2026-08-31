@@ -33,6 +33,7 @@ import {
   LuSun,
   LuMoon,
   LuSearch,
+  LuRefreshCw,
 } from "react-icons/lu";
 import {
   FaInstagram,
@@ -49,6 +50,14 @@ export default function InfluencerPage({ username }: { username: string }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
+  const decodedUsername = (() => {
+    try {
+      return decodeURIComponent(username);
+    } catch {
+      return username;
+    }
+  })();
 
   useEffect(() => {
     setMounted(true);
@@ -96,9 +105,12 @@ export default function InfluencerPage({ username }: { username: string }) {
   }, [searchParams]);
 
   // 1. Fetch Influencer Profile & All Products (Paginated endpoint: /api/influencers/{username}/profile?page={page})
-  const { data, isLoading, isError, error } = useQuery<StorefrontResponse>({
+  const { data, isLoading, isError, error, refetch, isRefetching } = useQuery<StorefrontResponse>({
     queryKey: ["influencer-home", username, page],
     queryFn: () => influencerHome({ username, page }),
+    refetchOnWindowFocus: false,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 2. Fetch Featured Products (endpoint: /api/influencers/{username}/featured)
@@ -106,6 +118,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["influencer-featured", username],
     queryFn: () => getInfluencerFeatured(username),
     enabled: activeTab === "featured" && !debouncedQuery,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 3. Fetch Trending Products (endpoint: /api/influencers/{username}/trending)
@@ -113,6 +127,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["influencer-trending", username],
     queryFn: () => getInfluencerTrending(username),
     enabled: activeTab === "trending" && !debouncedQuery,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 4. Search Products (endpoint: /api/influencers/{username}/search?q={q}&page={page})
@@ -127,6 +143,8 @@ export default function InfluencerPage({ username }: { username: string }) {
         per_page: 12,
       }),
     enabled: isSearching,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000,
   });
 
   // 5. Fetch Influencer Collections - Executed AFTER products/profile are fetched
@@ -134,7 +152,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["public-collections", username],
     queryFn: () => getPublicCollections(username),
     enabled: !isLoading && Boolean(data?.data),
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   // 6. Fetch Single Collection Detail when user clicks a collection (GET /api/public/collections/{id})
@@ -143,6 +162,7 @@ export default function InfluencerPage({ username }: { username: string }) {
       queryKey: ["public-collection-detail", selectedCollectionId],
       queryFn: () => getPublicCollection(selectedCollectionId!),
       enabled: Boolean(selectedCollectionId),
+      refetchOnWindowFocus: false,
     });
 
   const handlePageChange = (newPage: number) => {
@@ -162,7 +182,6 @@ export default function InfluencerPage({ username }: { username: string }) {
     setSearchQuery("");
     setActiveTab(tab);
     setPage(1);
-    router.push(`/${username}`, { scroll: false });
   };
 
   if (isLoading) {
@@ -171,29 +190,33 @@ export default function InfluencerPage({ username }: { username: string }) {
 
   // Error State / 404
   if (isError || !data?.success) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorMsg =
-      (error as any)?.response?.data?.message || "Influencer not found.";
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-4">
-          <LuUserX className="size-8" />
+      <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 text-center select-none">
+        {/* Big 404 Text */}
+        <div className="mb-2 flex items-center justify-center">
+          <span className="text-7xl sm:text-8xl md:text-9xl font-black tracking-widest text-muted-foreground/30 font-mono select-none">
+            404
+          </span>
         </div>
-        <h2 className="text-xl font-semibold text-foreground">
+
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           Influencer Not Found
-        </h2>
-        <p className="mt-1.5 max-w-sm text-xs text-muted-foreground leading-relaxed">
-          {errorMsg} The handle{" "}
-          <strong className="text-foreground">@{username}</strong> does not
-          exist or has been deactivated.
+        </h1>
+        <p className="mt-2 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          The handle <strong className="text-foreground font-semibold">@{decodedUsername}</strong> does not exist or has been deactivated.
         </p>
-        <Link
-          href="/search"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
-        >
-          <LuArrowLeft className="size-4" />
-          <span>Explore All Storefronts</span>
-        </Link>
+
+        {/* Try Again Button */}
+        <div className="mt-6">
+          <button
+            onClick={() => refetch()}
+            disabled={isRefetching}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-70 cursor-pointer"
+          >
+            <LuRefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
+            <span>{isRefetching ? "Retrying..." : "Try Again"}</span>
+          </button>
+        </div>
       </div>
     );
   }
