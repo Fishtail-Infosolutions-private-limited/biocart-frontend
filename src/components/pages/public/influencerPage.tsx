@@ -349,17 +349,32 @@ export default function InfluencerPage({ username }: { username: string }) {
       <div className="sm:hidden px-4 py-3 bg-background border-b border-border/40">
         <div className="flex items-center gap-2.5 w-full">
           {/* Search Input Container */}
-          <div className="relative flex items-center flex-1 min-w-0">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              (document.activeElement as HTMLElement)?.blur();
+            }}
+            action=""
+            className="relative flex items-center flex-1 min-w-0"
+          >
             <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
             <input
-              type="text"
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  (e.target as HTMLElement).blur();
+                }
+              }}
               placeholder="Search products..."
-              className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
+              className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-[16px] text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs [appearance:none] [&::-webkit-search-decoration]:hidden [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden"
             />
             {searchQuery ? (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
                 title="Clear search"
@@ -368,10 +383,11 @@ export default function InfluencerPage({ username }: { username: string }) {
                 <LuX className="size-4" />
               </button>
             ) : null}
-          </div>
+          </form>
 
           {/* Dark Mode Toggle Button: On right side of mobile search bar */}
           <button
+            type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-muted/40 text-foreground hover:bg-muted active:scale-90 transition-all shadow-2xs cursor-pointer"
             aria-label="Toggle theme"
@@ -445,17 +461,30 @@ export default function InfluencerPage({ username }: { username: string }) {
             </div>
 
             {/* Laptop / Desktop Search Bar: On side of All, Trending, Featured */}
-            <div className="hidden sm:flex relative items-center max-w-xs w-full">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                (document.activeElement as HTMLElement)?.blur();
+              }}
+              className="hidden sm:flex relative items-center max-w-xs w-full"
+            >
               <LuSearch className="absolute left-3 size-3.5 text-muted-foreground pointer-events-none" />
               <input
                 type="text"
+                enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    (e.target as HTMLElement).blur();
+                  }
+                }}
                 placeholder="Search products..."
                 className="w-full rounded-full border border-border bg-muted/30 py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-2.5 flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
                   title="Clear search"
@@ -463,7 +492,7 @@ export default function InfluencerPage({ username }: { username: string }) {
                   <LuX className="size-3" />
                 </button>
               )}
-            </div>
+            </form>
           </div>
         </div>
       </div>
