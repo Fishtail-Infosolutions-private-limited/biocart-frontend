@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { uploadImage, deleteImage } from "@/lib/upload";
+import { getImageUrl, handleImageError } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -204,13 +205,10 @@ export function MultiImageUpload({
               {/* Image Preview */}
               <div className="relative aspect-square w-full overflow-hidden bg-muted">
                 <img
-                  src={url}
+                  src={getImageUrl(url) || url}
                   alt={`Product Image ${index + 1}`}
                   className="h-full w-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      "https://via.placeholder.com/200?text=Invalid+Image";
-                  }}
+                  onError={handleImageError}
                 />
 
                 {/* Primary Tag */}

@@ -13,6 +13,7 @@ import ImageUpload from "@/components/common/ImageUpload";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
+import { getImageUrl, handleImageError } from "@/lib/utils";
 import {
   LuImage,
   LuPlus,
@@ -222,13 +223,10 @@ export default function AdminBannersPage() {
               <div className="relative aspect-[21/9] w-full overflow-hidden bg-muted">
                 {banner.image_url ? (
                   <img
-                    src={banner.image_url}
+                    src={getImageUrl(banner.image_url) || banner.image_url}
                     alt={banner.title}
                     className="h-full w-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        "https://via.placeholder.com/600x250?text=Invalid+Image+URL";
-                    }}
+                    onError={handleImageError}
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-muted-foreground">
