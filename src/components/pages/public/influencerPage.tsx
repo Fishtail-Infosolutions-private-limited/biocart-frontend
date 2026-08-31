@@ -345,27 +345,41 @@ export default function InfluencerPage({ username }: { username: string }) {
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
-      {/* 2. Mobile Search Bar: Positioned below Influencer Bio on Mobile */}
+      {/* 2. Mobile Search Bar & Theme Toggle: Positioned below Influencer Bio on Mobile */}
       <div className="sm:hidden px-4 py-3 bg-background border-b border-border/40">
-        <div className="relative flex items-center w-full">
-          <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search products..."
-            className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
-          />
-          {searchQuery ? (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
-              title="Clear search"
-              aria-label="Clear search"
-            >
-              <LuX className="size-4" />
-            </button>
-          ) : null}
+        <div className="flex items-center gap-2.5 w-full">
+          {/* Search Input Container */}
+          <div className="relative flex items-center flex-1 min-w-0">
+            <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products..."
+              className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
+            />
+            {searchQuery ? (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <LuX className="size-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Dark Mode Toggle Button: On right side of mobile search bar */}
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-muted/40 text-foreground hover:bg-muted active:scale-90 transition-all shadow-2xs cursor-pointer"
+            aria-label="Toggle theme"
+            title="Toggle theme"
+          >
+            <LuSun className="size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
+            <LuMoon className="absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
+          </button>
         </div>
       </div>
 
@@ -671,87 +685,73 @@ export default function InfluencerPage({ username }: { username: string }) {
         </div>
       )}
 
-      {/* 6. Mobile Only Footer: Social Links + Dark Mode Toggle (Hidden on sm/desktop) */}
-      <footer className="sm:hidden mt-8 px-4 pb-12 pt-4 flex items-center justify-center">
-        <div className="flex items-center gap-3.5">
-          {/* Social Links Dock on Mobile (Colorful Platform Theme Badges) */}
-          {hasSocials && (
-            <div className="flex items-center gap-2 rounded-full border border-border/80 bg-card/95 p-2 shadow-xs backdrop-blur-md">
-              {socialLinks.instagram && (
-                <a
-                  href={socialLinks.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="Instagram"
-                  aria-label="Instagram"
-                >
-                  <FaInstagram className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.youtube && (
-                <a
-                  href={socialLinks.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="YouTube"
-                  aria-label="YouTube"
-                >
-                  <FaYoutube className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.twitter && (
-                <a
-                  href={socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="X"
-                  aria-label="X"
-                >
-                  <FaXTwitter className="size-4" />
-                </a>
-              )}
-              {socialLinks.tiktok && (
-                <a
-                  href={socialLinks.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="TikTok"
-                  aria-label="TikTok"
-                >
-                  <FaTiktok className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.facebook && (
-                <a
-                  href={socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="Facebook"
-                  aria-label="Facebook"
-                >
-                  <FaFacebookF className="size-4" />
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* Theme Toggle Button (Separated by horizontal gap) */}
-          <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="relative flex size-10.5 items-center justify-center rounded-full border border-border/80 bg-card/95 text-foreground hover:bg-muted active:scale-90 transition-all shadow-xs backdrop-blur-md cursor-pointer"
-            aria-label="Toggle theme"
-            title="Toggle theme"
-          >
-            <LuSun className="size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
-            <LuMoon className="absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
-          </button>
-        </div>
-      </footer>
+      {/* 6. Mobile Only Footer: Social Links (Hidden on sm/desktop) */}
+      {hasSocials && (
+        <footer className="sm:hidden mt-8 px-4 pb-12 pt-4 flex items-center justify-center">
+          <div className="flex items-center gap-2 rounded-full border border-border/80 bg-card/95 p-2 shadow-xs backdrop-blur-md">
+            {socialLinks.instagram && (
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="Instagram"
+                aria-label="Instagram"
+              >
+                <FaInstagram className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.youtube && (
+              <a
+                href={socialLinks.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="YouTube"
+                aria-label="YouTube"
+              >
+                <FaYoutube className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.twitter && (
+              <a
+                href={socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="X"
+                aria-label="X"
+              >
+                <FaXTwitter className="size-4" />
+              </a>
+            )}
+            {socialLinks.tiktok && (
+              <a
+                href={socialLinks.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="TikTok"
+                aria-label="TikTok"
+              >
+                <FaTiktok className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.facebook && (
+              <a
+                href={socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="Facebook"
+                aria-label="Facebook"
+              >
+                <FaFacebookF className="size-4" />
+              </a>
+            )}
+          </div>
+        </footer>
+      )}
     </main>
   );
 }
