@@ -95,7 +95,7 @@ function AdminProductsContent() {
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
-    store_name: "",
+    store_name: "Official Website",
     store_logo: "",
     affiliate_url: "",
     is_primary: false,
@@ -238,7 +238,7 @@ function AdminProductsContent() {
       toast.success(res.message || "Affiliate link created!");
       refetchAffiliateLinks();
       setAffiliateForm({
-        store_name: "",
+        store_name: "Official Website",
         store_logo: "",
         affiliate_url: "",
         is_primary: false,

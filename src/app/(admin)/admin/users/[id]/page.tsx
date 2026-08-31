@@ -471,7 +471,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
-    store_name: "",
+    store_name: "Official Website",
     store_logo: "",
     affiliate_url: "",
     is_primary: false,
@@ -853,7 +853,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
       toast.success(res.message || "Affiliate link added!");
       refetchAffiliateLinks();
       setAffiliateForm({
-        store_name: "",
+        store_name: "Official Website",
         store_logo: "",
         affiliate_url: "",
         is_primary: false,
