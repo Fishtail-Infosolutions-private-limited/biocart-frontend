@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TopInfluencer } from "@/lib/types";
 import { LuArrowRight } from "react-icons/lu";
+import { getImageUrl, handleImageError } from "@/lib/utils";
 
 interface TopInfluencersProps {
   influencers: TopInfluencer[];
@@ -35,30 +36,33 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
 
         {/* Influencers Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-          {influencers.map((influencer) => (
-            <Link
-              key={influencer.id}
-              href={`/${influencer.username}`}
-              className="group flex flex-col items-center rounded-2xl border border-border bg-card p-5 text-center shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
-            >
-              {/* Avatar Ring */}
-              <div className="relative size-16 sm:size-20 mb-3.5 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs transition-transform group-hover:scale-105">
-                <div className="size-full rounded-full bg-background p-0.5">
-                  <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center">
-                    {influencer.avatar ? (
-                      <img
-                        src={influencer.avatar}
-                        alt={influencer.name}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-base font-extrabold text-foreground">
-                        {influencer.name?.charAt(0)?.toUpperCase() || "I"}
-                      </span>
-                    )}
+          {influencers.map((influencer) => {
+            const avatarUrl = getImageUrl(influencer.avatar);
+            return (
+              <Link
+                key={influencer.id}
+                href={`/${influencer.username}`}
+                className="group flex flex-col items-center rounded-2xl border border-border bg-card p-5 text-center shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+              >
+                {/* Avatar Ring */}
+                <div className="relative size-16 sm:size-20 mb-3.5 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs transition-transform group-hover:scale-105">
+                  <div className="size-full rounded-full bg-background p-0.5">
+                    <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center">
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={influencer.name}
+                          className="size-full object-cover"
+                          onError={handleImageError}
+                        />
+                      ) : (
+                        <span className="text-base font-extrabold text-foreground">
+                          {influencer.name?.charAt(0)?.toUpperCase() || "I"}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
               {/* Name & Handle */}
               <h3 className="w-full truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
@@ -68,7 +72,8 @@ export function TopInfluencers({ influencers }: TopInfluencersProps) {
                 @{influencer.username}
               </p>
             </Link>
-          ))}
+          );
+        })}
         </div>
       </div>
     </section>

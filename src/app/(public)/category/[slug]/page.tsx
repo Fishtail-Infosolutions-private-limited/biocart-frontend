@@ -9,7 +9,7 @@ import {
   getClickTrackingUrl,
 } from "@/lib/api/public";
 import { Product } from "@/lib/types";
-import { getProductUrl } from "@/lib/utils";
+import { getProductUrl, getImageUrl } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -90,9 +90,9 @@ export default function CategoryPage({ params }: CategoryPageProps) {
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              {category.icon ? (
+              {category.icon && getImageUrl(category.icon) ? (
                 <Image
-                  src={category.icon}
+                  src={getImageUrl(category.icon)!}
                   alt={category.name}
                   fill
                   sizes="56px"
@@ -160,9 +160,9 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                   {/* Top Image Preview */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     <Link href={getProductUrl(product)}>
-                      {product.images?.[0] ? (
+                      {getImageUrl(product.images?.[0]) ? (
                         <Image
-                          src={product.images[0]}
+                          src={getImageUrl(product.images?.[0])!}
                           alt={product.title}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

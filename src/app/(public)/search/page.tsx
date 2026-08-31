@@ -13,7 +13,7 @@ import { Product } from "@/lib/types";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getProductUrl } from "@/lib/utils";
+import { getProductUrl, getImageUrl } from "@/lib/utils";
 import YouTubeSearchInput from "@/components/common/YouTubeSearchInput";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { Input } from "@/components/ui/input";
@@ -682,37 +682,40 @@ function SearchContent() {
                   </h2>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  {displayedInfluencers.map((influencer) => (
-                    <Link
-                      key={influencer.id}
-                      href={`/${influencer.username}`}
-                      className="group flex flex-col items-center rounded-2xl border border-border bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
-                    >
-                      <div className="relative size-16 mb-3 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs">
-                        <div className="size-full rounded-full bg-background p-0.5">
-                          <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-semibold text-foreground">
-                            {influencer.avatar ? (
-                              <Image
-                                src={influencer.avatar}
-                                alt={influencer.name}
-                                fill
-                                sizes="64px"
-                                className="size-full object-cover"
-                              />
-                            ) : (
-                              influencer.name?.charAt(0)?.toUpperCase() || "I"
-                            )}
+                  {displayedInfluencers.map((influencer) => {
+                    const avatarUrl = getImageUrl(influencer.avatar);
+                    return (
+                      <Link
+                        key={influencer.id}
+                        href={`/${influencer.username}`}
+                        className="group flex flex-col items-center rounded-2xl border border-border bg-card p-4 text-center shadow-xs transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+                      >
+                        <div className="relative size-16 mb-3 p-0.5 rounded-full bg-gradient-to-tr from-primary via-accent to-secondary shadow-xs">
+                          <div className="size-full rounded-full bg-background p-0.5">
+                            <div className="size-full rounded-full bg-muted overflow-hidden flex items-center justify-center text-sm font-semibold text-foreground">
+                              {avatarUrl ? (
+                                <Image
+                                  src={avatarUrl}
+                                  alt={influencer.name}
+                                  fill
+                                  sizes="64px"
+                                  className="size-full object-cover"
+                                />
+                              ) : (
+                                influencer.name?.charAt(0)?.toUpperCase() || "I"
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <h3 className="w-full truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {influencer.name}
-                      </h3>
-                      <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
-                        @{influencer.username}
-                      </p>
-                    </Link>
-                  ))}
+                        <h3 className="w-full truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {influencer.name}
+                        </h3>
+                        <p className="w-full truncate text-[11px] text-muted-foreground mt-0.5">
+                          @{influencer.username}
+                        </p>
+                      </Link>
+                    );
+                  })}
                 </div>
 
                 {/* Creators Numbered Pagination */}
@@ -756,7 +759,7 @@ function SearchContent() {
                       const primaryAffiliate =
                         product.affiliate_links?.find((l) => l.is_primary) ||
                         product.affiliate_links?.[0];
-                      const firstImage = product.images?.[0] || null;
+                      const firstImage = getImageUrl(product.images?.[0]);
 
                       return (
                         <div

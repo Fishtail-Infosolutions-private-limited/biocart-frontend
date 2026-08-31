@@ -141,13 +141,15 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
   const renderCreatorReview = () => {
     if (!product.review?.trim()) return null;
 
+    const creatorAvatar = getImageUrl(product.influencer?.avatar);
+
     return (
       <div className="flex flex-col gap-2 rounded-xl bg-muted/30 dark:bg-muted/20 p-3.5 sm:p-4 border border-border/50">
         <div className="flex items-center gap-2.5">
-          {product.influencer?.avatar ? (
+          {creatorAvatar ? (
             <Image
-              src={product.influencer.avatar}
-              alt={product.influencer.name}
+              src={creatorAvatar}
+              alt={product.influencer?.name || "Creator"}
               width={32}
               height={32}
               className="size-8 rounded-full object-cover shrink-0"
@@ -373,27 +375,30 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                   Also available on:
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {secondaryAffiliates.map((link) => (
-                    <a
-                      key={link.id}
-                      href={getClickTrackingUrl(link.id)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs hover:border-primary hover:text-primary transition-colors"
-                    >
-                      {link.store_logo && (
-                        <Image
-                          src={link.store_logo}
-                          alt={link.store_name}
-                          width={16}
-                          height={16}
-                          className="size-4 object-contain"
-                        />
-                      )}
-                      <span>{link.store_name}</span>
-                      <LuExternalLink className="size-3 text-muted-foreground" />
-                    </a>
-                  ))}
+                  {secondaryAffiliates.map((link) => {
+                    const storeLogo = getImageUrl(link.store_logo);
+                    return (
+                      <a
+                        key={link.id}
+                        href={getClickTrackingUrl(link.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs hover:border-primary hover:text-primary transition-colors"
+                      >
+                        {storeLogo && (
+                          <Image
+                            src={storeLogo}
+                            alt={link.store_name}
+                            width={16}
+                            height={16}
+                            className="size-4 object-contain"
+                          />
+                        )}
+                        <span>{link.store_name}</span>
+                        <LuExternalLink className="size-3 text-muted-foreground" />
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             )}

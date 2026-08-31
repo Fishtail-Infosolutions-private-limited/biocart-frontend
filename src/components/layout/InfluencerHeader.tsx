@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { useAuthStore } from "@/lib/store";
 import Link from "next/link";
 import { LuMenu, LuSun, LuMoon, LuUser } from "react-icons/lu";
+import { getImageUrl, handleImageError } from "@/lib/utils";
 
 interface InfluencerHeaderProps {
   onToggleSidebar: () => void;
@@ -16,6 +17,7 @@ function InfluencerHeader({
 }: InfluencerHeaderProps) {
   const { theme, setTheme } = useTheme();
   const user = useAuthStore((state) => state.user);
+  const avatarUrl = getImageUrl(user?.avatar);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 sm:h-16 w-full items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-md transition-colors sm:px-6">
@@ -52,11 +54,12 @@ function InfluencerHeader({
           className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-card transition-all hover:border-primary"
           title={user?.name || "Profile Settings"}
         >
-          {user?.avatar ? (
+          {avatarUrl ? (
             <img
-              src={user.avatar}
-              alt={user.name}
+              src={avatarUrl}
+              alt={user?.name || "User"}
               className="h-full w-full object-cover"
+              onError={handleImageError}
             />
           ) : (
             <LuUser className="size-4.5 text-muted-foreground" />
