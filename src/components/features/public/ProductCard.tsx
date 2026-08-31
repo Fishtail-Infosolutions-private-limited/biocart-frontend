@@ -7,7 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
-import { shareOrCopyUrl, getProductUrl } from "@/lib/utils";
+import { shareOrCopyUrl, getProductUrl, getImageUrl } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
@@ -29,7 +29,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     : 0;
 
   const imagesList = Array.isArray(product.images) ? product.images : [];
-  const primaryImage = imagesList.find((img) => Boolean(img)) || null;
+  const rawPrimary = imagesList.find((img) => Boolean(img)) || null;
+  const primaryImage = getImageUrl(rawPrimary);
 
   const productUrl = getProductUrl(product);
 
@@ -38,12 +39,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     product.category_name ||
     (typeof product.category === "string" ? product.category : null);
 
-  const categoryIcon =
+  const rawCatIcon =
     product.category?.icon ||
     (product as any).category_icon ||
     (product as any).category_logo ||
     product.category?.logo ||
     null;
+  const categoryIcon = getImageUrl(rawCatIcon);
 
   const handleShareProduct = async (e: React.MouseEvent) => {
     e.preventDefault();

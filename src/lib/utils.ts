@@ -6,6 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export * from "./utils/clipboard";
+export * from "./utils/image";
 
 /**
  * Generates SEO-friendly product URLs using the product slug.

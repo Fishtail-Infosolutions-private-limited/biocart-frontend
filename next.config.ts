@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactCompiler: true,
   allowedDevOrigins: ["209.126.86.149"],
+  experimental: {
+    optimizePackageImports: [
+      "react-icons",
+      "lucide-react",
+      "sonner",
+      "@tanstack/react-query",
+    ],
+  },
   images: {
     remotePatterns: [
       {

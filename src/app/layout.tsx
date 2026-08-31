@@ -7,10 +7,14 @@ import AuthGuard from "@/components/shared/AuthGuard";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-poppins",
 });
+
+const API_ORIGIN =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
+  "https://api.biocart.dailyworkreport.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -112,6 +116,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
       )}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href={API_ORIGIN} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={API_ORIGIN} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <TanstackProvider>

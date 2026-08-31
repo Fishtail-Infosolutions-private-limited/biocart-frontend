@@ -23,7 +23,7 @@ import {
 } from "react-icons/lu";
 
 import { useSearchParams } from "next/navigation";
-import { copyToClipboard, shareOrCopyUrl } from "@/lib/utils";
+import { shareOrCopyUrl, copyToClipboard, getImageUrl } from "@/lib/utils";
 
 interface SingleProductPageProps {
   idOrSlug: string;
@@ -61,7 +61,7 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
         >
           <LuArrowLeft className="size-4" />
           <span>Back to Storefront</span>
@@ -72,7 +72,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
 
   const product = data.data;
   const rawImages = Array.isArray(product.images) ? product.images : [];
-  const validImages = rawImages.filter((img): img is string => Boolean(img));
+  const validImages = rawImages
+    .map((img) => getImageUrl(img))
+    .filter((img): img is string => Boolean(img));
   const currentImage =
     validImages[selectedImageIndex] || validImages[0] || null;
 
