@@ -399,7 +399,7 @@ export function ProductManagementPage() {
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
-    store_name: "",
+    store_name: "Official Website",
     store_logo: "",
     affiliate_url: "",
     is_primary: false,
@@ -463,7 +463,7 @@ export function ProductManagementPage() {
       toast.success(res.message || "Affiliate link added successfully!");
       refetchAffiliateLinks();
       setAffiliateForm({
-        store_name: "",
+        store_name: "Official Website",
         store_logo: "",
         affiliate_url: "",
         is_primary: false,

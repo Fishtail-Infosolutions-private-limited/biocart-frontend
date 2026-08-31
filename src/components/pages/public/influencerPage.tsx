@@ -33,6 +33,7 @@ import {
   LuSun,
   LuMoon,
   LuSearch,
+  LuRefreshCw,
 } from "react-icons/lu";
 import {
   FaInstagram,
@@ -49,6 +50,14 @@ export default function InfluencerPage({ username }: { username: string }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
+  const decodedUsername = (() => {
+    try {
+      return decodeURIComponent(username);
+    } catch {
+      return username;
+    }
+  })();
 
   useEffect(() => {
     setMounted(true);
@@ -96,9 +105,12 @@ export default function InfluencerPage({ username }: { username: string }) {
   }, [searchParams]);
 
   // 1. Fetch Influencer Profile & All Products (Paginated endpoint: /api/influencers/{username}/profile?page={page})
-  const { data, isLoading, isError, error } = useQuery<StorefrontResponse>({
+  const { data, isLoading, isError, error, refetch, isRefetching } = useQuery<StorefrontResponse>({
     queryKey: ["influencer-home", username, page],
     queryFn: () => influencerHome({ username, page }),
+    refetchOnWindowFocus: false,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 2. Fetch Featured Products (endpoint: /api/influencers/{username}/featured)
@@ -106,6 +118,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["influencer-featured", username],
     queryFn: () => getInfluencerFeatured(username),
     enabled: activeTab === "featured" && !debouncedQuery,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 3. Fetch Trending Products (endpoint: /api/influencers/{username}/trending)
@@ -113,6 +127,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["influencer-trending", username],
     queryFn: () => getInfluencerTrending(username),
     enabled: activeTab === "trending" && !debouncedQuery,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   // 4. Search Products (endpoint: /api/influencers/{username}/search?q={q}&page={page})
@@ -127,6 +143,8 @@ export default function InfluencerPage({ username }: { username: string }) {
         per_page: 12,
       }),
     enabled: isSearching,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000,
   });
 
   // 5. Fetch Influencer Collections - Executed AFTER products/profile are fetched
@@ -134,7 +152,8 @@ export default function InfluencerPage({ username }: { username: string }) {
     queryKey: ["public-collections", username],
     queryFn: () => getPublicCollections(username),
     enabled: !isLoading && Boolean(data?.data),
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   // 6. Fetch Single Collection Detail when user clicks a collection (GET /api/public/collections/{id})
@@ -143,6 +162,7 @@ export default function InfluencerPage({ username }: { username: string }) {
       queryKey: ["public-collection-detail", selectedCollectionId],
       queryFn: () => getPublicCollection(selectedCollectionId!),
       enabled: Boolean(selectedCollectionId),
+      refetchOnWindowFocus: false,
     });
 
   const handlePageChange = (newPage: number) => {
@@ -162,7 +182,6 @@ export default function InfluencerPage({ username }: { username: string }) {
     setSearchQuery("");
     setActiveTab(tab);
     setPage(1);
-    router.push(`/${username}`, { scroll: false });
   };
 
   if (isLoading) {
@@ -171,29 +190,33 @@ export default function InfluencerPage({ username }: { username: string }) {
 
   // Error State / 404
   if (isError || !data?.success) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorMsg =
-      (error as any)?.response?.data?.message || "Influencer not found.";
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-4">
-          <LuUserX className="size-8" />
+      <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 text-center select-none">
+        {/* Big 404 Text */}
+        <div className="mb-2 flex items-center justify-center">
+          <span className="text-7xl sm:text-8xl md:text-9xl font-black tracking-widest text-muted-foreground/30 font-mono select-none">
+            404
+          </span>
         </div>
-        <h2 className="text-xl font-semibold text-foreground">
+
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           Influencer Not Found
-        </h2>
-        <p className="mt-1.5 max-w-sm text-xs text-muted-foreground leading-relaxed">
-          {errorMsg} The handle{" "}
-          <strong className="text-foreground">@{username}</strong> does not
-          exist or has been deactivated.
+        </h1>
+        <p className="mt-2 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          The handle <strong className="text-foreground font-semibold">@{decodedUsername}</strong> does not exist or has been deactivated.
         </p>
-        <Link
-          href="/search"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
-        >
-          <LuArrowLeft className="size-4" />
-          <span>Explore All Storefronts</span>
-        </Link>
+
+        {/* Try Again Button */}
+        <div className="mt-6">
+          <button
+            onClick={() => refetch()}
+            disabled={isRefetching}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-70 cursor-pointer"
+          >
+            <LuRefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
+            <span>{isRefetching ? "Retrying..." : "Try Again"}</span>
+          </button>
+        </div>
       </div>
     );
   }
@@ -322,27 +345,41 @@ export default function InfluencerPage({ username }: { username: string }) {
       {/* 1. Influencer Hero Header (Responsive Mobile & Desktop) */}
       <InfluencerHero influencer={influencer} />
 
-      {/* 2. Mobile Search Bar: Positioned below Influencer Bio on Mobile */}
+      {/* 2. Mobile Search Bar & Theme Toggle: Positioned below Influencer Bio on Mobile */}
       <div className="sm:hidden px-4 py-3 bg-background border-b border-border/40">
-        <div className="relative flex items-center w-full">
-          <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search products..."
-            className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
-          />
-          {searchQuery ? (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
-              title="Clear search"
-              aria-label="Clear search"
-            >
-              <LuX className="size-4" />
-            </button>
-          ) : null}
+        <div className="flex items-center gap-2.5 w-full">
+          {/* Search Input Container */}
+          <div className="relative flex items-center flex-1 min-w-0">
+            <LuSearch className="absolute left-3.5 size-4.5 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products..."
+              className="w-full h-11 rounded-xl border border-border/80 bg-muted/40 px-3 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs"
+            />
+            {searchQuery ? (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 flex size-7 items-center justify-center rounded-full bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <LuX className="size-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Dark Mode Toggle Button: On right side of mobile search bar */}
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-muted/40 text-foreground hover:bg-muted active:scale-90 transition-all shadow-2xs cursor-pointer"
+            aria-label="Toggle theme"
+            title="Toggle theme"
+          >
+            <LuSun className="size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
+            <LuMoon className="absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
+          </button>
         </div>
       </div>
 
@@ -648,87 +685,73 @@ export default function InfluencerPage({ username }: { username: string }) {
         </div>
       )}
 
-      {/* 6. Mobile Only Footer: Social Links + Dark Mode Toggle (Hidden on sm/desktop) */}
-      <footer className="sm:hidden mt-8 px-4 pb-12 pt-4 flex items-center justify-center">
-        <div className="flex items-center gap-3.5">
-          {/* Social Links Dock on Mobile (Colorful Platform Theme Badges) */}
-          {hasSocials && (
-            <div className="flex items-center gap-2 rounded-full border border-border/80 bg-card/95 p-2 shadow-xs backdrop-blur-md">
-              {socialLinks.instagram && (
-                <a
-                  href={socialLinks.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="Instagram"
-                  aria-label="Instagram"
-                >
-                  <FaInstagram className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.youtube && (
-                <a
-                  href={socialLinks.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="YouTube"
-                  aria-label="YouTube"
-                >
-                  <FaYoutube className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.twitter && (
-                <a
-                  href={socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="X"
-                  aria-label="X"
-                >
-                  <FaXTwitter className="size-4" />
-                </a>
-              )}
-              {socialLinks.tiktok && (
-                <a
-                  href={socialLinks.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="TikTok"
-                  aria-label="TikTok"
-                >
-                  <FaTiktok className="size-4.5" />
-                </a>
-              )}
-              {socialLinks.facebook && (
-                <a
-                  href={socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
-                  title="Facebook"
-                  aria-label="Facebook"
-                >
-                  <FaFacebookF className="size-4" />
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* Theme Toggle Button (Separated by horizontal gap) */}
-          <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="relative flex size-10.5 items-center justify-center rounded-full border border-border/80 bg-card/95 text-foreground hover:bg-muted active:scale-90 transition-all shadow-xs backdrop-blur-md cursor-pointer"
-            aria-label="Toggle theme"
-            title="Toggle theme"
-          >
-            <LuSun className="size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
-            <LuMoon className="absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-indigo-400" />
-          </button>
-        </div>
-      </footer>
+      {/* 6. Mobile Only Footer: Social Links (Hidden on sm/desktop) */}
+      {hasSocials && (
+        <footer className="sm:hidden mt-8 px-4 pb-12 pt-4 flex items-center justify-center">
+          <div className="flex items-center gap-2 rounded-full border border-border/80 bg-card/95 p-2 shadow-xs backdrop-blur-md">
+            {socialLinks.instagram && (
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="Instagram"
+                aria-label="Instagram"
+              >
+                <FaInstagram className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.youtube && (
+              <a
+                href={socialLinks.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="YouTube"
+                aria-label="YouTube"
+              >
+                <FaYoutube className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.twitter && (
+              <a
+                href={socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="X"
+                aria-label="X"
+              >
+                <FaXTwitter className="size-4" />
+              </a>
+            )}
+            {socialLinks.tiktok && (
+              <a
+                href={socialLinks.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#000000] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="TikTok"
+                aria-label="TikTok"
+              >
+                <FaTiktok className="size-4.5" />
+              </a>
+            )}
+            {socialLinks.facebook && (
+              <a
+                href={socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs hover:scale-110 active:scale-95 transition-all"
+                title="Facebook"
+                aria-label="Facebook"
+              >
+                <FaFacebookF className="size-4" />
+              </a>
+            )}
+          </div>
+        </footer>
+      )}
     </main>
   );
 }

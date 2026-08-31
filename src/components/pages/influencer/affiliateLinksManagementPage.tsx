@@ -42,7 +42,7 @@ function AffiliateLinksManagementPage() {
   // Form State
   const [formData, setFormData] = useState({
     product_id: 0,
-    store_name: "",
+    store_name: "Official Website",
     store_logo: "",
     affiliate_url: "",
     is_primary: false,
@@ -121,7 +121,7 @@ function AffiliateLinksManagementPage() {
     setEditingLink(null);
     setFormData({
       product_id: currentProductId || products[0]?.id || 0,
-      store_name: "",
+      store_name: "Official Website",
       store_logo: "",
       affiliate_url: "",
       is_primary: false,
