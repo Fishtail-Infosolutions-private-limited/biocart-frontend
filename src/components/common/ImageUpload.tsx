@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { uploadImage, deleteImage } from "@/lib/upload";
+import { getImageUrl, handleImageError } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -308,13 +309,10 @@ export function ImageUpload({
             <div className="relative flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs">
               <div className="h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-muted flex items-center justify-center">
                 <img
-                  src={value}
+                  src={getImageUrl(value) || value}
                   alt="Uploaded preview"
                   className="h-full w-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      "https://via.placeholder.com/150?text=Invalid+Image";
-                  }}
+                  onError={handleImageError}
                 />
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">

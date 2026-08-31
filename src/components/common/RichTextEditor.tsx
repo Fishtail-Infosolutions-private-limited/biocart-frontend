@@ -85,6 +85,8 @@ export default function RichTextEditor({
           keepMarks: true,
           keepAttributes: false,
         },
+        link: false,
+        underline: false,
       }),
       Underline,
       Placeholder.configure({
