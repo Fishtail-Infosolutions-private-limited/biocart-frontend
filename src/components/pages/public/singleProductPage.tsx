@@ -262,7 +262,8 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
                     alt={product.title}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 80vw, 440px"
+                    quality={75}
+                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 440px"
                     className="h-full w-full object-contain"
                   />
                 ) : (

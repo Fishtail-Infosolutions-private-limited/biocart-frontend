@@ -99,7 +99,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             alt={product.title}
             fill
             priority={priority}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            quality={75}
+            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 240px"
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
           />
         ) : (

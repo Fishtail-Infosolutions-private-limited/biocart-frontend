@@ -117,7 +117,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href={API_ORIGIN} crossOrigin="anonymous" />
+        <link rel="preconnect" href={API_ORIGIN} />
         <link rel="dns-prefetch" href={API_ORIGIN} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
