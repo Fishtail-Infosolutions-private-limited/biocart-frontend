@@ -36,16 +36,16 @@ export function getImageUrl(src?: string | null): string | null {
 
   if (!cleaned) return null;
 
-  // Filter out dead/unreachable 3rd party placeholder services to prevent Next.js image 500 ECONNRESET
+  // Filter out dead/unreachable 3rd party placeholder services and fake example domains to prevent Next.js image 500
   const lower = cleaned.toLowerCase();
   if (
     lower.includes("via.placeholder.com") ||
     lower.includes("placeholder.com") ||
     lower.includes("placehold.it") ||
     lower.includes("placehold.co") ||
-    lower.includes("example.com/avatar") ||
-    lower.includes("example.com/cover") ||
-    lower.includes("example.com/logo")
+    lower.includes("example.com") ||
+    lower.includes("example.org") ||
+    lower.includes("example.net")
   ) {
     return null;
   }
