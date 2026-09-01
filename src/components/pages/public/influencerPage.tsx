@@ -45,7 +45,13 @@ import { FaXTwitter } from "react-icons/fa6";
 
 type TabType = "all" | "trending" | "featured";
 
-export default function InfluencerPage({ username }: { username: string }) {
+export default function InfluencerPage({
+  username,
+  initialData,
+}: {
+  username: string;
+  initialData?: StorefrontResponse | null;
+}) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -108,6 +114,8 @@ export default function InfluencerPage({ username }: { username: string }) {
   const { data, isLoading, isError, error, refetch, isRefetching } = useQuery<StorefrontResponse>({
     queryKey: ["influencer-home", username, page],
     queryFn: () => influencerHome({ username, page }),
+    // Use server-prefetched data for page 1 to eliminate LCP delay
+    initialData: page === 1 && initialData ? initialData : undefined,
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 5 * 60 * 1000,
