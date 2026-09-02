@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { uploadImage, deleteImage } from "@/lib/upload";
-import { getImageUrl, handleImageError } from "@/lib/utils";
+import { getImageUrl, handleImageError, validateImageUrl } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -35,6 +35,7 @@ export function MultiImageUpload({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUrlMode, setIsUrlMode] = useState(false);
   const [urlInput, setUrlInput] = useState("");
+  const [isValidatingUrl, setIsValidatingUrl] = useState(false);
 
   const validImages = images.filter((img): img is string =>
     Boolean(img && img.trim()),
@@ -84,16 +85,38 @@ export function MultiImageUpload({
     e.target.value = "";
   };
 
-  const handleAddUrl = () => {
+  const handleAddUrl = async () => {
     if (!urlInput.trim()) return;
     const url = urlInput.trim();
+
     if (validImages.includes(url)) {
       toast.error("This image URL has already been added.");
       return;
     }
-    onChange([...validImages, url]);
-    setUrlInput("");
-    toast.success("Image URL added!");
+
+    try {
+      setIsValidatingUrl(true);
+      const validation = await validateImageUrl(url);
+      if (!validation.valid) {
+        toast.error("Invalid Image URL", {
+          description:
+            validation.reason ||
+            "This URL is not a valid image link. Please provide a direct link ending in .png, .jpg, .jpeg, .webp, etc.",
+        });
+        return;
+      }
+
+      onChange([...validImages, url]);
+      setUrlInput("");
+      toast.success("Image URL added!");
+    } catch {
+      toast.error("Invalid Image URL", {
+        description:
+          "Could not verify this image link. Please ensure it points to a valid image file.",
+      });
+    } finally {
+      setIsValidatingUrl(false);
+    }
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
@@ -149,19 +172,31 @@ export function MultiImageUpload({
             <LuImage className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="url"
-              placeholder="https://cdn.example.com/image.jpg"
+              placeholder="https://example.com/product-image.png"
               value={urlInput}
+              disabled={isValidatingUrl}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddUrl();
+                }
+              }}
+              className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:opacity-50"
             />
           </div>
           <button
             type="button"
             onClick={handleAddUrl}
-            className="flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+            disabled={isValidatingUrl || !urlInput.trim()}
+            className="flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
           >
-            <LuPlus className="size-3.5" />
-            <span>Add</span>
+            {isValidatingUrl ? (
+              <LuLoader className="size-3.5 animate-spin" />
+            ) : (
+              <LuPlus className="size-3.5" />
+            )}
+            <span>{isValidatingUrl ? "Verifying..." : "Add"}</span>
           </button>
         </div>
       ) : (

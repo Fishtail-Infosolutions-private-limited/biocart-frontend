@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { uploadImage, deleteImage } from "@/lib/upload";
-import { getImageUrl, handleImageError } from "@/lib/utils";
+import { getImageUrl, handleImageError, validateImageUrl } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   LuUpload,
@@ -187,57 +187,80 @@ export function ImageUpload({
 
     const trimmedUrl = urlInput.trim();
 
-    // If dimension validation rules are set, test-load URL image
-    if (minAspectRatio || maxAspectRatio || minWidth || minHeight) {
-      try {
-        setIsValidatingUrl(true);
-        const { width, height, aspectRatio } = await checkImageUrlDimensions(
-          trimmedUrl
-        );
+    try {
+      setIsValidatingUrl(true);
 
-        if (minWidth && width < minWidth) {
-          toast.error("Image Resolution Too Low", {
-            description: `Image is ${width}px wide. Minimum required width is ${minWidth}px.`,
-          });
-          return;
-        }
-
-        if (minHeight && height < minHeight) {
-          toast.error("Image Resolution Too Low", {
-            description: `Image is ${height}px high. Minimum required height is ${minHeight}px.`,
-          });
-          return;
-        }
-
-        if (minAspectRatio && aspectRatio < minAspectRatio) {
-          toast.error("Invalid Image Aspect Ratio", {
-            description:
-              aspectRatioMessage ||
-              `Square or vertical images (~${aspectRatio.toFixed(2)}:1 ratio) are not allowed. Please upload a wide landscape image (Recommended: ${
-                recommendedDimensions || "1920×720px, ~2.4:1 to 2.67:1 ratio"
-              }).`,
-          });
-          return;
-        }
-
-        if (maxAspectRatio && aspectRatio > maxAspectRatio) {
-          toast.error("Invalid Image Aspect Ratio", {
-            description:
-              aspectRatioMessage ||
-              `Image is too wide (~${aspectRatio.toFixed(2)}:1 ratio). Maximum allowed aspect ratio is ${maxAspectRatio}:1.`,
-          });
-          return;
-        }
-      } catch {
-        // If CORS blocks loading image dimensions directly, allow with warning
-        console.warn("Could not pre-validate remote URL image dimensions");
-      } finally {
-        setIsValidatingUrl(false);
+      // 1. Validate if URL is a genuine image link (rejecting PDFs and non-images)
+      const validation = await validateImageUrl(trimmedUrl);
+      if (!validation.valid) {
+        toast.error("Invalid Image URL", {
+          description:
+            validation.reason ||
+            "This URL is not a valid image link. Please provide a direct link ending in .png, .jpg, .jpeg, .webp, etc.",
+        });
+        return;
       }
-    }
 
-    onChange(trimmedUrl);
-    toast.success("Image URL set!");
+      // 2. If dimension validation rules are set, test-load URL image dimensions
+      if (minAspectRatio || maxAspectRatio || minWidth || minHeight) {
+        try {
+          const { width, height, aspectRatio } =
+            await checkImageUrlDimensions(trimmedUrl);
+
+          if (minWidth && width < minWidth) {
+            toast.error("Image Resolution Too Low", {
+              description: `Image is ${width}px wide. Minimum required width is ${minWidth}px.`,
+            });
+            return;
+          }
+
+          if (minHeight && height < minHeight) {
+            toast.error("Image Resolution Too Low", {
+              description: `Image is ${height}px high. Minimum required height is ${minHeight}px.`,
+            });
+            return;
+          }
+
+          if (minAspectRatio && aspectRatio < minAspectRatio) {
+            toast.error("Invalid Image Aspect Ratio", {
+              description:
+                aspectRatioMessage ||
+                `Square or vertical images (~${aspectRatio.toFixed(
+                  2
+                )}:1 ratio) are not allowed. Please upload a wide landscape image (Recommended: ${
+                  recommendedDimensions ||
+                  "1920×720px, ~2.4:1 to 2.67:1 ratio"
+                }).`,
+            });
+            return;
+          }
+
+          if (maxAspectRatio && aspectRatio > maxAspectRatio) {
+            toast.error("Invalid Image Aspect Ratio", {
+              description:
+                aspectRatioMessage ||
+                `Image is too wide (~${aspectRatio.toFixed(
+                  2
+                )}:1 ratio). Maximum allowed aspect ratio is ${maxAspectRatio}:1.`,
+            });
+            return;
+          }
+        } catch {
+          // If CORS blocks loading image dimensions directly, allow with warning
+          console.warn("Could not pre-validate remote URL image dimensions");
+        }
+      }
+
+      onChange(trimmedUrl);
+      toast.success("Image URL set!");
+    } catch {
+      toast.error("Invalid Image URL", {
+        description:
+          "Could not verify this image link. Please ensure it points to a valid image file.",
+      });
+    } finally {
+      setIsValidatingUrl(false);
+    }
   };
 
   const handleRemove = () => {

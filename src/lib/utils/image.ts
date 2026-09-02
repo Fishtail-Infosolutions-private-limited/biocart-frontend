@@ -67,3 +67,184 @@ export function getImageUrl(src?: string | null): string | null {
 
   return cleaned;
 }
+
+/**
+ * Validates whether a given URL points to a valid image file.
+ * Requires valid image extensions (.png, .jpg, .jpeg, .webp, .svg, .gif, .avif, .bmp, .ico)
+ * and explicitly rejects PDFs and document/media links.
+ */
+export async function validateImageUrl(
+  url: string
+): Promise<{ valid: boolean; reason?: string }> {
+  if (!url || typeof url !== "string") {
+    return { valid: false, reason: "Please provide a valid image URL." };
+  }
+
+  const trimmed = url.trim();
+
+  // 1. Basic protocol / format check
+  if (
+    !trimmed.startsWith("http://") &&
+    !trimmed.startsWith("https://") &&
+    !trimmed.startsWith("data:image/") &&
+    !trimmed.startsWith("/user-uploads/")
+  ) {
+    return {
+      valid: false,
+      reason:
+        "URL must start with https://, http://, or be a valid image path.",
+    };
+  }
+
+  // 2. Parse pathname to check extension
+  try {
+    const urlObj = new URL(
+      trimmed.startsWith("/") ? `http://localhost${trimmed}` : trimmed
+    );
+    const pathname = urlObj.pathname.toLowerCase();
+
+    // Explicitly reject PDFs and other non-image document/media files
+    const invalidExtensions = [
+      ".pdf",
+      ".doc",
+      ".docx",
+      ".xls",
+      ".xlsx",
+      ".ppt",
+      ".pptx",
+      ".txt",
+      ".zip",
+      ".rar",
+      ".tar",
+      ".gz",
+      ".7z",
+      ".mp3",
+      ".wav",
+      ".ogg",
+      ".mp4",
+      ".mov",
+      ".avi",
+      ".mkv",
+      ".webm",
+      ".exe",
+      ".apk",
+      ".dmg",
+      ".json",
+      ".xml",
+      ".csv",
+      ".html",
+      ".htm",
+      ".php",
+      ".js",
+      ".css",
+      ".ts",
+      ".tsx",
+    ];
+
+    if (invalidExtensions.some((ext) => pathname.endsWith(ext))) {
+      return {
+        valid: false,
+        reason:
+          "This URL is not an image (PDF or document file detected). Only image formats (.png, .jpg, .jpeg, .webp, .svg, .gif, .avif) are allowed.",
+      };
+    }
+
+    // Validate that it ends with a recognized image extension
+    const validImageExtensions = [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".webp",
+      ".svg",
+      ".gif",
+      ".avif",
+      ".bmp",
+      ".ico",
+    ];
+
+    const hasValidExtension = validImageExtensions.some((ext) =>
+      pathname.endsWith(ext)
+    );
+
+    // If it's a data URI, verify it's an image
+    if (trimmed.startsWith("data:")) {
+      if (!trimmed.startsWith("data:image/")) {
+        return {
+          valid: false,
+          reason: "Data URI must be an image format (data:image/...).",
+        };
+      }
+      return { valid: true };
+    }
+
+    // If no standard image extension at the end of pathname, check if from known image CDN or reject
+    if (!hasValidExtension) {
+      const isKnownImageCdn =
+        urlObj.hostname.includes("cloudinary.com") ||
+        urlObj.hostname.includes("unsplash.com") ||
+        urlObj.hostname.includes("imgur.com") ||
+        urlObj.pathname.includes("/image/") ||
+        urlObj.pathname.includes("/images/") ||
+        urlObj.pathname.includes("/photos/");
+
+      if (!isKnownImageCdn) {
+        return {
+          valid: false,
+          reason:
+            "Image URL must end with a valid image format such as .png, .jpg, .jpeg, .webp, .svg, or .gif.",
+        };
+      }
+    }
+  } catch {
+    return { valid: false, reason: "Invalid URL format." };
+  }
+
+  // 3. Pre-test image loading in browser environment to ensure it loads
+  if (typeof window !== "undefined") {
+    return new Promise((resolve) => {
+      const img = new window.Image();
+      let timer: ReturnType<typeof setTimeout> | null = null;
+
+      img.onload = () => {
+        if (timer) clearTimeout(timer);
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          resolve({ valid: true });
+        } else {
+          resolve({
+            valid: false,
+            reason:
+              "The image at this URL could not be rendered or has 0 dimensions.",
+          });
+        }
+      };
+
+      img.onerror = () => {
+        if (timer) clearTimeout(timer);
+        resolve({
+          valid: false,
+          reason:
+            "This URL is not a reachable image link or failed to load. Please check the URL.",
+        });
+      };
+
+      timer = setTimeout(() => {
+        img.src = "";
+        const hasValidExt =
+          /\.(jpg|jpeg|png|webp|svg|gif|avif|bmp|ico)(\?.*)?$/i.test(trimmed);
+        if (hasValidExt) {
+          resolve({ valid: true });
+        } else {
+          resolve({
+            valid: false,
+            reason:
+              "Image load timed out. Please ensure the link is a direct image URL.",
+          });
+        }
+      }, 4000);
+
+      img.src = trimmed;
+    });
+  }
+
+  return { valid: true };
+}
