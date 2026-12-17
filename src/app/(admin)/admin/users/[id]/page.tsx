@@ -15,6 +15,8 @@ import {
   createAdminUserProduct,
   updateAdminProduct,
   deleteAdminProduct,
+  bulkDeleteAdminProducts,
+  deleteAllAdminProducts,
   toggleProductFeatured,
   toggleProductTrending,
   toggleProductActive,
@@ -112,6 +114,8 @@ interface SortableUserProductRowProps {
   onPreview: (product: AdminProduct) => void;
   onManageAffiliates: (product: AdminProduct) => void;
   onDelete: (product: AdminProduct) => void;
+  isSelected: boolean;
+  onToggleSelect: (id: number) => void;
 }
 
 function SortableUserProductRow({
@@ -124,6 +128,8 @@ function SortableUserProductRow({
   onPreview,
   onManageAffiliates,
   onDelete,
+  isSelected,
+  onToggleSelect,
 }: SortableUserProductRowProps) {
   const {
     attributes,
@@ -146,9 +152,19 @@ function SortableUserProductRow({
       ref={setNodeRef}
       style={style}
       className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${
-        isDragging ? "bg-muted/60 ring-1 ring-primary/40 shadow-md" : ""
-      }`}
+        isSelected ? "bg-primary/5" : ""
+      } ${isDragging ? "bg-muted/60 ring-1 ring-primary/40 shadow-md" : ""}`}
     >
+      {/* Selection Checkbox */}
+      <td className="w-10 px-4 py-3">
+        <input
+          type="checkbox"
+          aria-label={`Select ${prod.title}`}
+          checked={isSelected}
+          onChange={() => onToggleSelect(prod.id)}
+          className="size-3.5 accent-primary cursor-pointer"
+        />
+      </td>
       {/* Product Thumbnail & Title + Drag Handle */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-2.5">
@@ -400,6 +416,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   const [deletingProduct, setDeletingProduct] = useState<AdminProduct | null>(
     null,
   );
+  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
+  const [isBulkDeleteProductsOpen, setIsBulkDeleteProductsOpen] = useState(false);
+  const [isDeleteAllProductsOpen, setIsDeleteAllProductsOpen] = useState(false);
   const [isCreateProductModalOpen, setIsCreateProductModalOpen] =
     useState(false);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
@@ -481,12 +500,24 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   // Collection Form State
   const [collectionForm, setCollectionForm] = useState({
     name: "",
+    slug: "",
     description: "",
+    avatar: "",
+    cover_image: "",
     is_active: true,
   });
   const [initialCollectionForm, setInitialCollectionForm] = useState<
     typeof collectionForm | null
   >(null);
+  const [isCollectionSlugEdited, setIsCollectionSlugEdited] = useState(false);
+
+  const toCollectionSlug = (val: string) =>
+    val
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
 
   // 1. User Query
   const { data: userData, isLoading: isUserLoading } = useQuery({
@@ -831,8 +862,9 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   // Delete Product Mutation
   const deleteProductMutation = useMutation({
     mutationFn: deleteAdminProduct,
-    onSuccess: (res) => {
+    onSuccess: (res, deletedId) => {
       toast.success(res.message || "Product deleted successfully.");
+      setSelectedProductIds((prev) => prev.filter((id) => id !== deletedId));
       queryClient.invalidateQueries({
         queryKey: ["admin-user-products", userId],
       });
@@ -843,6 +875,46 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Failed to delete product.");
       setDeletingProduct(null);
+    },
+  });
+
+  const bulkDeleteProductsMutation = useMutation({
+    mutationFn: (ids: number[]) => bulkDeleteAdminProducts(ids),
+    onSuccess: (res) => {
+      toast.success(res.message || "Selected products deleted successfully.");
+      setSelectedProductIds([]);
+      setIsBulkDeleteProductsOpen(false);
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || "Failed to delete selected products.",
+      );
+      setIsBulkDeleteProductsOpen(false);
+    },
+  });
+
+  const deleteAllProductsMutation = useMutation({
+    mutationFn: () => deleteAllAdminProducts(userId),
+    onSuccess: (res) => {
+      toast.success(res.message || "All products deleted successfully.");
+      setSelectedProductIds([]);
+      setIsDeleteAllProductsOpen(false);
+      queryClient.invalidateQueries({
+        queryKey: ["admin-user-products", userId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || "Failed to delete all products.",
+      );
+      setIsDeleteAllProductsOpen(false);
     },
   });
 
@@ -884,34 +956,70 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   // Collection Mutations
   const createCollectionMutation = useMutation({
     mutationFn: (data: typeof collectionForm) =>
-      createAdminUserCollection(userId, data),
+      createAdminUserCollection(userId, {
+        name: data.name,
+        slug: data.slug || undefined,
+        description: data.description || undefined,
+        avatar: data.avatar || null,
+        cover_image: data.cover_image || null,
+        is_active: data.is_active,
+      }),
     onSuccess: (res) => {
       toast.success(res.message || "Collection created!");
       setIsCreateCollectionModalOpen(false);
-      setCollectionForm({ name: "", description: "", is_active: true });
+      setIsCollectionSlugEdited(false);
+      setCollectionForm({
+        name: "",
+        slug: "",
+        description: "",
+        avatar: "",
+        cover_image: "",
+        is_active: true,
+      });
       refetchCollections();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
+      const slugErr = err.response?.data?.errors?.slug?.[0];
       toast.error(
-        err.response?.data?.message || "Failed to create collection.",
+        slugErr ||
+          err.response?.data?.message ||
+          "Failed to create collection.",
       );
     },
   });
 
   const updateCollectionMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: typeof collectionForm }) =>
-      updateAdminCollection(id, data),
+      updateAdminCollection(id, {
+        name: data.name,
+        slug: data.slug || undefined,
+        description: data.description,
+        avatar: data.avatar || null,
+        cover_image: data.cover_image || null,
+        is_active: data.is_active,
+      }),
     onSuccess: (res) => {
       toast.success(res.message || "Collection updated!");
       setEditingCollection(null);
-      setCollectionForm({ name: "", description: "", is_active: true });
+      setIsCollectionSlugEdited(false);
+      setCollectionForm({
+        name: "",
+        slug: "",
+        description: "",
+        avatar: "",
+        cover_image: "",
+        is_active: true,
+      });
       refetchCollections();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
+      const slugErr = err.response?.data?.errors?.slug?.[0];
       toast.error(
-        err.response?.data?.message || "Failed to update collection.",
+        slugErr ||
+          err.response?.data?.message ||
+          "Failed to update collection.",
       );
     },
   });
@@ -1490,17 +1598,39 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               </p>
             </div>
 
-            <button
-              onClick={() => {
-                resetProductForm();
-                setEditingProduct(null);
-                setIsCreateProductModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
-            >
-              <LuPlus className="size-4" />
-              <span>Add Product</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedProductIds.length > 0 && (
+                <button
+                  onClick={() => setIsBulkDeleteProductsOpen(true)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-destructive px-4 py-2.5 text-xs font-semibold text-destructive-foreground shadow-2xs transition-all hover:bg-destructive/90 active:scale-95 cursor-pointer"
+                >
+                  <LuTrash2 className="size-4" />
+                  <span>Delete Selected ({selectedProductIds.length})</span>
+                </button>
+              )}
+
+              {userProducts.length > 0 && (
+                <button
+                  onClick={() => setIsDeleteAllProductsOpen(true)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs font-semibold text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground active:scale-95 cursor-pointer"
+                >
+                  <LuTrash2 className="size-4" />
+                  <span>Delete All</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => {
+                  resetProductForm();
+                  setEditingProduct(null);
+                  setIsCreateProductModalOpen(true);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-95 cursor-pointer"
+              >
+                <LuPlus className="size-4" />
+                <span>Add Product</span>
+              </button>
+            </div>
           </div>
 
           {/* Filters Bar */}
@@ -1602,6 +1732,38 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
+                      <th className="w-10 px-4 py-3 text-left">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all products"
+                          checked={
+                            userProducts.length > 0 &&
+                            userProducts.every((p) =>
+                              selectedProductIds.includes(p.id),
+                            )
+                          }
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedProductIds((prev) =>
+                                Array.from(
+                                  new Set([
+                                    ...prev,
+                                    ...userProducts.map((p) => p.id),
+                                  ]),
+                                ),
+                              );
+                            } else {
+                              const visibleIds = new Set(
+                                userProducts.map((p) => p.id),
+                              );
+                              setSelectedProductIds((prev) =>
+                                prev.filter((id) => !visibleIds.has(id)),
+                              );
+                            }
+                          }}
+                          className="size-3.5 accent-primary cursor-pointer"
+                        />
+                      </th>
                       <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                         Product
                       </th>
@@ -1651,6 +1813,14 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                           }}
                           onManageAffiliates={setManagingAffiliateProduct}
                           onDelete={setDeletingProduct}
+                          isSelected={selectedProductIds.includes(prod.id)}
+                          onToggleSelect={(id) =>
+                            setSelectedProductIds((prev) =>
+                              prev.includes(id)
+                                ? prev.filter((item) => item !== id)
+                                : [...prev, id],
+                            )
+                          }
                         />
                       ))}
                     </tbody>
@@ -2127,9 +2297,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             <button
               onClick={() => {
                 setEditingCollection(null);
+                setIsCollectionSlugEdited(false);
                 setCollectionForm({
                   name: "",
+                  slug: "",
                   description: "",
+                  avatar: "",
+                  cover_image: "",
                   is_active: true,
                 });
                 setIsCreateCollectionModalOpen(true);
@@ -2154,9 +2328,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               <button
                 onClick={() => {
                   setEditingCollection(null);
+                  setIsCollectionSlugEdited(false);
                   setCollectionForm({
                     name: "",
+                    slug: "",
                     description: "",
+                    avatar: "",
+                    cover_image: "",
                     is_active: true,
                   });
                   setIsCreateCollectionModalOpen(true);
@@ -2171,18 +2349,20 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
               {collectionsData.data.map((col: AdminCollection) => (
                 <div
                   key={col.id}
-                  className="flex flex-col justify-between rounded-xl border border-border bg-background p-4 shadow-2xs"
+                  onClick={() => router.push(`/admin/collections/${col.id}`)}
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-background p-4 shadow-2xs transition-all hover:border-primary/50 hover:shadow-md cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-xs text-foreground truncate">
+                      <h3 className="font-semibold text-xs text-foreground group-hover:text-primary transition-colors truncate">
                         {col.name}
                       </h3>
                       <button
                         type="button"
-                        onClick={() =>
-                          toggleAdminCollectionActiveMutation.mutate(col)
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleAdminCollectionActiveMutation.mutate(col);
+                        }}
                         disabled={toggleAdminCollectionActiveMutation.isPending}
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold transition-all cursor-pointer active:scale-95 border ${
                           col.is_active
@@ -2210,9 +2390,21 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       </p>
                     )}
                   </div>
-                  <div className="mt-4 border-t border-border/80 pt-3 flex items-center justify-between text-[11px] text-muted-foreground font-medium">
+                  <div
+                    className="mt-4 border-t border-border/80 pt-3 flex items-center justify-between text-[11px] text-muted-foreground font-medium"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <span>Order: {col.display_order}</span>
                     <div className="flex items-center gap-1.5">
+                      <a
+                        href={`/collection/${encodeURIComponent(col.slug)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                        title="Go to Public Collection"
+                      >
+                        <LuExternalLink className="size-3.5" />
+                      </a>
                       <button
                         onClick={() => {
                           setManagingCollectionProducts(col);
@@ -2226,9 +2418,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                       <button
                         onClick={() => {
                           setEditingCollection(col);
+                          setIsCollectionSlugEdited(true);
                           const initData = {
                             name: col.name || "",
+                            slug: col.slug || "",
                             description: col.description || "",
+                            avatar: col.avatar || "",
+                            cover_image: col.cover_image || "",
                             is_active: col.is_active,
                           };
                           setInitialCollectionForm(initData);
@@ -2867,13 +3063,23 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   toast.error("Collection name is required.");
                   return;
                 }
+                if (!collectionForm.slug.trim()) {
+                  toast.error("Collection slug is required.");
+                  return;
+                }
                 if (editingCollection) {
                   if (initialCollectionForm) {
                     const isUnchanged =
                       collectionForm.name.trim() ===
                         initialCollectionForm.name.trim() &&
+                      collectionForm.slug.trim() ===
+                        initialCollectionForm.slug.trim() &&
                       (collectionForm.description.trim() || "") ===
                         (initialCollectionForm.description.trim() || "") &&
+                      (collectionForm.avatar || "") ===
+                        (initialCollectionForm.avatar || "") &&
+                      (collectionForm.cover_image || "") ===
+                        (initialCollectionForm.cover_image || "") &&
                       collectionForm.is_active ===
                         initialCollectionForm.is_active;
 
@@ -2904,12 +3110,42 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                   type="text"
                   placeholder="e.g. My Favorite Tech Gear"
                   value={collectionForm.name}
-                  onChange={(e) =>
-                    setCollectionForm((c) => ({ ...c, name: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    setCollectionForm((c) => ({
+                      ...c,
+                      name,
+                      slug: !isCollectionSlugEdited
+                        ? toCollectionSlug(name)
+                        : c.slug,
+                    }));
+                  }}
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Collection Slug *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. my-favorite-tech-gear"
+                  value={collectionForm.slug}
+                  onChange={(e) => {
+                    setIsCollectionSlugEdited(true);
+                    setCollectionForm((c) => ({
+                      ...c,
+                      slug: toCollectionSlug(e.target.value),
+                    }));
+                  }}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none"
+                  required
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground font-mono truncate">
+                  URL: /collection/{collectionForm.slug || "collection-slug"}
+                </p>
               </div>
 
               <div>
@@ -2927,6 +3163,23 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     }))
                   }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ImageUpload
+                  label="Profile Image"
+                  value={collectionForm.avatar}
+                  onChange={(url) =>
+                    setCollectionForm((c) => ({ ...c, avatar: url }))
+                  }
+                />
+                <ImageUpload
+                  label="Cover Image"
+                  value={collectionForm.cover_image}
+                  onChange={(url) =>
+                    setCollectionForm((c) => ({ ...c, cover_image: url }))
+                  }
                 />
               </div>
 
@@ -2998,29 +3251,13 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
             </div>
 
             {/* Select product to add to collection */}
-            <div className="flex flex-col gap-2 mb-4">
-              <label className="text-xs font-semibold text-foreground">
-                Add Influencer Product to Collection:
-              </label>
-              <div className="flex items-center gap-2">
-                <select
-                  onChange={(e) => {
-                    const id = Number(e.target.value);
-                    if (id && !selectedProductIdsToAdd.includes(id)) {
-                      setSelectedProductIdsToAdd((prev) => [...prev, id]);
-                    }
-                  }}
-                  className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
-                >
-                  <option value="">Select product to add...</option>
-                  {userProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title} (${p.price})
-                    </option>
-                  ))}
-                </select>
-
+            <div className="flex flex-col gap-2.5 mb-4">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-foreground">
+                  Add Influencer Products to Collection:
+                </label>
                 <button
+                  type="button"
                   onClick={() => {
                     if (selectedProductIdsToAdd.length > 0) {
                       addProductsToCollectionMutation.mutate({
@@ -3033,10 +3270,70 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
                     selectedProductIdsToAdd.length === 0 ||
                     addProductsToCollectionMutation.isPending
                   }
-                  className="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  className="rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
                 >
-                  Add ({selectedProductIdsToAdd.length})
+                  Add Selected ({selectedProductIdsToAdd.length})
                 </button>
+              </div>
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                {userProducts
+                  .filter(
+                    (p) => !collectionProducts.some((cp) => cp.id === p.id),
+                  )
+                  .map((p) => {
+                    const checked = selectedProductIdsToAdd.includes(p.id);
+                    return (
+                      <label
+                        key={p.id}
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs cursor-pointer transition-all ${
+                          checked
+                            ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                            : "border-border bg-background hover:bg-muted/40"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setSelectedProductIdsToAdd((prev) =>
+                                prev.includes(p.id)
+                                  ? prev.filter((id) => id !== p.id)
+                                  : [...prev, p.id],
+                              )
+                            }
+                            className="sr-only"
+                          />
+                          <span
+                            className={`flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                              checked
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card text-transparent"
+                            }`}
+                          >
+                            <LuCheck className="size-3.5" />
+                          </span>
+                          <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+                            {p.images?.[0] ? (
+                              <img
+                                src={p.images[0]}
+                                alt={p.title}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <LuPackage className="size-4 text-muted-foreground" />
+                            )}
+                          </div>
+                          <span className="truncate font-semibold text-foreground">
+                            {p.title}
+                          </span>
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                          ${parseFloat(String(p.price)).toFixed(2)}
+                        </span>
+                      </label>
+                    );
+                  })}
               </div>
             </div>
 
@@ -3135,6 +3432,28 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
         description="Are you sure you want to delete this product? This action cannot be undone."
         confirmText="Delete Product"
         isLoading={deleteProductMutation.isPending}
+      />
+
+      {/* Bulk Delete User Products Modal */}
+      <ConfirmModal
+        isOpen={isBulkDeleteProductsOpen}
+        onClose={() => setIsBulkDeleteProductsOpen(false)}
+        onConfirm={() => bulkDeleteProductsMutation.mutate(selectedProductIds)}
+        title="Delete Selected Products"
+        description={`Are you sure you want to permanently delete ${selectedProductIds.length} selected product(s) for @${user.username}? This action cannot be undone.`}
+        confirmText={`Delete ${selectedProductIds.length} Product(s)`}
+        isLoading={bulkDeleteProductsMutation.isPending}
+      />
+
+      {/* Delete All User Products Modal */}
+      <ConfirmModal
+        isOpen={isDeleteAllProductsOpen}
+        onClose={() => setIsDeleteAllProductsOpen(false)}
+        onConfirm={() => deleteAllProductsMutation.mutate()}
+        title="Delete All User Products"
+        description={`Are you sure you want to permanently delete ALL products for @${user.username}? This action cannot be undone.`}
+        confirmText="Delete All Products"
+        isLoading={deleteAllProductsMutation.isPending}
       />
     </div>
   );

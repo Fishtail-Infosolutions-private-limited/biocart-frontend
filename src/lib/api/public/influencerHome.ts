@@ -6,6 +6,8 @@ export interface PublicCollectionItem {
   name: string;
   slug: string;
   description: string | null;
+  avatar?: string | null;
+  cover_image?: string | null;
   display_order?: number;
   is_active?: boolean;
   created_at?: string;
@@ -15,6 +17,13 @@ export interface PublicCollectionItem {
     name: string;
     username: string;
     avatar: string | null;
+    profile?: {
+      bio?: string | null;
+      category?: string | null;
+      contact_email?: string | null;
+      social_links?: Record<string, string> | null;
+      cover_image?: string | null;
+    };
   };
   products?: Product[];
 }
@@ -139,6 +148,19 @@ export const getPublicCollection = async (
 ): Promise<SinglePublicCollectionResponse> => {
   const response = await axiosInstance.get<SinglePublicCollectionResponse>(
     `/public/collections/${id}`
+  );
+  return response.data;
+};
+
+/**
+ * Public: Get single collection by slug with its products
+ * GET /api/public/collections/slug/{slug}
+ */
+export const getPublicCollectionBySlug = async (
+  slug: string
+): Promise<SinglePublicCollectionResponse> => {
+  const response = await axiosInstance.get<SinglePublicCollectionResponse>(
+    `/public/collections/slug/${encodeURIComponent(slug)}`
   );
   return response.data;
 };

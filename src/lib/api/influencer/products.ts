@@ -83,6 +83,25 @@ export const deleteProduct = async (
   return response.data;
 };
 
+export const bulkDeleteProducts = async (
+  ids: number[]
+): Promise<SingleResponse<{ deleted_count: number }>> => {
+  const response = await axiosInstance.post<SingleResponse<{ deleted_count: number }>>(
+    "/products/bulk-delete",
+    { ids }
+  );
+  return response.data;
+};
+
+export const deleteAllProducts = async (): Promise<
+  SingleResponse<{ deleted_count: number }>
+> => {
+  const response = await axiosInstance.post<SingleResponse<{ deleted_count: number }>>(
+    "/products/delete-all"
+  );
+  return response.data;
+};
+
 export const reorderProducts = async (
   orders: { id: number; display_order: number }[]
 ): Promise<SingleResponse<null>> => {

@@ -3,6 +3,23 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
   getMyCollections,
   getCollection,
   createCollection,
@@ -15,6 +32,7 @@ import {
 } from "@/lib/api/influencer";
 import { Collection, Product } from "@/lib/types";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import ImageUpload from "@/components/common/ImageUpload";
 import { CardGridSkeleton } from "@/components/common/SkeletonLoaders";
 import { toast } from "sonner";
 import {
@@ -29,10 +47,116 @@ import {
   LuArrowUp,
   LuArrowDown,
   LuListFilter,
+  LuGripVertical,
+  LuExternalLink,
 } from "react-icons/lu";
+
+function SortableCollectionItem({
+  prod,
+  idx,
+  total,
+  isPending,
+  onMove,
+  onRemove,
+}: {
+  prod: Product;
+  idx: number;
+  total: number;
+  isPending: boolean;
+  onMove: (idx: number, dir: "up" | "down") => void;
+  onRemove: (productId: number) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: prod.id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+    opacity: isDragging ? 0.7 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center justify-between rounded-xl border bg-card p-3 shadow-xs ${
+        isDragging ? "border-primary ring-2 ring-primary/30 shadow-lg" : "border-border"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-grab active:cursor-grabbing"
+          title="Drag to reorder"
+        >
+          <LuGripVertical className="size-4" />
+        </button>
+        <span className="flex size-6 items-center justify-center rounded-lg bg-muted text-[10px] font-semibold text-muted-foreground">
+          #{idx + 1}
+        </span>
+        {prod.images?.[0] && (
+          <img
+            src={prod.images[0]}
+            alt={prod.title}
+            className="size-8 rounded-lg object-cover bg-muted"
+          />
+        )}
+        <div className="flex flex-col">
+          <span className="text-xs font-semibold text-foreground">
+            {prod.title}
+          </span>
+          <span className="text-[10px] text-muted-foreground font-mono">
+            ${parseFloat(String(prod.price)).toFixed(2)}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <button
+          onClick={() => onMove(idx, "up")}
+          disabled={idx === 0 || isPending}
+          className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20"
+          title="Move Up"
+        >
+          <LuArrowUp className="size-3.5 font-semibold" />
+        </button>
+        <button
+          onClick={() => onMove(idx, "down")}
+          disabled={idx === total - 1 || isPending}
+          className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20"
+          title="Move Down"
+        >
+          <LuArrowDown className="size-3.5 font-semibold" />
+        </button>
+        <button
+          onClick={() => onRemove(prod.id)}
+          disabled={isPending}
+          className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
+          title="Remove from collection"
+        >
+          <LuTrash2 className="size-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function CollectionsManagementPage() {
   const queryClient = useQueryClient();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   // Modals State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,9 +172,13 @@ function CollectionsManagementPage() {
   // Form State for Collection Create/Edit
   const [formData, setFormData] = useState({
     name: "",
+    slug: "",
     description: "",
+    avatar: "",
+    cover_image: "",
     is_active: true,
   });
+  const [isSlugEdited, setIsSlugEdited] = useState(false);
   const [initialFormData, setInitialFormData] = useState<typeof formData | null>(
     null,
   );
@@ -227,18 +355,38 @@ function CollectionsManagementPage() {
     },
   });
 
+  const toSlug = (val: string) =>
+    val
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
+
   const handleOpenAddModal = () => {
     setEditingCollection(null);
     setInitialFormData(null);
-    setFormData({ name: "", description: "", is_active: true });
+    setIsSlugEdited(false);
+    setFormData({
+      name: "",
+      slug: "",
+      description: "",
+      avatar: "",
+      cover_image: "",
+      is_active: true,
+    });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (col: Collection) => {
     setEditingCollection(col);
+    setIsSlugEdited(true);
     const initialData = {
       name: col.name || "",
+      slug: col.slug || "",
       description: col.description || "",
+      avatar: col.avatar || "",
+      cover_image: col.cover_image || "",
       is_active: col.is_active,
     };
     setInitialFormData(initialData);
@@ -256,8 +404,11 @@ function CollectionsManagementPage() {
     if (editingCollection && initialFormData) {
       const isUnchanged =
         formData.name.trim() === initialFormData.name.trim() &&
+        formData.slug.trim() === initialFormData.slug.trim() &&
         (formData.description.trim() || "") ===
           (initialFormData.description.trim() || "") &&
+        (formData.avatar || "") === (initialFormData.avatar || "") &&
+        (formData.cover_image || "") === (initialFormData.cover_image || "") &&
         formData.is_active === initialFormData.is_active;
 
       if (isUnchanged) {
@@ -302,6 +453,28 @@ function CollectionsManagementPage() {
     reorderProductsMutation.mutate({
       collectionId: activeCollection.id,
       orders: ordersPayload,
+    });
+  };
+
+  const handleCollectionDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id || !activeCollection?.products) return;
+
+    const oldIndex = activeCollection.products.findIndex(
+      (p) => p.id === active.id,
+    );
+    const newIndex = activeCollection.products.findIndex(
+      (p) => p.id === over.id,
+    );
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = arrayMove(activeCollection.products, oldIndex, newIndex);
+    reorderProductsMutation.mutate({
+      collectionId: activeCollection.id,
+      orders: reordered.map((prod, idx) => ({
+        product_id: prod.id,
+        display_order: idx,
+      })),
     });
   };
 
@@ -437,7 +610,7 @@ function CollectionsManagementPage() {
       {/* Create / Edit Collection Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="flex w-full max-w-md flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl">
+          <div className="flex w-full max-w-md max-h-[90vh] flex-col rounded-2xl border border-border bg-card p-6 shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-semibold text-foreground">
                 {editingCollection ? "Edit Collection" : "Create Collection"}
@@ -459,12 +632,40 @@ function CollectionsManagementPage() {
                   type="text"
                   required
                   value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      name,
+                      slug: !isSlugEdited ? toSlug(name) : prev.slug,
+                    }));
+                  }}
                   placeholder="e.g. My Camera Setup"
                   className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-foreground">
+                  Collection Slug *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.slug}
+                  onChange={(e) => {
+                    setIsSlugEdited(true);
+                    setFormData((prev) => ({
+                      ...prev,
+                      slug: toSlug(e.target.value),
+                    }));
+                  }}
+                  placeholder="e.g. my-camera-setup"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none"
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground font-mono truncate">
+                  URL: /collection/{formData.slug || "collection-slug"}
+                </p>
               </div>
 
               <div>
@@ -479,6 +680,21 @@ function CollectionsManagementPage() {
                   }
                   placeholder="What is this collection about?"
                   className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ImageUpload
+                  label="Profile Image"
+                  value={formData.avatar}
+                  onChange={(url) => setFormData({ ...formData, avatar: url })}
+                />
+                <ImageUpload
+                  label="Cover Image"
+                  value={formData.cover_image}
+                  onChange={(url) =>
+                    setFormData({ ...formData, cover_image: url })
+                  }
                 />
               </div>
 
@@ -539,12 +755,25 @@ function CollectionsManagementPage() {
                   Add, remove, and reorder products inside this collection
                 </p>
               </div>
-              <button
-                onClick={() => setManagingCollectionId(null)}
-                className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
-              >
-                <LuX className="size-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {activeCollection?.slug && (
+                  <a
+                    href={`/collection/${encodeURIComponent(activeCollection.slug)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+                  >
+                    <LuExternalLink className="size-3.5" />
+                    <span>View Public</span>
+                  </a>
+                )}
+                <button
+                  onClick={() => setManagingCollectionId(null)}
+                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                >
+                  <LuX className="size-5" />
+                </button>
+              </div>
             </div>
 
             {/* Modal Content */}
@@ -580,9 +809,13 @@ function CollectionsManagementPage() {
                             return (
                               <label
                                 key={prod.id}
-                                className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium cursor-pointer hover:border-primary/50"
+                                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs font-medium cursor-pointer transition-all ${
+                                  isChecked
+                                    ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                                    : "border-border bg-card hover:border-primary/50"
+                                }`}
                               >
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2.5 min-w-0">
                                   <input
                                     type="checkbox"
                                     checked={isChecked}
@@ -600,13 +833,33 @@ function CollectionsManagementPage() {
                                         );
                                       }
                                     }}
-                                    className="rounded border-border text-primary focus:ring-primary"
+                                    className="sr-only"
                                   />
-                                  <span className="text-foreground font-semibold">
+                                  <span
+                                    className={`flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                                      isChecked
+                                        ? "border-primary bg-primary text-primary-foreground"
+                                        : "border-border bg-background text-transparent"
+                                    }`}
+                                  >
+                                    <LuCheck className="size-3.5" />
+                                  </span>
+                                  <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+                                    {prod.images?.[0] ? (
+                                      <img
+                                        src={prod.images[0]}
+                                        alt={prod.title}
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <LuPackage className="size-4 text-muted-foreground" />
+                                    )}
+                                  </div>
+                                  <span className="truncate text-foreground font-semibold">
                                     {prod.title}
                                   </span>
                                 </div>
-                                <span className="text-muted-foreground font-mono text-[11px]">
+                                <span className="shrink-0 text-muted-foreground font-mono text-[11px]">
                                   ${parseFloat(String(prod.price)).toFixed(2)}
                                 </span>
                               </label>
@@ -650,79 +903,38 @@ function CollectionsManagementPage() {
                       No products in this collection yet.
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-2">
-                      {activeCollection.products.map((prod, idx) => (
-                        <div
-                          key={prod.id}
-                          className="flex items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="flex size-6 items-center justify-center rounded-lg bg-muted text-[10px] font-semibold text-muted-foreground">
-                              #{idx + 1}
-                            </span>
-                            {prod.images?.[0] && (
-                              <img
-                                src={prod.images[0]}
-                                alt={prod.title}
-                                className="size-8 rounded-lg object-cover bg-muted"
-                              />
-                            )}
-                            <div className="flex flex-col">
-                              <span className="text-xs font-semibold text-foreground">
-                                {prod.title}
-                              </span>
-                              <span className="text-[10px] text-muted-foreground font-mono">
-                                ${parseFloat(String(prod.price)).toFixed(2)}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            {/* Reorder Buttons */}
-                            <button
-                              onClick={() =>
-                                handleMoveCollectionProduct(idx, "up")
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleCollectionDragEnd}
+                    >
+                      <SortableContext
+                        items={activeCollection.products.map((p) => p.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <div className="flex flex-col gap-2">
+                          {activeCollection.products.map((prod, idx) => (
+                            <SortableCollectionItem
+                              key={prod.id}
+                              prod={prod}
+                              idx={idx}
+                              total={activeCollection.products!.length}
+                              isPending={
+                                reorderProductsMutation.isPending ||
+                                removeProductMutation.isPending
                               }
-                              disabled={
-                                idx === 0 || reorderProductsMutation.isPending
-                              }
-                              className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20"
-                              title="Move Up"
-                            >
-                              <LuArrowUp className="size-3.5 font-semibold" />
-                            </button>
-                            <button
-                              onClick={() =>
-                                handleMoveCollectionProduct(idx, "down")
-                              }
-                              disabled={
-                                idx === activeCollection.products!.length - 1 ||
-                                reorderProductsMutation.isPending
-                              }
-                              className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-20"
-                              title="Move Down"
-                            >
-                              <LuArrowDown className="size-3.5 font-semibold" />
-                            </button>
-
-                            {/* Remove Button */}
-                            <button
-                              onClick={() =>
+                              onMove={handleMoveCollectionProduct}
+                              onRemove={(productId) =>
                                 removeProductMutation.mutate({
                                   collectionId: activeCollection.id,
-                                  productId: prod.id,
+                                  productId,
                                 })
                               }
-                              disabled={removeProductMutation.isPending}
-                              className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
-                              title="Remove from collection"
-                            >
-                              <LuTrash2 className="size-3.5" />
-                            </button>
-                          </div>
+                            />
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </SortableContext>
+                    </DndContext>
                   )}
                 </div>
               </div>

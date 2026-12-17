@@ -1,11 +1,31 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   getAdminProducts,
   updateAdminProduct,
   deleteAdminProduct,
+  bulkDeleteAdminProducts,
+  deleteAllAdminProducts,
+  reorderAdminProducts,
   toggleProductFeatured,
   toggleProductTrending,
   toggleProductActive,
@@ -46,7 +66,54 @@ import {
   LuExternalLink,
   LuCheck,
   LuEye,
+  LuGripVertical,
+  LuArrowUpDown,
+  LuSave,
+  LuRotateCcw,
 } from "react-icons/lu";
+
+function SortableAdminRow({
+  product,
+  isReordering,
+  isSelected,
+  children,
+}: {
+  product: AdminProduct;
+  isReordering: boolean;
+  isSelected: boolean;
+  children: (dragHandleProps: {
+    attributes: ReturnType<typeof useSortable>["attributes"];
+    listeners: ReturnType<typeof useSortable>["listeners"];
+  }) => React.ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: product.id, disabled: !isReordering });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+    opacity: isDragging ? 0.7 : 1,
+  };
+
+  return (
+    <tr
+      ref={setNodeRef}
+      style={style}
+      className={`border-b border-border last:border-0 transition-colors hover:bg-muted/30 ${
+        isSelected ? "bg-primary/5" : ""
+      } ${isDragging ? "bg-card shadow-lg ring-1 ring-primary/40" : ""}`}
+    >
+      {children({ attributes, listeners })}
+    </tr>
+  );
+}
 
 function AdminProductsContent() {
   const queryClient = useQueryClient();
@@ -64,6 +131,17 @@ function AdminProductsContent() {
   // Modals state
   const [deletingProduct, setDeletingProduct] = useState<AdminProduct | null>(
     null,
+  );
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false);
+  const [isDeleteAllConfirmOpen, setIsDeleteAllConfirmOpen] = useState(false);
+  const [isReordering, setIsReordering] = useState(false);
+  const [orderedProducts, setOrderedProducts] = useState<AdminProduct[]>([]);
+  const [hasPendingOrderChanges, setHasPendingOrderChanges] = useState(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
     null,
@@ -149,6 +227,59 @@ function AdminProductsContent() {
       ? ((data.data as Record<string, unknown>).meta as typeof data.meta)
       : undefined);
 
+  useEffect(() => {
+    if (!hasPendingOrderChanges) {
+      setOrderedProducts(products);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const displayedProducts =
+    isReordering || hasPendingOrderChanges ? orderedProducts : products;
+
+  const reorderMutation = useMutation({
+    mutationFn: (orders: { id: number; display_order: number }[]) =>
+      reorderAdminProducts(orders),
+    onSuccess: (res) => {
+      toast.success(res.message || "Products reordered successfully!");
+      setHasPendingOrderChanges(false);
+      setIsReordering(false);
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to reorder products.");
+    },
+  });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setOrderedProducts((items) => {
+      const oldIndex = items.findIndex((i) => i.id === active.id);
+      const newIndex = items.findIndex((i) => i.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return items;
+      setHasPendingOrderChanges(true);
+      return arrayMove(items, oldIndex, newIndex);
+    });
+  };
+
+  const handleSaveOrder = () => {
+    const baseOffset = (page - 1) * 20;
+    const orders = orderedProducts.map((p, idx) => ({
+      id: p.id,
+      display_order: baseOffset + idx + 1,
+    }));
+    reorderMutation.mutate(orders);
+  };
+
+  const handleDiscardOrder = () => {
+    setOrderedProducts(products);
+    setHasPendingOrderChanges(false);
+    setIsReordering(false);
+  };
+
   // ─── MUTATIONS ──────────────────────────────────────────────────
 
   const updateProductMutation = useMutation({
@@ -219,15 +350,50 @@ function AdminProductsContent() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteAdminProduct,
-    onSuccess: (res) => {
+    onSuccess: (res, deletedId) => {
       toast.success(res.message || "Product deleted successfully.");
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setSelectedIds((prev) => prev.filter((id) => id !== deletedId));
       setDeletingProduct(null);
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Failed to delete product.");
       setDeletingProduct(null);
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: number[]) => bulkDeleteAdminProducts(ids),
+    onSuccess: (res) => {
+      toast.success(res.message || "Selected products deleted successfully.");
+      setSelectedIds([]);
+      setIsBulkDeleteConfirmOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || "Failed to delete selected products.",
+      );
+      setIsBulkDeleteConfirmOpen(false);
+    },
+  });
+
+  const deleteAllMutation = useMutation({
+    mutationFn: () => deleteAllAdminProducts(influencerId),
+    onSuccess: (res) => {
+      toast.success(res.message || "All products deleted successfully.");
+      setSelectedIds([]);
+      setIsDeleteAllConfirmOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(
+        err.response?.data?.message || "Failed to delete all products.",
+      );
+      setIsDeleteAllConfirmOpen(false);
     },
   });
 
@@ -391,6 +557,40 @@ function AdminProductsContent() {
             products
           </p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {selectedIds.length > 0 && (
+            <button
+              onClick={() => setIsBulkDeleteConfirmOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground shadow-xs hover:bg-destructive/90 transition-all cursor-pointer"
+            >
+              <LuTrash2 className="size-4" />
+              <span>Delete Selected ({selectedIds.length})</span>
+            </button>
+          )}
+          {products.length > 0 && (
+            <button
+              onClick={() => setIsReordering(!isReordering)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                isReordering || hasPendingOrderChanges
+                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40"
+                  : "border border-border bg-card text-foreground hover:bg-muted"
+              }`}
+            >
+              <LuArrowUpDown className="size-4 text-amber-500" />
+              <span>{isReordering ? "Exit Reordering" : "Reorder Products"}</span>
+            </button>
+          )}
+          {products.length > 0 && (
+            <button
+              onClick={() => setIsDeleteAllConfirmOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all cursor-pointer"
+            >
+              <LuTrash2 className="size-4" />
+              <span>{influencerId ? "Delete All (Influencer)" : "Delete All"}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Influencer Filter Banner */}
@@ -410,6 +610,41 @@ function AdminProductsContent() {
             <LuX className="size-3.5" />
             <span>Show All Products</span>
           </button>
+        </div>
+      )}
+
+      {/* Reordering Save Bar */}
+      {hasPendingOrderChanges && (
+        <div className="sticky top-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 backdrop-blur-md p-4 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500 text-white font-semibold">
+              <LuArrowUpDown className="size-4" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-foreground">
+                You have unsaved product order changes!
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Drag rows using the grip handle and save when done.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleDiscardOrder}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
+            >
+              <LuRotateCcw className="size-3.5" /> Discard
+            </button>
+            <button
+              onClick={handleSaveOrder}
+              disabled={reorderMutation.isPending}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+            >
+              <LuSave className="size-3.5" />
+              <span>{reorderMutation.isPending ? "Saving..." : "Save Order"}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -453,6 +688,35 @@ function AdminProductsContent() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
+                  <th className="w-10 px-4 py-3 text-left">
+                    {isReordering ? (
+                      <LuGripVertical className="size-4 text-muted-foreground" />
+                    ) : (
+                      <input
+                        type="checkbox"
+                        aria-label="Select all products"
+                        checked={
+                          products.length > 0 &&
+                          products.every((p) => selectedIds.includes(p.id))
+                        }
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIds((prev) =>
+                              Array.from(
+                                new Set([...prev, ...products.map((p) => p.id)]),
+                              ),
+                            );
+                          } else {
+                            const visibleIds = new Set(products.map((p) => p.id));
+                            setSelectedIds((prev) =>
+                              prev.filter((id) => !visibleIds.has(id)),
+                            );
+                          }
+                        }}
+                        className="size-3.5 accent-primary cursor-pointer"
+                      />
+                    )}
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
                     Product
                   </th>
@@ -476,12 +740,52 @@ function AdminProductsContent() {
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {products.map((product) => (
-                  <tr
-                    key={product.id}
-                    className="border-b border-border last:border-0 transition-colors hover:bg-muted/30"
-                  >
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={displayedProducts.map((p) => p.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody>
+                    {displayedProducts.map((product) => (
+                      <SortableAdminRow
+                        key={product.id}
+                        product={product}
+                        isReordering={isReordering}
+                        isSelected={selectedIds.includes(product.id)}
+                      >
+                        {({ attributes, listeners }) => (
+                          <>
+                            <td className="w-10 px-4 py-3">
+                              {isReordering ? (
+                                <button
+                                  type="button"
+                                  {...attributes}
+                                  {...listeners}
+                                  className="flex size-7 items-center justify-center rounded-lg text-amber-500 hover:bg-amber-500/10 cursor-grab active:cursor-grabbing"
+                                  title="Drag to reorder"
+                                >
+                                  <LuGripVertical className="size-4" />
+                                </button>
+                              ) : (
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${product.title}`}
+                                  checked={selectedIds.includes(product.id)}
+                                  onChange={() =>
+                                    setSelectedIds((prev) =>
+                                      prev.includes(product.id)
+                                        ? prev.filter((id) => id !== product.id)
+                                        : [...prev, product.id],
+                                    )
+                                  }
+                                  className="size-3.5 accent-primary cursor-pointer"
+                                />
+                              )}
+                            </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
@@ -626,11 +930,15 @@ function AdminProductsContent() {
                         >
                           <LuTrash2 className="size-3.5" />
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+                        </div>
+                      </td>
+                    </>
+                        )}
+                      </SortableAdminRow>
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </DndContext>
             </table>
           </div>
 
@@ -639,9 +947,26 @@ function AdminProductsContent() {
             {products.map((product) => (
               <div
                 key={product.id}
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
+                className={`flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm ${
+                  selectedIds.includes(product.id)
+                    ? "border-primary ring-1 ring-primary/30"
+                    : "border-border"
+                }`}
               >
                 <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${product.title}`}
+                    checked={selectedIds.includes(product.id)}
+                    onChange={() =>
+                      setSelectedIds((prev) =>
+                        prev.includes(product.id)
+                          ? prev.filter((id) => id !== product.id)
+                          : [...prev, product.id],
+                      )
+                    }
+                    className="size-4 shrink-0 accent-primary cursor-pointer"
+                  />
                   <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
                     {product.images?.[0] ? (
                       <img
@@ -1274,6 +1599,32 @@ function AdminProductsContent() {
         description="Are you sure you want to delete this product? This action cannot be undone."
         confirmText="Delete Product"
         isLoading={deleteMutation.isPending}
+      />
+
+      {/* Bulk Delete Products Modal */}
+      <ConfirmModal
+        isOpen={isBulkDeleteConfirmOpen}
+        onClose={() => setIsBulkDeleteConfirmOpen(false)}
+        onConfirm={() => bulkDeleteMutation.mutate(selectedIds)}
+        title="Delete Selected Products"
+        description={`Are you sure you want to permanently delete ${selectedIds.length} selected product(s)? This action cannot be undone.`}
+        confirmText={`Delete ${selectedIds.length} Product(s)`}
+        isLoading={bulkDeleteMutation.isPending}
+      />
+
+      {/* Delete All Products Modal */}
+      <ConfirmModal
+        isOpen={isDeleteAllConfirmOpen}
+        onClose={() => setIsDeleteAllConfirmOpen(false)}
+        onConfirm={() => deleteAllMutation.mutate()}
+        title="Delete All Products"
+        description={
+          influencerId
+            ? `Are you sure you want to permanently delete ALL products for influencer #${influencerId}? This action cannot be undone.`
+            : "Are you sure you want to permanently delete ALL products on the platform? This action cannot be undone."
+        }
+        confirmText="Delete All Products"
+        isLoading={deleteAllMutation.isPending}
       />
     </div>
   );

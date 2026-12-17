@@ -9,6 +9,7 @@ interface ProductGridProps {
   title?: string;
   subtitle?: string;
   hideHeader?: boolean;
+  collectionSlug?: string;
 }
 
 export function ProductGrid({
@@ -16,6 +17,7 @@ export function ProductGrid({
   title,
   subtitle,
   hideHeader = false,
+  collectionSlug,
 }: ProductGridProps) {
   if (!products || products.length === 0) {
     return (
@@ -54,7 +56,12 @@ export function ProductGrid({
       */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4 lg:gap-5 border-t border-l sm:border-0 border-border/80">
         {products.map((product, idx) => (
-          <ProductCard key={product.id} product={product} priority={idx < 4} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            priority={idx < 4}
+            collectionSlug={collectionSlug}
+          />
         ))}
       </div>
     </div>

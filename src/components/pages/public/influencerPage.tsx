@@ -583,9 +583,9 @@ export default function InfluencerPage({
                   : null;
 
                 return (
-                  <div
+                  <Link
                     key={collection.id}
-                    onClick={() => setSelectedCollectionId(collection.id)}
+                    href={`/collection/${encodeURIComponent(collection.slug || String(collection.id))}`}
                     className="group flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-2xs hover:border-primary/50 hover:bg-muted/30 active:scale-[0.99] transition-all duration-150 cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -611,7 +611,7 @@ export default function InfluencerPage({
                     <div className="flex size-6 shrink-0 items-center justify-center text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all">
                       <LuChevronRight className="size-4" />
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

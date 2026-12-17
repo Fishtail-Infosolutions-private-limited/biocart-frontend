@@ -28,11 +28,33 @@ import { shareOrCopyUrl, copyToClipboard, getImageUrl } from "@/lib/utils";
 interface SingleProductPageProps {
   idOrSlug: string;
   initialId?: string;
+  collectionSlug?: string;
 }
 
-export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProps) {
+export function SingleProductPage({
+  idOrSlug,
+  initialId,
+  collectionSlug,
+}: SingleProductPageProps) {
   const searchParams = useSearchParams();
   const queryId = searchParams.get("id") || initialId;
+  const queryCollection = searchParams.get("collection") || collectionSlug;
+
+  const [referrerCollectionPath] = useState<string | null>(() => {
+    if (typeof window === "undefined" || !document.referrer) return null;
+    try {
+      const refUrl = new URL(document.referrer);
+      if (
+        refUrl.origin === window.location.origin &&
+        refUrl.pathname.startsWith("/collection/")
+      ) {
+        return refUrl.pathname;
+      }
+    } catch {
+      /* ignore invalid referrer */
+    }
+    return null;
+  });
   const lookupKey = queryId || idOrSlug;
 
   const { data, isLoading, isError, error } = useQuery<SingleProductResponse>({
@@ -133,6 +155,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
   const storefrontUrl = product.influencer
     ? `/${product.influencer.username}`
     : "/";
+  const backUrl = queryCollection
+    ? `/collection/${encodeURIComponent(queryCollection)}`
+    : referrerCollectionPath || storefrontUrl;
   const primaryStoreName = primaryAffiliate?.store_name
     ? primaryAffiliate.store_name.toUpperCase()
     : "OFFICIAL WEBSITE";
@@ -189,9 +214,9 @@ export function SingleProductPage({ idOrSlug, initialId }: SingleProductPageProp
          ───────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border/40 px-4 sm:px-6 lg:px-8 py-3.5">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
-          {/* Back to Creator Storefront */}
+          {/* Back to Collection or Creator Storefront */}
           <Link
-            href={storefrontUrl}
+            href={backUrl}
             className="flex items-center gap-1.5 rounded-full bg-muted/80 px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all"
             aria-label="Back"
           >

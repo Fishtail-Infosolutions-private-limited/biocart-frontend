@@ -65,6 +65,8 @@ export interface Collection {
   name: string;
   slug: string;
   description: string | null;
+  avatar?: string | null;
+  cover_image?: string | null;
   display_order: number;
   is_active: boolean;
   products?: Product[];

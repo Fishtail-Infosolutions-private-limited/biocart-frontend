@@ -7,6 +7,7 @@ type Props = {
   }>;
   searchParams?: Promise<{
     id?: string;
+    collection?: string;
   }>;
 };
 
@@ -16,7 +17,11 @@ export default async function ProductDetailsPage({ params, searchParams }: Props
 
   return (
     <Suspense fallback={<ProductDetailSkeleton />}>
-      <SingleProductPage idOrSlug={slug} initialId={query?.id} />
+      <SingleProductPage
+        idOrSlug={slug}
+        initialId={query?.id}
+        collectionSlug={query?.collection}
+      />
     </Suspense>
   );
 }

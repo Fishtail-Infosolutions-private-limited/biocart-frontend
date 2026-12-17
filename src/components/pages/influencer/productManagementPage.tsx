@@ -7,6 +7,8 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
+  bulkDeleteProducts,
+  deleteAllProducts,
   reorderProducts,
   toggleActive,
   toggleFeatured,
@@ -83,6 +85,8 @@ interface SortableProductCardProps {
   isFeaturedPending: boolean;
   isTrendingPending: boolean;
   isActivePending: boolean;
+  isSelected: boolean;
+  onToggleSelect: (id: number) => void;
 }
 
 function SortableProductCard({
@@ -99,6 +103,8 @@ function SortableProductCard({
   isFeaturedPending,
   isTrendingPending,
   isActivePending,
+  isSelected,
+  onToggleSelect,
 }: SortableProductCardProps) {
   const {
     attributes,
@@ -130,9 +136,11 @@ function SortableProductCard({
       className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-xs transition-all duration-200 hover:shadow-md ${
         isDragging
           ? "border-primary ring-2 ring-primary/40 shadow-xl"
-          : product.is_active === false
-            ? "border-border/80 bg-muted/20 opacity-75"
-            : "border-border hover:border-primary/40"
+          : isSelected
+            ? "border-primary ring-2 ring-primary/25"
+            : product.is_active === false
+              ? "border-border/80 bg-muted/20 opacity-75"
+              : "border-border hover:border-primary/40"
       }`}
     >
       {/* Top Section: Image & Quick Badges */}
@@ -174,9 +182,25 @@ function SortableProductCard({
             </div>
           )}
 
+          {/* Selection Checkbox */}
+          {!isReordering && (
+            <label
+              onClick={(e) => e.stopPropagation()}
+              className="absolute top-2 left-2 z-20 flex items-center justify-center size-6 rounded-md bg-background/90 border border-border shadow-xs backdrop-blur-md cursor-pointer hover:border-primary"
+              title={isSelected ? "Deselect product" : "Select product"}
+            >
+              <input
+                type="checkbox"
+                checked={isSelected}
+                onChange={() => onToggleSelect(product.id)}
+                className="size-3.5 accent-primary cursor-pointer"
+              />
+            </label>
+          )}
+
           {/* Top Status Badges (Hidden indicator if inactive) */}
           {product.is_active === false && (
-            <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+            <div className="absolute top-2 left-10 flex flex-col gap-1 z-10">
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 text-white px-2.5 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-md">
                 <LuEyeOff className="size-3" /> Hidden
               </span>
@@ -396,6 +420,9 @@ export function ProductManagementPage() {
   const [initialFormData, setInitialFormData] = useState<typeof formData | null>(
     null,
   );
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false);
+  const [isDeleteAllConfirmOpen, setIsDeleteAllConfirmOpen] = useState(false);
 
   // Affiliate Link Form State
   const [affiliateForm, setAffiliateForm] = useState({
@@ -532,15 +559,46 @@ export function ProductManagementPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteProduct(id),
-    onSuccess: (res) => {
+    onSuccess: (res, deletedId) => {
       toast.success(res.message || "Product deleted successfully");
       setDeletingProduct(null);
+      setSelectedIds((prev) => prev.filter((id) => id !== deletedId));
       queryClient.invalidateQueries({ queryKey: ["my-products"] });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Failed to delete product");
       setDeletingProduct(null);
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: number[]) => bulkDeleteProducts(ids),
+    onSuccess: (res) => {
+      toast.success(res.message || "Selected products deleted successfully");
+      setSelectedIds([]);
+      setIsBulkDeleteConfirmOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["my-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to delete selected products");
+      setIsBulkDeleteConfirmOpen(false);
+    },
+  });
+
+  const deleteAllMutation = useMutation({
+    mutationFn: () => deleteAllProducts(),
+    onSuccess: (res) => {
+      toast.success(res.message || "All products deleted successfully");
+      setSelectedIds([]);
+      setIsDeleteAllConfirmOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["my-products"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to delete all products");
+      setIsDeleteAllConfirmOpen(false);
     },
   });
 
@@ -787,6 +845,26 @@ export function ProductManagementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {selectedIds.length > 0 && (
+            <button
+              onClick={() => setIsBulkDeleteConfirmOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-destructive px-4 py-2.5 text-xs font-semibold text-destructive-foreground shadow-xs hover:bg-destructive/90 transition-all cursor-pointer"
+            >
+              <LuTrash2 className="size-4" />
+              <span>Delete Selected ({selectedIds.length})</span>
+            </button>
+          )}
+
+          {items.length > 0 && (
+            <button
+              onClick={() => setIsDeleteAllConfirmOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs font-semibold text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all cursor-pointer"
+            >
+              <LuTrash2 className="size-4" />
+              <span>Delete All</span>
+            </button>
+          )}
+
           {/* Toggle Reordering Mode Button */}
           <button
             onClick={() => setIsReordering(!isReordering)}
@@ -862,8 +940,31 @@ export function ProductManagementPage() {
           />
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        {/* Filter Pills & Select All */}
+        <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          {filteredProducts.length > 0 && (
+            <label className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground cursor-pointer hover:bg-muted">
+              <input
+                type="checkbox"
+                checked={
+                  filteredProducts.length > 0 &&
+                  filteredProducts.every((p) => selectedIds.includes(p.id))
+                }
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedIds((prev) =>
+                      Array.from(new Set([...prev, ...filteredProducts.map((p) => p.id)]))
+                    );
+                  } else {
+                    const visibleIds = new Set(filteredProducts.map((p) => p.id));
+                    setSelectedIds((prev) => prev.filter((id) => !visibleIds.has(id)));
+                  }
+                }}
+                className="size-3.5 accent-primary cursor-pointer"
+              />
+              <span>Select All</span>
+            </label>
+          )}
           {[
             { id: "all", label: "All Products" },
             { id: "active", label: "Active" },
@@ -947,6 +1048,14 @@ export function ProductManagementPage() {
                   isActivePending={
                     toggleActiveMutation.isPending &&
                     toggleActiveMutation.variables === product.id
+                  }
+                  isSelected={selectedIds.includes(product.id)}
+                  onToggleSelect={(id) =>
+                    setSelectedIds((prev) =>
+                      prev.includes(id)
+                        ? prev.filter((item) => item !== id)
+                        : [...prev, id]
+                    )
                   }
                 />
               ))}
@@ -1537,6 +1646,30 @@ export function ProductManagementPage() {
           isLoading={deleteMutation.isPending}
         />
       )}
+
+      {/* Bulk Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={isBulkDeleteConfirmOpen}
+        onClose={() => setIsBulkDeleteConfirmOpen(false)}
+        onConfirm={() => bulkDeleteMutation.mutate(selectedIds)}
+        title="Delete Selected Products"
+        description={`Are you sure you want to permanently delete ${selectedIds.length} selected product(s)? This action cannot be undone.`}
+        confirmText={`Delete ${selectedIds.length} Product(s)`}
+        variant="destructive"
+        isLoading={bulkDeleteMutation.isPending}
+      />
+
+      {/* Delete All Confirmation Modal */}
+      <ConfirmModal
+        isOpen={isDeleteAllConfirmOpen}
+        onClose={() => setIsDeleteAllConfirmOpen(false)}
+        onConfirm={() => deleteAllMutation.mutate()}
+        title="Delete All Products"
+        description={`Are you sure you want to permanently delete all ${items.length} of your products? This action cannot be undone.`}
+        confirmText="Delete All Products"
+        variant="destructive"
+        isLoading={deleteAllMutation.isPending}
+      />
     </div>
   );
 }

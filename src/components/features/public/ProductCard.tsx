@@ -12,9 +12,10 @@ import { shareOrCopyUrl, getProductUrl, getImageUrl } from "@/lib/utils";
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
+  collectionSlug?: string;
 }
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product, priority = false, collectionSlug }: ProductCardProps) {
   const [copiedShare, setCopiedShare] = useState(false);
 
   const price = parseFloat(product.price || "0");
@@ -32,7 +33,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const rawPrimary = imagesList.find((img) => Boolean(img)) || null;
   const primaryImage = getImageUrl(rawPrimary);
 
-  const productUrl = getProductUrl(product);
+  const baseProductUrl = getProductUrl(product);
+  const productUrl = collectionSlug
+    ? `${baseProductUrl}${baseProductUrl.includes("?") ? "&" : "?"}collection=${encodeURIComponent(collectionSlug)}`
+    : baseProductUrl;
 
   const categoryName =
     product.category?.name ||

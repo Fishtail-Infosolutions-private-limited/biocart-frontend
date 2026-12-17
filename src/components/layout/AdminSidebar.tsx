@@ -17,6 +17,7 @@ import {
   LuUser,
   LuLogOut,
   LuX,
+  LuFolderKanban,
 } from "react-icons/lu";
 
 interface AdminSidebarProps {
@@ -37,6 +38,7 @@ function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: "Overview", href: "/admin", icon: LuLayoutDashboard },
     { name: "Users", href: "/admin/users", icon: LuUsers },
     { name: "Products", href: "/admin/products", icon: LuPackage },
+    { name: "Collections", href: "/admin/collections", icon: LuFolderKanban },
     { name: "Categories", href: "/admin/categories", icon: LuLayers },
     { name: "Banners", href: "/admin/banners", icon: LuImage },
     { name: "Analytics", href: "/admin/analytics", icon: LuTrendingUp },
